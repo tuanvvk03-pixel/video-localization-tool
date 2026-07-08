@@ -468,7 +468,6 @@
 
           <div class="toolbar">
             <Button variant="strong" disabled={!!s.busyAction || !approved} onclick={runAfterApproval}>{t("render.export_video")}</Button>
-            <Button onclick={() => ctx.navigate("diagnostics")}>{t("render.open_diagnostics")}</Button>
             <Button onclick={revealOutputFolder}>{t("render.reveal_output")}</Button>
           </div>
 

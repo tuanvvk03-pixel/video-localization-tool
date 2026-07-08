@@ -35,7 +35,6 @@ const ctx = {
   settingsState: null,
   reviewState: null,
   renderState: null,
-  diagnosticsState: null,
   appSettingsState: null,
   editWizard: { stepIndex: 0 },
   t,

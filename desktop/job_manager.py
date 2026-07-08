@@ -21,6 +21,7 @@ job to run as a child process — a planned follow-up.)
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import signal
 import subprocess
@@ -29,7 +30,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterator, Optional
 
 # Process exit codes used when we stop a child ourselves (mirrors shell
 # conventions: 130 = terminated by SIGINT-equivalent, 124 = timeout per GNU
@@ -84,21 +85,64 @@ class JobRecord:
 
 
 class JobManager:
-    def __init__(self, max_workers: int = 4) -> None:
+    def __init__(self, max_workers: int = 4, *, max_terminal_records: int = 64) -> None:
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="vljob")
         self._records: dict[str, JobRecord] = {}
+        # Workspaces currently running an inline (synchronous) job — tracked so a
+        # sync run is mutually exclusive with async jobs and other syncs.
+        self._sync_active: set[str] = set()
+        self._max_terminal = max(1, int(max_terminal_records))
         self._lock = threading.RLock()
+
+    def _busy_locked(self, job_id: str) -> bool:
+        """True if an async record is active OR a sync run holds this id. Caller
+        must hold ``self._lock``."""
+        rec = self._records.get(job_id)
+        return (rec is not None and rec.state in ACTIVE_STATES) or job_id in self._sync_active
+
+    def _prune_terminal_locked(self) -> None:
+        """Evict the oldest finished records beyond the retention cap so a long
+        session does not leak one record per workspace forever. Active records and
+        the most-recent terminal ones (which the UI may still poll) are kept.
+        Caller must hold ``self._lock``."""
+        terminal = [
+            (rec.finished_at or rec.submitted_at, jid)
+            for jid, rec in self._records.items()
+            if rec.state not in ACTIVE_STATES
+        ]
+        excess = len(terminal) - self._max_terminal
+        if excess <= 0:
+            return
+        terminal.sort()  # oldest first
+        for _, jid in terminal[:excess]:
+            self._records.pop(jid, None)
 
     def submit(self, job_id: str, work: JobWork) -> JobRecord:
         """Queue `work` under `job_id`; raise JobBusyError if one is active."""
         with self._lock:
-            existing = self._records.get(job_id)
-            if existing is not None and existing.state in ACTIVE_STATES:
+            if self._busy_locked(job_id):
                 raise JobBusyError(job_id)
             record = JobRecord(job_id=job_id, state=QUEUED, submitted_at=time.time())
             self._records[job_id] = record
+            self._prune_terminal_locked()
         self._executor.submit(self._run, record, work)
         return record
+
+    @contextlib.contextmanager
+    def run_sync(self, job_id: str) -> Iterator[None]:
+        """Guard an inline (synchronous) run so it is mutually exclusive with any
+        async job *and* any other sync run for the same workspace. Raises
+        JobBusyError if the workspace is already busy; releases the guard on exit.
+        """
+        with self._lock:
+            if self._busy_locked(job_id):
+                raise JobBusyError(job_id)
+            self._sync_active.add(job_id)
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._sync_active.discard(job_id)
 
     def _run(self, record: JobRecord, work: JobWork) -> None:
         with self._lock:

@@ -1,13 +1,11 @@
-import { d as Xt, p as Yt, w as Zt, x as ta, f as B, i as y, g as s, l as i, o as x, t as p, j as c, a as _, r as D, K as aa, m as oa, b as ea, s as pt, c as T, A as C, h as l, u as k, n as g, e as F, q as ra } from "./chunks/api-vHpIWCot.js";
-import { e as sa, i as da } from "./chunks/each-BE197-93.js";
-import { b as na, a as la } from "./chunks/input-D0G7l_P3.js";
-import { p as ia, B as $ } from "./chunks/Button-GpBM5g0S.js";
-import { s as ua } from "./chunks/screen-DRq5NjFu.js";
+import { d as Xt, p as Yt, w as Zt, x as ta, y as aa, f as C, i as y, g as s, l as i, B as x, o as k, t as p, j as c, a as _, r as D, F as ea, m as oa, b as ra, s as pt, c as T, C as F, h as l, u as $, n as g, e as A, q as sa } from "./chunks/Button-b7UlGxK-.js";
+import { e as da, i as na, s as la } from "./chunks/screen-DJvJ_Ac1.js";
+import { b as ia, a as ua } from "./chunks/input-B_7e7YCk.js";
 var ca = g('<div class="error-banner" data-testid="download-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), va = g('<img class="download-queue-thumb" alt="" loading="lazy"/>'), pa = g('<div class="download-queue-meta small-muted"> </div> <!>', 1), _a = g('<div class="small-muted"> </div>'), fa = g('<div class="info-banner"> </div> <!>', 1), ba = g('<div class="download-queue-row stack"><div class="download-queue-head"><div class="download-queue-url"> </div> <div> </div></div> <!> <!> <!> <!></div>'), ma = g('<div class="card"><div class="card-body stack"><div class="card-title"> </div> <label class="checkbox-row"><input type="checkbox"/> <span> </span></label> <div class="download-queue-list"></div></div></div>'), ha = g('<!> <div class="screen download-screen" data-testid="download-screen"><div class="dlhero"><h2> </h2> <p> </p></div> <div class="card dlbox"><div class="card-body stack"><div class="field"><label for="dl-urls"> </label> <textarea id="dl-urls" class="input download-url-textarea" rows="8"></textarea></div> <div class="toolbar download-toolbar"><!> <!> <!></div> <div class="warning-banner"> </div> <div class="field"><label for="dl-output"> </label> <input id="dl-output" class="input" type="text"/></div> <div class="toolbar download-footer-actions"><!> <!></div></div></div> <!></div>', 1);
 function ga(ft, O) {
   Yt(O, !0);
-  let f = ia(O, "ctx", 7);
-  const d = (t, o) => (f()?.t ?? ((e) => e))(t, o);
+  let f = Zt(O, "ctx", 7);
+  const d = (t, e) => (f()?.t ?? ((o) => o))(t, e);
   function bt() {
     return {
       urlsText: "",
@@ -19,23 +17,23 @@ function ga(ft, O) {
       lastJobWorkspace: ""
     };
   }
-  let a = Zt(f()?.downloadState || bt());
+  let a = ta(f()?.downloadState || bt());
   f() && (f().downloadState = a);
   let E = pt(""), U = pt("UI");
   const M = () => String(f()?.workspaceRoot || "").trim();
   function I() {
-    F(E, "");
+    A(E, "");
   }
   function R(t) {
-    const o = t instanceof C ? t : null;
-    F(U, o?.shortCode || "UI", !0), F(
+    const e = t instanceof F ? t : null;
+    A(U, e?.shortCode || "UI", !0), A(
       E,
-      o ? o.summary || o.message : t?.message || d("error.generic"),
+      e ? e.summary || e.message : t?.message || d("error.generic"),
       !0
     );
   }
   function mt(t) {
-    return String(t || "").split(/\r?\n/).map((o) => o.trim()).filter(Boolean);
+    return String(t || "").split(/\r?\n/).map((e) => e.trim()).filter(Boolean);
   }
   async function ht() {
     if (a.outputTouched && a.outputRoot.trim()) return;
@@ -45,17 +43,17 @@ function ga(ft, O) {
       return;
     }
     try {
-      const o = await T("/api/default-download-root", {}), e = String(o.workspace_root || "").trim();
-      e && (a.outputRoot = e, a.outputTouched = !1);
+      const e = await T("/api/default-download-root", {}), o = String(e.workspace_root || "").trim();
+      o && (a.outputRoot = o, a.outputTouched = !1);
     } catch {
     }
   }
   async function gt() {
     I();
     try {
-      const t = await T("/api/default-download-root", {}), o = String(t.workspace_root || "").trim();
-      if (!o) throw new Error(d("download.default_folder_failed"));
-      a.outputRoot = o, a.outputTouched = !0;
+      const t = await T("/api/default-download-root", {}), e = String(t.workspace_root || "").trim();
+      if (!e) throw new Error(d("download.default_folder_failed"));
+      a.outputRoot = e, a.outputTouched = !0;
     } catch (t) {
       R(t);
     }
@@ -65,28 +63,28 @@ function ga(ft, O) {
       R(new Error(d("download.output_required")));
       return;
     }
-    const o = mt(a.urlsText);
-    if (!o.length) {
+    const e = mt(a.urlsText);
+    if (!e.length) {
       R(new Error(d("download.urls_required")));
       return;
     }
-    a.busy = "analyze", a.lines = o.map((e) => ({
-      url: e,
+    a.busy = "analyze", a.lines = e.map((o) => ({
+      url: o,
       phase: "pending",
       message: d("download.phase_pending"),
       probe: null,
       jobWorkspace: ""
     }));
-    for (let e = 0; e < o.length; e += 1) {
-      const r = o[e];
-      a.lines[e] = {
-        ...a.lines[e],
+    for (let o = 0; o < e.length; o += 1) {
+      const r = e[o];
+      a.lines[o] = {
+        ...a.lines[o],
         phase: "probing",
         message: d("download.phase_probing")
       };
       try {
         const n = await T("/api/probe-video-url", { url: r });
-        a.lines[e] = {
+        a.lines[o] = {
           url: r,
           phase: "ready",
           message: d("download.phase_ready"),
@@ -94,8 +92,8 @@ function ga(ft, O) {
           jobWorkspace: ""
         };
       } catch (n) {
-        const h = n instanceof C ? n.message : String(n || "");
-        a.lines[e] = {
+        const h = n instanceof F ? n.message : String(n || "");
+        a.lines[o] = {
           url: r,
           phase: "error",
           message: h,
@@ -108,54 +106,54 @@ function ga(ft, O) {
   }
   async function yt(t) {
     I();
-    const o = a.outputRoot.trim();
-    if (!o) {
+    const e = a.outputRoot.trim();
+    if (!e) {
       R(new Error(d("download.output_required")));
       return;
     }
-    const e = a.lines[t];
-    if (!(!e || e.phase !== "ready")) {
+    const o = a.lines[t];
+    if (!(!o || o.phase !== "ready")) {
       a.busy = `download:${t}`, a.lines[t] = {
-        ...e,
+        ...o,
         phase: "downloading",
         message: d("download.phase_downloading")
       };
       try {
-        const r = await T("/api/init-job-from-url", { url: e.url, workspace_root: o, force: !!a.forceReuse }), n = String(r.job_workspace || "").trim();
+        const r = await T("/api/init-job-from-url", { url: o.url, workspace_root: e, force: !!a.forceReuse }), n = String(r.job_workspace || "").trim();
         a.lines[t] = {
-          ...e,
+          ...o,
           phase: "done",
           message: d("download.phase_done"),
           jobWorkspace: n
         }, a.lastJobWorkspace = n, a.busy = "";
       } catch (r) {
-        const n = r instanceof C ? r.message : String(r || "");
+        const n = r instanceof F ? r.message : String(r || "");
         a.lines[t] = {
-          ...e,
+          ...o,
           phase: "error",
           message: n,
-          jobWorkspace: e.jobWorkspace
+          jobWorkspace: o.jobWorkspace
         }, a.busy = "";
       }
     }
   }
   function xt() {
     const t = a.lastJobWorkspace.trim();
-    t && K(t);
+    t && L(t);
   }
-  function K(t) {
-    const o = String(t || "").trim();
-    if (!o || !f()?.navigate) return;
-    f().jobWorkspace = o;
-    const e = a.outputRoot.trim();
-    if (e) {
-      f().workspaceRoot = e;
+  function L(t) {
+    const e = String(t || "").trim();
+    if (!e || !f()?.navigate) return;
+    f().jobWorkspace = e;
+    const o = a.outputRoot.trim();
+    if (o) {
+      f().workspaceRoot = o;
       try {
-        localStorage.setItem("workspace_root", e);
+        localStorage.setItem("workspace_root", o);
       } catch {
       }
       const r = document.getElementById("workspaceRootInput");
-      r && (r.value = e);
+      r && (r.value = o);
     }
     f().preflightAfterOpenJob = !0, f().navigate("edit", { stepIndex: 0 });
   }
@@ -168,52 +166,52 @@ function ga(ft, O) {
     }
     try {
       await T("/api/reveal", { path: t });
-    } catch (o) {
-      R(o);
+    } catch (e) {
+      R(e);
     }
   }
   function $t(t) {
-    const o = Math.max(0, Math.round(Number(t) || 0));
-    if (!o) return "—";
-    const e = Math.floor(o / 3600), r = Math.floor(o % 3600 / 60), n = o % 60;
-    return e > 0 ? `${e}:${String(r).padStart(2, "0")}:${String(n).padStart(2, "0")}` : `${r}:${String(n).padStart(2, "0")}`;
+    const e = Math.max(0, Math.round(Number(t) || 0));
+    if (!e) return "—";
+    const o = Math.floor(e / 3600), r = Math.floor(e % 3600 / 60), n = e % 60;
+    return o > 0 ? `${o}:${String(r).padStart(2, "0")}:${String(n).padStart(2, "0")}` : `${r}:${String(n).padStart(2, "0")}`;
   }
-  const Rt = k(() => !!(M() || a.outputRoot.trim()));
-  ta(() => {
+  const Rt = $(() => !!(M() || a.outputRoot.trim()));
+  aa(() => {
     ht();
   });
-  var L = ha(), N = B(L);
+  var N = ha(), G = C(N);
   {
     var St = (t) => {
-      var o = ca(), e = l(o), r = l(e), n = i(e, 2), h = l(n);
+      var e = ca(), o = l(e), r = l(o), n = i(o, 2), h = l(n);
       p(() => {
         c(r, s(U)), c(h, s(E));
-      }), _(t, o);
+      }), _(t, e);
     };
-    y(N, (t) => {
+    y(G, (t) => {
       s(E) && t(St);
     });
   }
-  var jt = i(N, 2), G = l(jt), H = l(G), Wt = l(H), qt = i(H, 2), Tt = l(qt), Q = i(G, 2), Et = l(Q), V = l(Et), X = l(V), It = l(X), Y = i(X, 2), Z = i(V, 2), tt = l(Z);
+  var jt = i(G, 2), H = l(jt), K = l(H), Wt = l(K), qt = i(K, 2), Tt = l(qt), Q = i(H, 2), Et = l(Q), V = l(Et), X = l(V), It = l(X), Y = i(X, 2), Z = i(V, 2), tt = l(Z);
   {
-    let t = k(() => !!a.busy);
-    $(tt, {
+    let t = $(() => !!a.busy);
+    x(tt, {
       variant: "strong",
       get disabled() {
         return s(t);
       },
       onclick: wt,
-      children: (o, e) => {
-        var r = x();
-        p((n) => c(r, n), [() => d("download.analyze")]), _(o, r);
+      children: (e, o) => {
+        var r = k();
+        p((n) => c(r, n), [() => d("download.analyze")]), _(e, r);
       },
       $$slots: { default: !0 }
     });
   }
   var at = i(tt, 2);
   {
-    let t = k(() => !!a.busy);
-    $(at, {
+    let t = $(() => !!a.busy);
+    x(at, {
       variant: "secondary",
       get disabled() {
         return s(t);
@@ -221,73 +219,73 @@ function ga(ft, O) {
       onclick: () => {
         a.lines = [], a.busy = "";
       },
-      children: (o, e) => {
-        var r = x();
-        p((n) => c(r, n), [() => d("download.clear_queue")]), _(o, r);
+      children: (e, o) => {
+        var r = k();
+        p((n) => c(r, n), [() => d("download.clear_queue")]), _(e, r);
       },
       $$slots: { default: !0 }
     });
   }
   var Pt = i(at, 2);
   {
-    let t = k(() => !!a.busy);
-    $(Pt, {
+    let t = $(() => !!a.busy);
+    x(Pt, {
       get disabled() {
         return s(t);
       },
       onclick: gt,
-      children: (o, e) => {
-        var r = x();
-        p((n) => c(r, n), [() => d("download.use_default_folder")]), _(o, r);
+      children: (e, o) => {
+        var r = k();
+        p((n) => c(r, n), [() => d("download.use_default_folder")]), _(e, r);
       },
       $$slots: { default: !0 }
     });
   }
-  var ot = i(Z, 2), Jt = l(ot), et = i(ot, 2), rt = l(et), Mt = l(rt), z = i(rt, 2), zt = i(et, 2), st = l(zt);
+  var et = i(Z, 2), Jt = l(et), ot = i(et, 2), rt = l(ot), Mt = l(rt), z = i(rt, 2), zt = i(ot, 2), st = l(zt);
   {
-    let t = k(() => !a.lastJobWorkspace || !!a.busy);
-    $(st, {
+    let t = $(() => !a.lastJobWorkspace || !!a.busy);
+    x(st, {
       variant: "primary",
       get disabled() {
         return s(t);
       },
       onclick: xt,
-      children: (o, e) => {
-        var r = x();
-        p((n) => c(r, n), [() => d("download.open_edit")]), _(o, r);
+      children: (e, o) => {
+        var r = k();
+        p((n) => c(r, n), [() => d("download.open_edit")]), _(e, r);
       },
       $$slots: { default: !0 }
     });
   }
-  var At = i(st, 2);
+  var Bt = i(st, 2);
   {
-    let t = k(() => !s(Rt));
-    $(At, {
+    let t = $(() => !s(Rt));
+    x(Bt, {
       variant: "secondary",
       get disabled() {
         return s(t);
       },
       onclick: kt,
-      children: (o, e) => {
-        var r = x();
-        p((n) => c(r, n), [() => d("download.open_workspace")]), _(o, r);
+      children: (e, o) => {
+        var r = k();
+        p((n) => c(r, n), [() => d("download.open_workspace")]), _(e, r);
       },
       $$slots: { default: !0 }
     });
   }
-  var Bt = i(Q, 2);
+  var Ct = i(Q, 2);
   {
     var Dt = (t) => {
-      var o = ma(), e = l(o), r = l(e), n = l(r), h = i(r, 2), P = l(h), Ct = i(P, 2), Ft = l(Ct), Ot = i(h, 2);
-      sa(Ot, 21, () => a.lines, da, (W, u, Ut) => {
-        var dt = ba(), nt = l(dt), lt = l(nt), Kt = l(lt), it = i(lt, 2), Lt = l(it), ut = i(nt, 2);
+      var e = ma(), o = l(e), r = l(o), n = l(r), h = i(r, 2), P = l(h), Ft = i(P, 2), At = l(Ft), Ot = i(h, 2);
+      da(Ot, 21, () => a.lines, na, (W, u, Ut) => {
+        var dt = ba(), nt = l(dt), lt = l(nt), Lt = l(lt), it = i(lt, 2), Nt = l(it), ut = i(nt, 2);
         {
-          var Nt = (v) => {
-            var b = pa(), m = B(b), J = l(m), S = i(m, 2);
+          var Gt = (v) => {
+            var b = pa(), m = C(b), J = l(m), S = i(m, 2);
             {
               var w = (j) => {
                 var q = va();
-                p((A) => D(q, "src", A), [() => String(s(u).probe.thumbnail)]), _(j, q);
+                p((B) => D(q, "src", B), [() => String(s(u).probe.thumbnail)]), _(j, q);
               };
               y(S, (j) => {
                 s(u).probe.thumbnail && j(w);
@@ -302,32 +300,32 @@ function ga(ft, O) {
             ]), _(v, b);
           };
           y(ut, (v) => {
-            s(u).probe && s(u).phase === "ready" && v(Nt);
+            s(u).probe && s(u).phase === "ready" && v(Gt);
           });
         }
         var ct = i(ut, 2);
         {
-          var Gt = (v) => {
+          var Ht = (v) => {
             var b = _a(), m = l(b);
             p(() => c(m, s(u).message)), _(v, b);
           };
           y(ct, (v) => {
-            s(u).phase === "error" && s(u).message && v(Gt);
+            s(u).phase === "error" && s(u).message && v(Ht);
           });
         }
         var vt = i(ct, 2);
         {
-          var Ht = (v) => {
+          var Kt = (v) => {
             {
-              let b = k(() => !!a.busy);
-              $(v, {
+              let b = $(() => !!a.busy);
+              x(v, {
                 variant: "primary",
                 get disabled() {
                   return s(b);
                 },
                 onclick: () => yt(Ut),
                 children: (m, J) => {
-                  var S = x();
+                  var S = k();
                   p((w) => c(S, w), [() => d("download.confirm_download")]), _(m, S);
                 },
                 $$slots: { default: !0 }
@@ -335,19 +333,19 @@ function ga(ft, O) {
             }
           };
           y(vt, (v) => {
-            s(u).phase === "ready" && v(Ht);
+            s(u).phase === "ready" && v(Kt);
           });
         }
         var Qt = i(vt, 2);
         {
           var Vt = (v) => {
-            var b = fa(), m = B(b), J = l(m), S = i(m, 2);
-            $(S, {
+            var b = fa(), m = C(b), J = l(m), S = i(m, 2);
+            x(S, {
               variant: "secondary",
-              onclick: () => K(s(u).jobWorkspace),
+              onclick: () => L(s(u).jobWorkspace),
               children: (w, j) => {
-                var q = x();
-                p((A) => c(q, A), [() => d("download.open_this_edit")]), _(w, q);
+                var q = k();
+                p((B) => c(q, B), [() => d("download.open_this_edit")]), _(w, q);
               },
               $$slots: { default: !0 }
             }), p((w) => c(J, w), [
@@ -360,7 +358,7 @@ function ga(ft, O) {
         }
         p(
           (v) => {
-            c(Kt, s(u).url), ra(it, 1, `download-queue-status download-queue-status--${s(u).phase ?? ""}`), c(Lt, v);
+            c(Lt, s(u).url), sa(it, 1, `download-queue-status download-queue-status--${s(u).phase ?? ""}`), c(Nt, v);
           },
           [
             () => s(u).phase === "error" ? d("download.status_error") : s(u).message || s(u).phase
@@ -368,21 +366,21 @@ function ga(ft, O) {
         ), _(W, dt);
       }), p(
         (W, u) => {
-          c(n, W), c(Ft, u);
+          c(n, W), c(At, u);
         },
         [
           () => d("download.queue_title"),
           () => d("download.force_reuse")
         ]
-      ), la(P, () => a.forceReuse, (W) => a.forceReuse = W), _(t, o);
+      ), ua(P, () => a.forceReuse, (W) => a.forceReuse = W), _(t, e);
     };
-    y(Bt, (t) => {
+    y(Ct, (t) => {
       a.lines.length && t(Dt);
     });
   }
   p(
-    (t, o, e, r, n, h, P) => {
-      c(Wt, t), c(Tt, o), c(It, e), D(Y, "placeholder", r), c(Jt, n), c(Mt, h), D(z, "placeholder", P), aa(z, a.outputRoot);
+    (t, e, o, r, n, h, P) => {
+      c(Wt, t), c(Tt, e), c(It, o), D(Y, "placeholder", r), c(Jt, n), c(Mt, h), D(z, "placeholder", P), ea(z, a.outputRoot);
     },
     [
       () => d("rail.download"),
@@ -393,14 +391,14 @@ function ga(ft, O) {
       () => d("download.output_root_label"),
       () => d("download.output_root_placeholder")
     ]
-  ), na(Y, () => a.urlsText, (t) => a.urlsText = t), oa("input", z, (t) => {
+  ), ia(Y, () => a.urlsText, (t) => a.urlsText = t), oa("input", z, (t) => {
     a.outputRoot = t.currentTarget.value, a.outputTouched = !0;
-  }), _(ft, L), ea();
+  }), _(ft, N), ra();
 }
 Xt(["input"]);
-const _t = ua(ga), Ra = _t.mount, Sa = _t.unmount;
+const _t = la(ga), ka = _t.mount, $a = _t.unmount;
 export {
-  Ra as mount,
-  Sa as unmount
+  ka as mount,
+  $a as unmount
 };
 //# sourceMappingURL=download.js.map

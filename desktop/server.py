@@ -1266,7 +1266,18 @@ def _dispatch_job(
     job is rejected with 409 rather than starting a second concurrent run.
     """
     if not _wants_async(body):
-        return work_fn(body, jw)
+        # Inline run — still claim the per-workspace guard so two concurrent sync
+        # requests (or a sync racing an async job) can't both write source.srt /
+        # job_state.json for the same workspace. A busy workspace gets 409.
+        try:
+            with JOB_MANAGER.run_sync(str(jw)):
+                return work_fn(body, jw)
+        except JobBusyError:
+            return _err(
+                "job_busy",
+                "A job is already running for this workspace.",
+                HTTPStatus.CONFLICT,
+            )
     snapshot = dict(body)
 
     def work(cancel: Any) -> tuple[int, dict[str, Any]]:
@@ -1499,9 +1510,9 @@ def _run_after_edit_work(body: dict[str, Any], jw: Path) -> tuple[int, dict[str,
                 cfg=_long_cfg_from_body(long_body, project_name=str(body["project_name"])),
                 to_stage=to_stage,
                 max_workers=int(body.get("max_workers") or 0) or None,
-        render_filename=str(body.get("render_filename") or "final.mp4"),
-        merge_render=not bool(body.get("no_merge_render")),
-    )
+                render_filename=str(body.get("render_filename") or "final.mp4"),
+                merge_render=not bool(body.get("no_merge_render")),
+            )
         except (VoiceEditError, SegmentError, run_long_video_stage.LongVideoError) as e:
             return _err_with_log(jw, "long_video_failed", str(e))
         if not result.get("ok", False):
@@ -1956,6 +1967,38 @@ class _Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:  # noqa: N802 (stdlib override)
         sys.stderr.write(f"[desktop.server] {self.address_string()} - {fmt % args}\n")
 
+    def _origin_host_ok(self) -> bool:
+        """Guard against drive-by-localhost CSRF and DNS-rebind attacks.
+
+        A browser page on another origin (or a domain that rebinds to this
+        loopback address) sends a foreign ``Origin`` / ``Host`` header. When the
+        server is bound to a concrete address we require ``Origin`` (when present)
+        and ``Host`` to name that address or loopback. A wildcard bind
+        (``0.0.0.0`` / ``::``) means the operator opted into any-interface access,
+        so we don't second-guess it. Absent headers (non-browser / CLI callers)
+        pass — only a *present, foreign* header is rejected.
+        """
+        bind_host = str(self.server.server_address[0] or "")
+        if bind_host in ("0.0.0.0", "::", ""):
+            return True
+        allowed = {"127.0.0.1", "localhost", "::1", bind_host}
+
+        def host_of(value: str) -> str:
+            v = value.strip()
+            if "://" in v:
+                v = v.split("://", 1)[1]
+            if v.startswith("["):  # bracketed IPv6, e.g. [::1]:8765
+                return v[1 : v.index("]")] if "]" in v else v[1:]
+            return v.split(":", 1)[0]
+
+        origin = self.headers.get("Origin", "")
+        if origin and origin != "null" and host_of(origin) not in allowed:
+            return False
+        host = self.headers.get("Host", "")
+        if host and host_of(host) not in allowed:
+            return False
+        return True
+
     def _write_json(self, status: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -2101,9 +2144,15 @@ class _Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         route = parsed.path
         if route == "/media":
+            if not self._origin_host_ok():
+                self.send_error(HTTPStatus.FORBIDDEN)
+                return
             self._serve_media(parsed.query)
             return
         if route == "/api/job-events":
+            if not self._origin_host_ok():
+                self.send_error(HTTPStatus.FORBIDDEN)
+                return
             self._serve_job_events(parsed.query)
             return
         if route in ("/", "/index.html"):
@@ -2137,6 +2186,18 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._origin_host_ok():
+            self._write_json(
+                HTTPStatus.FORBIDDEN,
+                {
+                    "ok": False,
+                    "error": {
+                        "code": "forbidden_origin",
+                        "message": "Cross-origin or non-local request rejected.",
+                    },
+                },
+            )
+            return
         handler = ROUTES.get(self.path)
         if handler is None:
             self.send_error(HTTPStatus.NOT_FOUND)

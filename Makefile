@@ -1,8 +1,12 @@
-.PHONY: clean test test-pytest install install-dev desktop desktop-native install-desktop build-desktop preflight doctor doctor-download doctor-render doctor-ocr
+.PHONY: clean distclean test test-pytest install install-dev desktop desktop-native install-desktop build-desktop preflight doctor doctor-download doctor-render doctor-ocr
 
 # Remove __pycache__, *.pyc, caches, run.log (does not delete workspace/jobs).
 clean:
 	powershell -NoProfile -ExecutionPolicy Bypass -File scripts/clean_runtime.ps1
+
+# Deep clean: runtime caches PLUS build/ and dist/ output (does not delete workspace/jobs).
+distclean: clean
+	powershell -NoProfile -Command "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue build, dist"
 
 # Base runtime deps for browser mode / backend flows.
 install:

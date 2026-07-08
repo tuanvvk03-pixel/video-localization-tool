@@ -1,12 +1,53 @@
-import { T as we, i as N, l as o, S as Pe, t as l, q as Ae, U as Te, a as v, h as e, n as g, j as n, k as Re, f as yt, p as Me, w as Ce, x as Ee, g as i, b as Ne, s as Zt, c as w, e as Bt, u as f, o as J, r as De, V as Le, A as Be } from "./chunks/api-vHpIWCot.js";
-import { o as Fe } from "./chunks/index-client-CjB8cgHo.js";
-import { e as te, i as ee } from "./chunks/each-BE197-93.js";
-import { p as Rt, s as re, r as Ve, B as ft } from "./chunks/Button-GpBM5g0S.js";
-import { s as We } from "./chunks/events-OW5kxpYF.js";
-import { S as Ft } from "./chunks/StatusBadge-DT3lodBA.js";
-import { P as Je } from "./chunks/ProgressBar-BACn-l7Z.js";
-import { s as ze } from "./chunks/screen-DRq5NjFu.js";
-var Ie = /* @__PURE__ */ new Set([
+import { c as S, w as Mt, N as we, i as L, l as o, O as Zt, M as Pe, t as l, q as Ae, P as Te, a as v, Q as Ee, h as e, n as p, j as n, k as Me, f as St, p as Re, x as Ce, y as Ne, g as i, b as De, s as te, e as Bt, u as f, B as yt, o as rt, r as Le, R as Be, C as Fe } from "./chunks/Button-b7UlGxK-.js";
+import { o as Ie } from "./chunks/index-client-761Bd4BP.js";
+import { e as ee, i as re, s as Je } from "./chunks/screen-DJvJ_Ac1.js";
+import { S as Ft } from "./chunks/StatusBadge-CcV9SRjc.js";
+import { P as Oe } from "./chunks/ProgressBar-C2a3pmWf.js";
+function Ve(_t, y, g = {}) {
+  let r = !1, d = null, j = null, U = !1;
+  function B() {
+    r = !0, d && (d.close(), d = null), j && (clearInterval(j), j = null);
+  }
+  function ut() {
+    if (r || j) return;
+    const F = g.pollIntervalMs ?? 2e3, s = () => {
+      r || S("/api/job-progress", { job_workspace: _t }).then((T) => {
+        if (r) return;
+        y.onProgress?.(T);
+        const at = String(T?.lifecycle || "");
+        (at === "completed" || at === "failed") && (y.onDone?.(T), B());
+      }).catch((T) => {
+        r || y.onError?.(T);
+      });
+    };
+    j = setInterval(s, F), s();
+  }
+  if (typeof EventSource > "u" || !_t)
+    return ut(), B;
+  try {
+    const F = new URLSearchParams({ job_workspace: _t });
+    d = new EventSource(`/api/job-events?${F.toString()}`), d.addEventListener("progress", (s) => {
+      U = !0;
+      try {
+        y.onProgress?.(JSON.parse(s.data));
+      } catch {
+      }
+    }), d.addEventListener("done", (s) => {
+      U = !0;
+      try {
+        y.onDone?.(JSON.parse(s.data));
+      } catch {
+      }
+      B();
+    }), d.onerror = () => {
+      r || U || (d?.close(), d = null, ut());
+    };
+  } catch (F) {
+    y.onError?.(F), ut();
+  }
+  return B;
+}
+var ze = /* @__PURE__ */ new Set([
   "$$slots",
   "$$events",
   "$$legacy",
@@ -15,58 +56,58 @@ var Ie = /* @__PURE__ */ new Set([
   "bodyClass",
   "headerRight",
   "children"
-]), Ue = g('<div class="card-title"> </div>'), qe = g('<div class="card-sub"> </div>'), Oe = g('<div class="card-header"><div><!> <!></div> <!></div>'), Ke = g("<div><!> <div><!></div></div>");
-function Tt(Mt, M) {
-  let b = Rt(M, "title", 3, ""), a = Rt(M, "sub", 3, ""), c = Rt(M, "bodyClass", 3, ""), C = Ve(M, Ie);
-  var gt = Ke();
-  we(gt, () => ({ class: "card", ...C }));
-  var bt = e(gt);
+]), Ue = p('<div class="card-title"> </div>'), We = p('<div class="card-sub"> </div>'), qe = p('<div class="card-header"><div><!> <!></div> <!></div>'), Ke = p("<div><!> <div><!></div></div>");
+function Et(_t, y) {
+  let g = Mt(y, "title", 3, ""), r = Mt(y, "sub", 3, ""), d = Mt(y, "bodyClass", 3, ""), j = Ee(y, ze);
+  var U = Ke();
+  we(U, () => ({ class: "card", ...j }));
+  var B = e(U);
   {
-    var Ct = (et) => {
-      var xt = Oe(), ot = e(xt), mt = e(ot);
+    var ut = (T) => {
+      var at = qe(), ft = e(at), ht = e(ft);
       {
-        var $t = (A) => {
-          var E = Ue(), z = e(E);
-          l(() => n(z, b())), v(A, E);
+        var jt = (E) => {
+          var D = Ue(), W = e(D);
+          l(() => n(W, g())), v(E, D);
         };
-        N(mt, (A) => {
-          b() && A($t);
+        L(ht, (E) => {
+          g() && E(jt);
         });
       }
-      var jt = o(mt, 2);
+      var $t = o(ht, 2);
       {
-        var Et = (A) => {
-          var E = qe(), z = e(E);
-          l(() => n(z, a())), v(A, E);
+        var Rt = (E) => {
+          var D = We(), W = e(D);
+          l(() => n(W, r())), v(E, D);
         };
-        N(jt, (A) => {
-          a() && A(Et);
+        L($t, (E) => {
+          r() && E(Rt);
         });
       }
-      var St = o(ot, 2);
+      var wt = o(ft, 2);
       {
-        var ht = (A) => {
-          var E = Re(), z = yt(E);
-          re(z, () => M.headerRight), v(A, E);
+        var kt = (E) => {
+          var D = Me(), W = St(D);
+          Zt(W, () => y.headerRight), v(E, D);
         };
-        N(St, (A) => {
-          M.headerRight && A(ht);
+        L(wt, (E) => {
+          y.headerRight && E(kt);
         });
       }
-      v(et, xt);
+      v(T, at);
     };
-    N(bt, (et) => {
-      (b() || a() || M.headerRight) && et(Ct);
+    L(B, (T) => {
+      (g() || r() || y.headerRight) && T(ut);
     });
   }
-  var kt = o(bt, 2), s = e(kt);
-  re(s, () => M.children ?? Pe), l(() => Ae(kt, 1, Te(c() ? `card-body ${c()}` : "card-body"))), v(Mt, gt);
+  var F = o(B, 2), s = e(F);
+  Zt(s, () => y.children ?? Pe), l(() => Ae(F, 1, Te(d() ? `card-body ${d()}` : "card-body"))), v(_t, U);
 }
-var Ge = g('<div class="error-banner" data-testid="render-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), He = g('<div class="card" data-testid="render-empty"><div class="empty-card"><div class="empty-icon">▶</div> <h3> </h3> <p> </p></div></div>'), Ye = g('<div class="card" data-testid="render-loading"><div class="empty-card"><div class="empty-icon">…</div> <h3> </h3> <p> </p></div></div>'), Qe = g('<div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div>'), Xe = g('<div class="info-banner"> </div>'), Ze = g('<div class="meta-empty"> </div>'), tr = g('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!></div></div>'), er = g('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!></div></div>'), ae = g("<!> <!>", 1), rr = g('<div class="small-muted"> </div>'), ar = g('<div class="artifact-list"><!></div> <div class="toolbar"><!> <!> <!></div> <!>', 1), sr = g('<video class="render-preview-video" controls="" preload="metadata"></video>', 2), ir = g('<div class="thumb render-thumb"></div>'), nr = g('<!> <div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div> <div class="toolbar" style="margin-top:16px"><!></div>', 1), or = g('<div class="section-block"><div style="font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div> <!> <div class="small-muted" style="margin-top:8px"> </div></div>'), dr = g('<div class="screen stack" data-testid="render-screen"><!> <!> <div class="grid-2"><div class="stack"><!></div> <div class="stack"><!> <!></div></div></div>');
-function cr(Mt, M) {
-  Me(M, !0);
-  let b = Rt(M, "ctx", 7);
-  const a = (t, r) => (b()?.t ?? ((d) => d))(t, r), c = () => String(b()?.jobWorkspace || ""), C = () => String(b()?.parentProjectRoot || ""), gt = [
+var Ge = p('<div class="error-banner" data-testid="render-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), He = p('<div class="card" data-testid="render-empty"><div class="empty-card"><div class="empty-icon">▶</div> <h3> </h3> <p> </p></div></div>'), Qe = p('<div class="card" data-testid="render-loading"><div class="empty-card"><div class="empty-icon">…</div> <h3> </h3> <p> </p></div></div>'), Ye = p('<div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div>'), Xe = p('<div class="info-banner"> </div>'), Ze = p('<div class="meta-empty"> </div>'), tr = p('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!></div></div>'), er = p('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!></div></div>'), ae = p("<!> <!>", 1), rr = p('<div class="small-muted"> </div>'), ar = p('<div class="artifact-list"><!></div> <div class="toolbar"><!> <!></div> <!>', 1), sr = p('<video class="render-preview-video" controls="" preload="metadata"></video>', 2), ir = p('<div class="thumb render-thumb"></div>'), nr = p('<!> <div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div> <div class="toolbar" style="margin-top:16px"><!></div>', 1), or = p('<div class="section-block"><div style="font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div> <!> <div class="small-muted" style="margin-top:8px"> </div></div>'), dr = p('<div class="screen stack" data-testid="render-screen"><!> <!> <div class="grid-2"><div class="stack"><!></div> <div class="stack"><!> <!></div></div></div>');
+function cr(_t, y) {
+  Re(y, !0);
+  let g = Mt(y, "ctx", 7);
+  const r = (t, a) => (g()?.t ?? ((c) => c))(t, a), d = () => String(g()?.jobWorkspace || ""), j = () => String(g()?.parentProjectRoot || ""), U = [
     "artifacts/translate/final_subtitle.srt",
     "artifacts/translate/final_subtitle_manifest.json",
     "artifacts/tts/tts_manifest.json",
@@ -74,7 +115,7 @@ function cr(Mt, M) {
     "artifacts/mixed/mix_manifest.json",
     "artifacts/render/final.mp4",
     "artifacts/render/render_manifest.json"
-  ], bt = {
+  ], B = {
     "artifacts/translate/final_subtitle.srt": "voice_edited",
     "artifacts/translate/final_subtitle_manifest.json": "voice_edited",
     "artifacts/tts/tts_manifest.json": "tts_generated",
@@ -82,7 +123,7 @@ function cr(Mt, M) {
     "artifacts/mixed/mix_manifest.json": "mixed",
     "artifacts/render/final.mp4": "rendered",
     "artifacts/render/render_manifest.json": "rendered"
-  }, Ct = {
+  }, ut = {
     "artifacts/download/download_manifest.json": "artifact.download_manifest",
     "artifacts/transcribe/source.srt": "artifact.source_srt",
     "artifacts/transcribe/source_cleaned_zh.srt": "artifact.source_cleaned_zh_srt",
@@ -103,7 +144,7 @@ function cr(Mt, M) {
     "style_override.json": "artifact.style_override",
     "tts_override.json": "artifact.tts_override"
   };
-  function kt() {
+  function F() {
     return {
       loadedJobWorkspace: "",
       loading: !1,
@@ -125,106 +166,106 @@ function cr(Mt, M) {
       importSummary: null
     };
   }
-  let s = Ce(b()?.renderState || kt());
-  b() && (b().renderState = s);
-  let et = Zt(""), xt = Zt("UI"), ot = null, mt = "";
-  Fe(() => Vt());
-  function $t() {
-    const t = b()?.settingsState;
-    return t && t.loadedJobWorkspace === c() ? t : null;
+  let s = Ce(g()?.renderState || F());
+  g() && (g().renderState = s);
+  let T = te(""), at = te("UI"), ft = null, ht = "";
+  Ie(() => It());
+  function jt() {
+    const t = g()?.settingsState;
+    return t && t.loadedJobWorkspace === d() ? t : null;
   }
-  function jt(t, r, d) {
+  function $t(t, a, c) {
     return {
       ...t?.settings || {},
-      ...r?.settings || {},
-      ...d ? {
-        tts_provider: d.tts_provider,
-        tts_voice: d.tts_voice,
-        speed_multiplier: d.speed_multiplier,
-        tts_rate: d.tts_rate,
-        tts_pitch: d.tts_pitch,
-        mix_mode: d.mix_mode,
-        mix_duck_gain_db: d.mix_duck_gain_db
+      ...a?.settings || {},
+      ...c ? {
+        tts_provider: c.tts_provider,
+        tts_voice: c.tts_voice,
+        speed_multiplier: c.speed_multiplier,
+        tts_rate: c.tts_rate,
+        tts_pitch: c.tts_pitch,
+        mix_mode: c.mix_mode,
+        mix_duck_gain_db: c.mix_duck_gain_db
       } : {}
     };
   }
-  async function Et(t = !1) {
-    if (c()) {
-      if (!t && s.loadedJobWorkspace === c() && s.progress) {
-        St().catch(() => {
-        }), Nt();
+  async function Rt(t = !1) {
+    if (d()) {
+      if (!t && s.loadedJobWorkspace === d() && s.progress) {
+        wt().catch(() => {
+        }), Ct();
         return;
       }
-      Jt(), s.loading = !0, s.notice = "", s.loadedJobWorkspace = c();
+      Ot(), s.loading = !0, s.notice = "", s.loadedJobWorkspace = d();
       try {
         const [
-          r,
-          d,
+          a,
+          c,
           _,
           m,
-          I,
-          dt,
-          rt,
-          U
+          q,
+          mt,
+          st,
+          K
         ] = await Promise.all([
-          w("/api/status", { job_workspace: c() }),
-          w("/api/job-progress", { job_workspace: c() }),
-          w("/api/list-artifacts", { job_workspace: c() }),
-          w("/api/get-video-tts", { job_workspace: c() }),
-          w("/api/get-video-style", { job_workspace: c() }),
-          C() ? w("/api/get-project-tts", { project_root: C() }) : Promise.resolve({ settings: {} }),
-          C() ? w("/api/get-project-style", { project_root: C() }) : Promise.resolve({ style: {} }),
-          w("/api/get-import-config", { job_workspace: c() }).catch(() => ({ config: {} }))
-        ]), Pt = $t(), At = jt(dt, m, Pt), Dt = { ...rt.style || {}, ...I.style || {} }, k = U && typeof U.config == "object" ? U.config : {};
+          S("/api/status", { job_workspace: d() }),
+          S("/api/job-progress", { job_workspace: d() }),
+          S("/api/list-artifacts", { job_workspace: d() }),
+          S("/api/get-video-tts", { job_workspace: d() }),
+          S("/api/get-video-style", { job_workspace: d() }),
+          j() ? S("/api/get-project-tts", { project_root: j() }) : Promise.resolve({ settings: {} }),
+          j() ? S("/api/get-project-style", { project_root: j() }) : Promise.resolve({ style: {} }),
+          S("/api/get-import-config", { job_workspace: d() }).catch(() => ({ config: {} }))
+        ]), At = jt(), Tt = $t(mt, m, At), Nt = { ...st.style || {}, ...q.style || {} }, $ = K && typeof K.config == "object" ? K.config : {};
         Object.assign(s, {
-          loadedJobWorkspace: c(),
+          loadedJobWorkspace: d(),
           loading: !1,
-          status: r,
-          progress: d,
-          artifacts: It(_.canonical || []),
+          status: a,
+          progress: c,
+          artifacts: zt(_.canonical || []),
           extras: Array.isArray(_.extras) ? _.extras : [],
-          effectiveTts: At,
-          effectiveStyle: Dt,
-          renderSubtitleMode: String(Pt?.renderSubtitleMode || "burn"),
+          effectiveTts: Tt,
+          effectiveStyle: Nt,
+          renderSubtitleMode: String(At?.renderSubtitleMode || "burn"),
           importSummary: {
-            use_auto_translate: k.use_auto_translate !== !1,
-            source_language: String(k.source_language || "auto"),
-            translate_backend: String(k.translate_backend || "block_v2")
+            use_auto_translate: $.use_auto_translate !== !1,
+            source_language: String($.source_language || "auto"),
+            translate_backend: String($.translate_backend || "block_v2")
           },
           notice: ""
-        }), Nt(), b()?.pendingVoiceEditContinue && (b().pendingVoiceEditContinue = !1, A());
-      } catch (r) {
-        b() && (b().pendingVoiceEditContinue = !1), s.loading = !1, zt(r);
+        }), Ct(), g()?.pendingVoiceEditContinue && (g().pendingVoiceEditContinue = !1, E());
+      } catch (a) {
+        g() && (g().pendingVoiceEditContinue = !1), s.loading = !1, Vt(a);
       }
     }
   }
-  async function St() {
-    if (!c()) return;
-    const [t, r, d, _] = await Promise.all([
-      w("/api/get-video-tts", { job_workspace: c() }).catch(() => ({ settings: {} })),
-      C() ? w("/api/get-project-tts", { project_root: C() }).catch(() => ({ settings: {} })) : Promise.resolve({ settings: {} }),
-      w("/api/get-video-style", { job_workspace: c() }).catch(() => ({ style: {} })),
-      C() ? w("/api/get-project-style", { project_root: C() }).catch(() => ({ style: {} })) : Promise.resolve({ style: {} })
-    ]), m = $t();
-    s.effectiveTts = jt(r, t, m), s.effectiveStyle = { ..._.style || {}, ...d.style || {} }, m && typeof m.renderSubtitleMode == "string" && (s.renderSubtitleMode = m.renderSubtitleMode);
+  async function wt() {
+    if (!d()) return;
+    const [t, a, c, _] = await Promise.all([
+      S("/api/get-video-tts", { job_workspace: d() }).catch(() => ({ settings: {} })),
+      j() ? S("/api/get-project-tts", { project_root: j() }).catch(() => ({ settings: {} })) : Promise.resolve({ settings: {} }),
+      S("/api/get-video-style", { job_workspace: d() }).catch(() => ({ style: {} })),
+      j() ? S("/api/get-project-style", { project_root: j() }).catch(() => ({ style: {} })) : Promise.resolve({ style: {} })
+    ]), m = jt();
+    s.effectiveTts = $t(a, t, m), s.effectiveStyle = { ..._.style || {}, ...c.style || {} }, m && typeof m.renderSubtitleMode == "string" && (s.renderSubtitleMode = m.renderSubtitleMode);
   }
-  async function ht(t = !1) {
-    if (!c()) return;
-    const r = [
-      w("/api/status", { job_workspace: c() }),
-      w("/api/job-progress", { job_workspace: c() })
+  async function kt(t = !1) {
+    if (!d()) return;
+    const a = [
+      S("/api/status", { job_workspace: d() }),
+      S("/api/job-progress", { job_workspace: d() })
     ];
-    t && r.push(w("/api/list-artifacts", { job_workspace: c() }));
-    const [d, _, m] = await Promise.all(r);
-    s.status = d, s.progress = _, m && (s.artifacts = It(m.canonical || []), s.extras = Array.isArray(m.extras) ? m.extras : []);
+    t && a.push(S("/api/list-artifacts", { job_workspace: d() }));
+    const [c, _, m] = await Promise.all(a);
+    s.status = c, s.progress = _, m && (s.artifacts = zt(m.canonical || []), s.extras = Array.isArray(m.extras) ? m.extras : []);
   }
-  async function A() {
-    Nt(), await Wt("run_after_approval", async () => {
-      await St();
-      const t = s.effectiveTts || {}, r = await w("/api/run-after-edit", {
-        job_workspace: c(),
+  async function E() {
+    Ct(), await Jt("run_after_approval", async () => {
+      await wt();
+      const t = s.effectiveTts || {}, a = await S("/api/run-after-edit", {
+        job_workspace: d(),
         project_name: ne(),
-        project_root: C(),
+        project_root: j(),
         to_stage: "rendered",
         subtitle_mode: s.renderSubtitleMode,
         tts_provider: t.tts_provider || "edge_tts",
@@ -233,482 +274,473 @@ function cr(Mt, M) {
         mix_mode: t.mix_mode || "replace_original_speech",
         mix_duck_gain_db: Number.isFinite(Number(t.mix_duck_gain_db)) ? Number(t.mix_duck_gain_db) : -15,
         async: !0
-      }), d = await Le(c(), r);
-      s.notice = d?.render_dir ? a("render.notice_run_finished", { path: d.render_dir }) : a("render.notice_run_started"), await ht(!0);
+      }), c = await Be(d(), a);
+      s.notice = c?.render_dir ? r("render.notice_run_finished", { path: c.render_dir }) : r("render.notice_run_started"), await kt(!0);
     });
   }
-  async function E() {
-    await z(`${c()}\\artifacts\\render`);
+  async function D() {
+    await W(`${d()}\\artifacts\\render`);
   }
-  async function z(t) {
-    await Wt("reveal", async () => {
-      const r = await w("/api/reveal", { path: t });
-      s.notice = a("render.notice_revealed", { path: r.path });
+  async function W(t) {
+    await Jt("reveal", async () => {
+      const a = await S("/api/reveal", { path: t });
+      s.notice = r("render.notice_revealed", { path: a.path });
     });
   }
   function ie(t) {
     !t?.exists || !t.rel_path || window.open(Ut(t.rel_path, Number(t.modified_unix) || 0), "_blank", "noopener");
   }
-  function Nt() {
-    Vt(), c() && (mt = String(s.progress?.current_stage || ""), ot = We(c(), {
+  function Ct() {
+    It(), d() && (ht = String(s.progress?.current_stage || ""), ft = Ve(d(), {
       onProgress: (t) => {
         s.progress = t;
-        const r = String(t?.current_stage || "");
-        r !== mt && (mt = r, ht(!0).catch(() => {
+        const a = String(t?.current_stage || "");
+        a !== ht && (ht = a, kt(!0).catch(() => {
         }));
       },
       onDone: (t) => {
-        s.progress = t, ht(!0).catch(() => {
+        s.progress = t, kt(!0).catch(() => {
         });
       }
     }));
   }
-  function Vt() {
-    ot && (ot(), ot = null);
+  function It() {
+    ft && (ft(), ft = null);
   }
-  async function Wt(t, r) {
-    Jt(), s.busyAction = t;
+  async function Jt(t, a) {
+    Ot(), s.busyAction = t;
     try {
-      await r();
-    } catch (d) {
-      zt(d);
+      await a();
+    } catch (c) {
+      Vt(c);
     } finally {
       s.busyAction = "";
     }
   }
-  function Jt() {
-    Bt(et, "");
+  function Ot() {
+    Bt(T, "");
   }
-  function zt(t) {
-    const r = t instanceof Be ? t : null;
-    Bt(xt, r?.shortCode || "UI", !0), Bt(
-      et,
-      r ? r.summary || r.message : t?.message || a("error.generic"),
+  function Vt(t) {
+    const a = t instanceof Fe ? t : null;
+    Bt(at, a?.shortCode || "UI", !0), Bt(
+      T,
+      a ? a.summary || a.message : t?.message || r("error.generic"),
       !0
     );
   }
-  function It(t) {
-    return Array.isArray(t) ? t.map((r) => ({ ...r })) : [];
+  function zt(t) {
+    return Array.isArray(t) ? t.map((a) => ({ ...a })) : [];
   }
   function ne() {
-    if (b()?.parentProject) return String(b().parentProject);
-    const r = c().replace(/[\\/]+$/, "").split(/[\\/]/);
-    return r[r.length - 1] || "job";
+    if (g()?.parentProject) return String(g().parentProject);
+    const a = d().replace(/[\\/]+$/, "").split(/[\\/]/);
+    return a[a.length - 1] || "job";
   }
-  function Ut(t, r = 0) {
-    if (!c()) return "";
-    const d = new URLSearchParams({ workspace: c(), rel: t });
-    return r && d.set("v", String(r)), `/media?${d.toString()}`;
+  function Ut(t, a = 0) {
+    if (!d()) return "";
+    const c = new URLSearchParams({ workspace: d(), rel: t });
+    return a && c.set("v", String(a)), `/media?${c.toString()}`;
   }
   function oe(t) {
-    const r = t.rel_path ? Ct[t.rel_path] : void 0;
-    return r ? a(r) : t.label || t.rel_path || "";
+    const a = t.rel_path ? ut[t.rel_path] : void 0;
+    return a ? r(a) : t.label || t.rel_path || "";
   }
   function de(t) {
-    return t.exists ? a("render.artifact_ready_meta", {
+    return t.exists ? r("render.artifact_ready_meta", {
       size: _e(t.size_bytes || 0),
       updated: ue(t.modified_unix || 0)
-    }) : a("render.artifact_pending_meta", {
-      stage: a(`stage.${t.rel_path && bt[t.rel_path] || "rendered"}`)
+    }) : r("render.artifact_pending_meta", {
+      stage: r(`stage.${t.rel_path && B[t.rel_path] || "rendered"}`)
     });
   }
   function ce(t) {
-    return a(t === "duck_original_speech" ? "settings.tts.mix_duck" : "settings.tts.mix_replace");
+    return r(t === "duck_original_speech" ? "settings.tts.mix_duck" : "settings.tts.mix_replace");
   }
-  function qt(t) {
-    return a(t === "burn" || t === "hard" ? "render.subtitle_mode_hard" : "render.subtitle_mode_soft");
+  function Wt(t) {
+    return r(t === "burn" || t === "hard" ? "render.subtitle_mode_hard" : "render.subtitle_mode_soft");
   }
   function ve(t) {
-    const r = String(t || "auto"), d = `settings.translation.source_language_${r}`, _ = a(d);
-    return _ === d ? r : _;
+    const a = String(t || "auto"), c = `settings.translation.source_language_${a}`, _ = r(c);
+    return _ === c ? a : _;
   }
   function le() {
     const t = s.effectiveTts || {};
-    return a("render.current_voice_summary", {
+    return r("render.current_voice_summary", {
       voice: t.tts_voice || "—",
-      rate: Ot(t.tts_rate),
-      pitch: Ot(t.tts_pitch),
-      status: s.progress?.status_label || a("status.waiting")
+      rate: qt(t.tts_rate),
+      pitch: qt(t.tts_pitch),
+      status: s.progress?.status_label || r("status.waiting")
     });
   }
-  function Ot(t) {
-    const r = Number(t) || 0;
-    return `${r > 0 ? "+" : ""}${r}%`;
+  function qt(t) {
+    const a = Number(t) || 0;
+    return `${a > 0 ? "+" : ""}${a}%`;
   }
   function _e(t) {
-    const r = Number(t) || 0;
-    return r >= 1024 * 1024 ? `${(r / (1024 * 1024)).toFixed(1)} MB` : r >= 1024 ? `${(r / 1024).toFixed(1)} KB` : `${r} B`;
+    const a = Number(t) || 0;
+    return a >= 1024 * 1024 ? `${(a / (1024 * 1024)).toFixed(1)} MB` : a >= 1024 ? `${(a / 1024).toFixed(1)} KB` : `${a} B`;
   }
   function ue(t) {
-    const r = Number(t) || 0;
-    return r ? new Date(r * 1e3).toLocaleString() : "—";
+    const a = Number(t) || 0;
+    return a ? new Date(a * 1e3).toLocaleString() : "—";
   }
   function fe(t) {
-    const r = s.progress?.current_stage || "", d = s.progress?.lifecycle || "", _ = t.rel_path && bt[t.rel_path] || "rendered";
-    return t.exists ? { kind: "completed", text: a("status.completed") } : r === _ && d === "running" ? { kind: "running", text: a("status.running") } : s.status?.voice_edited ? { kind: "queued", text: a("status.waiting") } : { kind: "blocked", text: a("status.needs_review") };
+    const a = s.progress?.current_stage || "", c = s.progress?.lifecycle || "", _ = t.rel_path && B[t.rel_path] || "rendered";
+    return t.exists ? { kind: "completed", text: r("status.completed") } : a === _ && c === "running" ? { kind: "running", text: r("status.running") } : s.status?.voice_edited ? { kind: "queued", text: r("status.waiting") } : { kind: "blocked", text: r("status.needs_review") };
   }
   function me() {
-    const t = s.status?.voice_edited ? s.progress?.lifecycle || "queued" : "blocked", r = t === "blocked" ? a("status.needs_review") : a(`status.${t}`) || t;
-    return { kind: t === "idle" ? "queued" : t, text: r };
+    const t = s.status?.voice_edited ? s.progress?.lifecycle || "queued" : "blocked", a = t === "blocked" ? r("status.needs_review") : r(`status.${t}`) || t;
+    return { kind: t === "idle" ? "queued" : t, text: a };
   }
-  const Kt = f(() => !!s.status?.voice_edited), Gt = f(() => s.artifacts.filter((t) => t.rel_path && gt.includes(t.rel_path))), wt = f(() => s.artifacts.find((t) => t.rel_path === "artifacts/render/final.mp4" && t.exists) || null), pe = f(() => i(wt) ? Ut(i(wt).rel_path, Number(i(wt).modified_unix) || 0) : ""), Ht = f(() => Math.max(0, Math.min(100, Number(s.progress?.overall_percent) || 0))), Yt = f(me);
-  Ee(() => {
-    c(), Et();
+  const Kt = f(() => !!s.status?.voice_edited), Gt = f(() => s.artifacts.filter((t) => t.rel_path && U.includes(t.rel_path))), Pt = f(() => s.artifacts.find((t) => t.rel_path === "artifacts/render/final.mp4" && t.exists) || null), pe = f(() => i(Pt) ? Ut(i(Pt).rel_path, Number(i(Pt).modified_unix) || 0) : ""), Ht = f(() => Math.max(0, Math.min(100, Number(s.progress?.overall_percent) || 0))), Qt = f(me);
+  Ne(() => {
+    d(), Rt();
   });
-  var Qt = ae(), Xt = yt(Qt);
+  var Yt = ae(), Xt = St(Yt);
   {
     var ge = (t) => {
-      var r = Ge(), d = e(r), _ = e(d), m = o(d, 2), I = e(m);
+      var a = Ge(), c = e(a), _ = e(c), m = o(c, 2), q = e(m);
       l(() => {
-        n(_, i(xt)), n(I, i(et));
-      }), v(t, r);
+        n(_, i(at)), n(q, i(T));
+      }), v(t, a);
     };
-    N(Xt, (t) => {
-      i(et) && t(ge);
+    L(Xt, (t) => {
+      i(T) && t(ge);
     });
   }
   var be = o(Xt, 2);
   {
     var xe = (t) => {
-      var r = He(), d = e(r), _ = o(e(d), 2), m = e(_), I = o(_, 2), dt = e(I);
+      var a = He(), c = e(a), _ = o(e(c), 2), m = e(_), q = o(_, 2), mt = e(q);
       l(
-        (rt, U) => {
-          n(m, rt), n(dt, U);
+        (st, K) => {
+          n(m, st), n(mt, K);
         },
-        [() => a("render.empty_title"), () => a("render.empty_body")]
-      ), v(t, r);
-    }, he = f(() => !c()), ye = (t) => {
-      var r = Ye(), d = e(r), _ = o(e(d), 2), m = e(_), I = o(_, 2), dt = e(I);
+        [() => r("render.empty_title"), () => r("render.empty_body")]
+      ), v(t, a);
+    }, he = f(() => !d()), ye = (t) => {
+      var a = Qe(), c = e(a), _ = o(e(c), 2), m = e(_), q = o(_, 2), mt = e(q);
       l(
-        (rt, U) => {
-          n(m, rt), n(dt, U);
+        (st, K) => {
+          n(m, st), n(mt, K);
         },
-        [() => a("render.loading_title"), () => a("common.loading")]
-      ), v(t, r);
+        [() => r("render.loading_title"), () => r("common.loading")]
+      ), v(t, a);
     }, ke = (t) => {
-      var r = dr(), d = e(r);
+      var a = dr(), c = e(a);
       {
-        var _ = (k) => {
-          const T = f(() => s.importSummary);
+        var _ = ($) => {
+          const M = f(() => s.importSummary);
           {
-            let q = f(() => a("render.config_summary_title")), ct = f(() => a("render.config_summary_sub"));
-            Tt(k, {
+            let G = f(() => r("render.config_summary_title")), pt = f(() => r("render.config_summary_sub"));
+            Et($, {
               get title() {
-                return i(q);
+                return i(G);
               },
               get sub() {
-                return i(ct);
+                return i(pt);
               },
               bodyClass: "stack",
-              children: (D, L) => {
-                var R = Qe(), O = e(R), K = e(O), G = e(K), H = o(K), at = e(H), Y = o(O, 2), st = e(Y), it = e(st), pt = o(st), p = e(pt), $ = o(Y, 2), x = e($), j = e(x), B = o(x), h = e(B), F = o($, 2), V = e(F), Q = e(V), X = o(V), vt = e(X), lt = o(F, 2), Z = e(lt), nt = e(Z), _t = o(Z), u = e(_t);
+              children: (I, J) => {
+                var R = Ye(), H = e(R), Q = e(H), Y = e(Q), X = o(Q), it = e(X), nt = o(H, 2), ot = e(nt), dt = e(ot), b = o(ot), w = e(b), P = o(nt, 2), A = e(P), O = e(A), x = o(A), Z = e(x), V = o(P, 2), z = e(V), ct = e(z), vt = o(z), gt = e(vt), lt = o(V, 2), tt = e(lt), bt = e(tt), C = o(tt), h = e(C);
                 l(
-                  (P, y, S, W, tt, ut, Lt, $e, je, Se) => {
-                    n(G, P), n(at, y), n(it, S), n(p, W), n(j, tt), n(h, ut), n(Q, Lt), n(vt, $e), n(nt, je), n(u, Se);
+                  (u, k, N, et, xt, Dt, Lt, Se, je, $e) => {
+                    n(Y, u), n(it, k), n(dt, N), n(w, et), n(O, xt), n(Z, Dt), n(ct, Lt), n(gt, Se), n(bt, je), n(h, $e);
                   },
                   [
-                    () => a("render.summary_source_language"),
-                    () => ve(i(T).source_language),
-                    () => a("render.summary_translate_mode"),
-                    () => i(T).use_auto_translate ? a("render.summary_translate_on") : a("render.summary_translate_off"),
-                    () => a("render.summary_translate_backend"),
-                    () => String(i(T).translate_backend || "—"),
-                    () => a("render.summary_tts_provider"),
+                    () => r("render.summary_source_language"),
+                    () => ve(i(M).source_language),
+                    () => r("render.summary_translate_mode"),
+                    () => i(M).use_auto_translate ? r("render.summary_translate_on") : r("render.summary_translate_off"),
+                    () => r("render.summary_translate_backend"),
+                    () => String(i(M).translate_backend || "—"),
+                    () => r("render.summary_tts_provider"),
                     () => String(s.effectiveTts?.tts_provider || "—"),
-                    () => a("render.summary_subtitle_mode"),
-                    () => qt(s.renderSubtitleMode)
+                    () => r("render.summary_subtitle_mode"),
+                    () => Wt(s.renderSubtitleMode)
                   ]
-                ), v(D, R);
+                ), v(I, R);
               },
               $$slots: { default: !0 }
             });
           }
         };
-        N(d, (k) => {
-          s.importSummary && k(_);
+        L(c, ($) => {
+          s.importSummary && $(_);
         });
       }
-      var m = o(d, 2);
+      var m = o(c, 2);
       {
-        var I = (k) => {
-          var T = Xe(), q = e(T);
-          l(() => n(q, s.notice)), v(k, T);
+        var q = ($) => {
+          var M = Xe(), G = e(M);
+          l(() => n(G, s.notice)), v($, M);
         };
-        N(m, (k) => {
-          s.notice && k(I);
+        L(m, ($) => {
+          s.notice && $(q);
         });
       }
-      var dt = o(m, 2), rt = e(dt), U = e(rt);
+      var mt = o(m, 2), st = e(mt), K = e(st);
       {
-        const k = (ct) => {
-          Ft(ct, {
+        const $ = (pt) => {
+          Ft(pt, {
             get kind() {
-              return i(Yt).kind;
+              return i(Qt).kind;
             },
-            children: (D, L) => {
-              var R = J();
-              l(() => n(R, i(Yt).text)), v(D, R);
+            children: (I, J) => {
+              var R = rt();
+              l(() => n(R, i(Qt).text)), v(I, R);
             },
             $$slots: { default: !0 }
           });
         };
-        let T = f(() => a("render.execution_title")), q = f(() => a("render.execution_sub"));
-        Tt(U, {
+        let M = f(() => r("render.execution_title")), G = f(() => r("render.execution_sub"));
+        Et(K, {
           get title() {
-            return i(T);
+            return i(M);
           },
           get sub() {
-            return i(q);
+            return i(G);
           },
           bodyClass: "stack",
-          headerRight: k,
-          children: (ct, D) => {
-            var L = ar(), R = yt(L), O = e(R);
+          headerRight: $,
+          children: (pt, I) => {
+            var J = ar(), R = St(J), H = e(R);
             {
-              var K = (p) => {
-                var $ = Ze(), x = e($);
-                l((j) => n(x, j), [() => a("render.artifacts_empty")]), v(p, $);
-              }, G = (p) => {
-                var $ = ae(), x = yt($);
-                te(x, 17, () => i(Gt), ee, (B, h) => {
-                  const F = f(() => fe(i(h)));
-                  var V = tr(), Q = e(V), X = e(Q), vt = e(X), lt = o(X, 2), Z = e(lt), nt = o(Q, 2);
-                  Ft(nt, {
+              var Q = (b) => {
+                var w = Ze(), P = e(w);
+                l((A) => n(P, A), [() => r("render.artifacts_empty")]), v(b, w);
+              }, Y = (b) => {
+                var w = ae(), P = St(w);
+                ee(P, 17, () => i(Gt), re, (O, x) => {
+                  const Z = f(() => fe(i(x)));
+                  var V = tr(), z = e(V), ct = e(z), vt = e(ct), gt = o(ct, 2), lt = e(gt), tt = o(z, 2);
+                  Ft(tt, {
                     get kind() {
-                      return i(F).kind;
+                      return i(Z).kind;
                     },
-                    children: (y, S) => {
-                      var W = J();
-                      l(() => n(W, i(F).text)), v(y, W);
-                    },
-                    $$slots: { default: !0 }
-                  });
-                  var _t = o(nt, 2), u = e(_t);
-                  {
-                    let y = f(() => !i(h).exists || !i(h).rel_path);
-                    ft(u, {
-                      get disabled() {
-                        return i(y);
-                      },
-                      onclick: () => ie(i(h)),
-                      children: (S, W) => {
-                        var tt = J();
-                        l((ut) => n(tt, ut), [() => a("common.open")]), v(S, tt);
-                      },
-                      $$slots: { default: !0 }
-                    });
-                  }
-                  var P = o(u, 2);
-                  {
-                    let y = f(() => !i(h).exists || !i(h).path);
-                    ft(P, {
-                      get disabled() {
-                        return i(y);
-                      },
-                      onclick: () => z(i(h).path),
-                      children: (S, W) => {
-                        var tt = J();
-                        l((ut) => n(tt, ut), [() => a("common.reveal")]), v(S, tt);
-                      },
-                      $$slots: { default: !0 }
-                    });
-                  }
-                  l(
-                    (y, S) => {
-                      n(vt, y), n(Z, S);
-                    },
-                    [
-                      () => oe(i(h)),
-                      () => de(i(h))
-                    ]
-                  ), v(B, V);
-                });
-                var j = o(x, 2);
-                te(j, 17, () => s.extras, ee, (B, h) => {
-                  var F = er(), V = e(F), Q = e(V), X = e(Q), vt = o(Q, 2), lt = e(vt), Z = o(V, 2);
-                  Ft(Z, {
-                    kind: "completed",
-                    children: (u, P) => {
-                      var y = J();
-                      l((S) => n(y, S), [() => a("render.extra_ready")]), v(u, y);
+                    children: (u, k) => {
+                      var N = rt();
+                      l(() => n(N, i(Z).text)), v(u, N);
                     },
                     $$slots: { default: !0 }
                   });
-                  var nt = o(Z, 2), _t = e(nt);
+                  var bt = o(tt, 2), C = e(bt);
                   {
-                    let u = f(() => !i(h).path);
-                    ft(_t, {
+                    let u = f(() => !i(x).exists || !i(x).rel_path);
+                    yt(C, {
                       get disabled() {
                         return i(u);
                       },
-                      onclick: () => z(i(h).path),
-                      children: (P, y) => {
-                        var S = J();
-                        l((W) => n(S, W), [() => a("common.reveal")]), v(P, S);
+                      onclick: () => ie(i(x)),
+                      children: (k, N) => {
+                        var et = rt();
+                        l((xt) => n(et, xt), [() => r("common.open")]), v(k, et);
+                      },
+                      $$slots: { default: !0 }
+                    });
+                  }
+                  var h = o(C, 2);
+                  {
+                    let u = f(() => !i(x).exists || !i(x).path);
+                    yt(h, {
+                      get disabled() {
+                        return i(u);
+                      },
+                      onclick: () => W(i(x).path),
+                      children: (k, N) => {
+                        var et = rt();
+                        l((xt) => n(et, xt), [() => r("common.reveal")]), v(k, et);
                       },
                       $$slots: { default: !0 }
                     });
                   }
                   l(
-                    (u, P) => {
-                      n(X, u), n(lt, P);
+                    (u, k) => {
+                      n(vt, u), n(lt, k);
                     },
                     [
-                      () => String(i(h).label || a("render.extra_artifacts")),
-                      () => a("render.extra_count", { count: String(i(h).count || 0) })
+                      () => oe(i(x)),
+                      () => de(i(x))
                     ]
-                  ), v(B, F);
-                }), v(p, $);
+                  ), v(O, V);
+                });
+                var A = o(P, 2);
+                ee(A, 17, () => s.extras, re, (O, x) => {
+                  var Z = er(), V = e(Z), z = e(V), ct = e(z), vt = o(z, 2), gt = e(vt), lt = o(V, 2);
+                  Ft(lt, {
+                    kind: "completed",
+                    children: (C, h) => {
+                      var u = rt();
+                      l((k) => n(u, k), [() => r("render.extra_ready")]), v(C, u);
+                    },
+                    $$slots: { default: !0 }
+                  });
+                  var tt = o(lt, 2), bt = e(tt);
+                  {
+                    let C = f(() => !i(x).path);
+                    yt(bt, {
+                      get disabled() {
+                        return i(C);
+                      },
+                      onclick: () => W(i(x).path),
+                      children: (h, u) => {
+                        var k = rt();
+                        l((N) => n(k, N), [() => r("common.reveal")]), v(h, k);
+                      },
+                      $$slots: { default: !0 }
+                    });
+                  }
+                  l(
+                    (C, h) => {
+                      n(ct, C), n(gt, h);
+                    },
+                    [
+                      () => String(i(x).label || r("render.extra_artifacts")),
+                      () => r("render.extra_count", { count: String(i(x).count || 0) })
+                    ]
+                  ), v(O, Z);
+                }), v(b, w);
               };
-              N(O, (p) => {
-                !i(Gt).length && !s.extras.length ? p(K) : p(G, -1);
+              L(H, (b) => {
+                !i(Gt).length && !s.extras.length ? b(Q) : b(Y, -1);
               });
             }
-            var H = o(R, 2), at = e(H);
+            var X = o(R, 2), it = e(X);
             {
-              let p = f(() => !!s.busyAction || !i(Kt));
-              ft(at, {
+              let b = f(() => !!s.busyAction || !i(Kt));
+              yt(it, {
                 variant: "strong",
                 get disabled() {
-                  return i(p);
+                  return i(b);
                 },
-                onclick: A,
-                children: ($, x) => {
-                  var j = J();
-                  l((B) => n(j, B), [() => a("render.export_video")]), v($, j);
+                onclick: E,
+                children: (w, P) => {
+                  var A = rt();
+                  l((O) => n(A, O), [() => r("render.export_video")]), v(w, A);
                 },
                 $$slots: { default: !0 }
               });
             }
-            var Y = o(at, 2);
-            ft(Y, {
-              onclick: () => b().navigate("diagnostics"),
-              children: (p, $) => {
-                var x = J();
-                l((j) => n(x, j), [() => a("render.open_diagnostics")]), v(p, x);
+            var nt = o(it, 2);
+            yt(nt, {
+              onclick: D,
+              children: (b, w) => {
+                var P = rt();
+                l((A) => n(P, A), [() => r("render.reveal_output")]), v(b, P);
               },
               $$slots: { default: !0 }
             });
-            var st = o(Y, 2);
-            ft(st, {
-              onclick: E,
-              children: (p, $) => {
-                var x = J();
-                l((j) => n(x, j), [() => a("render.reveal_output")]), v(p, x);
-              },
-              $$slots: { default: !0 }
-            });
-            var it = o(H, 2);
+            var ot = o(X, 2);
             {
-              var pt = (p) => {
-                var $ = rr(), x = e($);
-                l((j) => n(x, j), [() => a("render.locked_hint_export")]), v(p, $);
+              var dt = (b) => {
+                var w = rr(), P = e(w);
+                l((A) => n(P, A), [() => r("render.locked_hint_export")]), v(b, w);
               };
-              N(it, (p) => {
-                i(Kt) || p(pt);
+              L(ot, (b) => {
+                i(Kt) || b(dt);
               });
             }
-            v(ct, L);
+            v(pt, J);
           },
           $$slots: { headerRight: !0, default: !0 }
         });
       }
-      var Pt = o(rt, 2), At = e(Pt);
+      var At = o(st, 2), Tt = e(At);
       {
-        let k = f(() => a("render.preview_title")), T = f(() => a("render.preview_sub"));
-        Tt(At, {
+        let $ = f(() => r("render.preview_title")), M = f(() => r("render.preview_sub"));
+        Et(Tt, {
           get title() {
-            return i(k);
+            return i($);
           },
           get sub() {
-            return i(T);
+            return i(M);
           },
-          children: (q, ct) => {
-            var D = nr(), L = yt(D);
+          children: (G, pt) => {
+            var I = nr(), J = St(I);
             {
-              var R = (u) => {
-                var P = sr();
-                l(() => De(P, "src", i(pe))), v(u, P);
-              }, O = (u) => {
-                var P = ir();
-                v(u, P);
+              var R = (h) => {
+                var u = sr();
+                l(() => Le(u, "src", i(pe))), v(h, u);
+              }, H = (h) => {
+                var u = ir();
+                v(h, u);
               };
-              N(L, (u) => {
-                i(wt) ? u(R) : u(O, -1);
+              L(J, (h) => {
+                i(Pt) ? h(R) : h(H, -1);
               });
             }
-            var K = o(L, 2), G = e(K), H = e(G), at = e(H), Y = o(H), st = e(Y), it = o(G, 2), pt = e(it), p = e(pt), $ = o(pt), x = e($), j = o(it, 2), B = e(j), h = e(B), F = o(B), V = e(F), Q = o(j, 2), X = e(Q), vt = e(X), lt = o(X), Z = e(lt), nt = o(K, 2), _t = e(nt);
-            ft(_t, {
+            var Q = o(J, 2), Y = e(Q), X = e(Y), it = e(X), nt = o(X), ot = e(nt), dt = o(Y, 2), b = e(dt), w = e(b), P = o(b), A = e(P), O = o(dt, 2), x = e(O), Z = e(x), V = o(x), z = e(V), ct = o(O, 2), vt = e(ct), gt = e(vt), lt = o(vt), tt = e(lt), bt = o(Q, 2), C = e(bt);
+            yt(C, {
               variant: "primary",
-              onclick: E,
-              children: (u, P) => {
-                var y = J();
-                l((S) => n(y, S), [() => a("render.reveal")]), v(u, y);
+              onclick: D,
+              children: (h, u) => {
+                var k = rt();
+                l((N) => n(k, N), [() => r("render.reveal")]), v(h, k);
               },
               $$slots: { default: !0 }
             }), l(
-              (u, P, y, S, W, tt, ut, Lt) => {
-                n(at, u), n(st, P), n(p, y), n(x, S), n(h, W), n(V, tt), n(vt, ut), n(Z, `${Lt ?? ""}\\artifacts\\render`);
+              (h, u, k, N, et, xt, Dt, Lt) => {
+                n(it, h), n(ot, u), n(w, k), n(A, N), n(Z, et), n(z, xt), n(gt, Dt), n(tt, `${Lt ?? ""}\\artifacts\\render`);
               },
               [
-                () => a("render.summary_preset"),
-                () => a("render.summary_preset_value"),
-                () => a("render.summary_audio_mix"),
+                () => r("render.summary_preset"),
+                () => r("render.summary_preset_value"),
+                () => r("render.summary_audio_mix"),
                 () => ce(s.effectiveTts.mix_mode),
-                () => a("render.summary_subtitle_mode"),
-                () => qt(s.renderSubtitleMode),
-                () => a("render.summary_output_folder"),
-                () => c()
+                () => r("render.summary_subtitle_mode"),
+                () => Wt(s.renderSubtitleMode),
+                () => r("render.summary_output_folder"),
+                () => d()
               ]
-            ), v(q, D);
+            ), v(G, I);
           },
           $$slots: { default: !0 }
         });
       }
-      var Dt = o(At, 2);
+      var Nt = o(Tt, 2);
       {
-        let k = f(() => a("render.current_title")), T = f(() => a("render.current_sub"));
-        Tt(Dt, {
+        let $ = f(() => r("render.current_title")), M = f(() => r("render.current_sub"));
+        Et(Nt, {
           get title() {
-            return i(k);
+            return i($);
           },
           get sub() {
-            return i(T);
+            return i(M);
           },
-          children: (q, ct) => {
-            var D = or(), L = e(D), R = e(L), O = o(L, 2), K = e(O), G = o(O, 2);
-            Je(G, {
+          children: (G, pt) => {
+            var I = or(), J = e(I), R = e(J), H = o(J, 2), Q = e(H), Y = o(H, 2);
+            Oe(Y, {
               get percent() {
                 return i(Ht);
               },
               style: "margin-top:14px"
             });
-            var H = o(G, 2), at = e(H);
+            var X = o(Y, 2), it = e(X);
             l(
-              (Y, st, it) => {
-                n(R, Y), n(K, st), n(at, it);
+              (nt, ot, dt) => {
+                n(R, nt), n(Q, ot), n(it, dt);
               },
               [
-                () => s.progress?.current_stage_label || a("render.current_idle"),
+                () => s.progress?.current_stage_label || r("render.current_idle"),
                 () => le(),
-                () => a("render.progress_value", { percent: String(i(Ht)) })
+                () => r("render.progress_value", { percent: String(i(Ht)) })
               ]
-            ), v(q, D);
+            ), v(G, I);
           },
           $$slots: { default: !0 }
         });
       }
-      v(t, r);
+      v(t, a);
     };
-    N(be, (t) => {
+    L(be, (t) => {
       i(he) ? t(xe) : s.loading ? t(ye, 1) : t(ke, -1);
     });
   }
-  v(Mt, Qt), Ne();
+  v(_t, Yt), De();
 }
-const se = ze(cr), br = se.mount, xr = se.unmount;
+const se = Je(cr), mr = se.mount, pr = se.unmount;
 export {
-  br as mount,
-  xr as unmount
+  mr as mount,
+  pr as unmount
 };
 //# sourceMappingURL=render.js.map

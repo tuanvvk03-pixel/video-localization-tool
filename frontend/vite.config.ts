@@ -22,8 +22,6 @@ export default defineConfig({
     // ES module the Python server can serve directly.
     lib: {
       entry: {
-        demo: resolve(__dirname, "src/entries/demo.ts"),
-        diagnostics: resolve(__dirname, "src/entries/diagnostics.ts"),
         settings: resolve(__dirname, "src/entries/settings.ts"),
         review: resolve(__dirname, "src/entries/review.ts"),
         import: resolve(__dirname, "src/entries/import.ts"),

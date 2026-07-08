@@ -1001,7 +1001,6 @@ class DesktopServerHandlersTest(unittest.TestCase):
         self.assertTrue((desktop_server.STATIC_DIR / "next" / "settings.js").is_file())
         self.assertTrue((desktop_server.STATIC_DIR / "next" / "review.js").is_file())
         self.assertTrue((desktop_server.STATIC_DIR / "next" / "render.js").is_file())
-        self.assertTrue((desktop_server.STATIC_DIR / "next" / "diagnostics.js").is_file())
         self.assertTrue((desktop_server.STATIC_DIR / "editShellBridge.js").is_file())
         self.assertTrue((desktop_server.STATIC_DIR / "editWizardGate.js").is_file())
 

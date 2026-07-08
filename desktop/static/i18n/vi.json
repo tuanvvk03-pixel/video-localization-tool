@@ -686,7 +686,6 @@
     "summary_translate_off": "Thủ công / tải SRT",
     "summary_translate_backend": "Translate backend",
     "summary_tts_provider": "TTS provider",
-    "open_diagnostics": "Mở Diagnostics",
     "reveal_output": "Mở thư mục output",
     "locked_hint": "Nút chạy downstream vẫn bị khóa cho tới khi voice_edited = true.",
     "locked_hint_export": "Hãy chốt phụ đề ở bước Duyệt trước. Nút Xuất video chỉ mở sau khi script đã được chốt (voice_edited).",

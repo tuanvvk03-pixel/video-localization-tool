@@ -1,13 +1,11 @@
-import { d as rt, p as it, w as st, x as lt, f as Ge, i as K, g as _, l as r, t as u, j as n, a as g, b as nt, s as ot, c as j, h as t, o as A, r as k, y as dt, n as m, e as Ne, u as H, z as vt, m as ct } from "./chunks/api-vHpIWCot.js";
-import { e as le, i as ne } from "./chunks/each-BE197-93.js";
-import { b as Q, a as _t } from "./chunks/input-D0G7l_P3.js";
-import { p as pt, B as W } from "./chunks/Button-GpBM5g0S.js";
-import { S as We } from "./chunks/StatusBadge-DT3lodBA.js";
-import { s as ut } from "./chunks/screen-DRq5NjFu.js";
-var gt = m('<div class="error-banner" data-testid="app-settings-error"><div class="error-code">UI</div><div class="error-message"> </div></div>'), yt = m('<div class="info-banner"> </div>'), mt = m('<div class="card"><div class="empty-card"><h3> </h3></div></div>'), Xe = m('<div class="app-settings-key-display"><code class="app-settings-key-masked"> </code> <!></div>'), bt = m('<div class="stack" style="gap:8px"><div class="small-muted"> </div> <!> <div class="field-grid"><div class="field"><label> </label> <input class="input" type="password"/></div> <div class="field"><label> </label> <input class="input" type="text"/></div></div></div>'), ht = m('<div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <label class="checkbox-row"><input type="checkbox"/> <span> </span></label> <!> <div class="small-muted"> </div></div></div>'), ft = m("<th> </th>"), kt = m('<tr><td style="white-space:pre-line"> </td><td style="white-space:pre-line"> </td><td style="white-space:pre-line"> </td><td style="white-space:pre-line"> </td><td><input type="checkbox"/></td><td><!></td></tr>'), zt = m('<div class="small-muted"> </div>'), xt = m('<audio class="audio-preview" controls="" preload="metadata"></audio>'), $t = m('<div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="field"><label for="as-lang"> </label> <select id="as-lang" class="input"><option>Tiếng Việt</option><option>English</option></select></div></div></div> <div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <!> <div class="field"><label for="as-key"> </label> <input id="as-key" class="input" type="password"/></div> <div class="field"><label for="as-model"> </label> <input id="as-model" class="input" type="text"/></div> <div class="small-muted"> </div> <div class="small-muted"> </div></div></div> <div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <div class="toolbar"><!></div></div></div> <!> <div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <div class="toolbar"><input class="input voice-catalog-search" type="search"/> <!></div> <div class="small-muted"> </div> <div class="table-wrap voice-catalog-table-wrap"><table><thead><tr></tr></thead><tbody></tbody></table></div> <!> <!></div></div> <div class="toolbar" style="margin-top:8px"><!></div>', 1), wt = m('<!> <div class="screen stack" data-testid="app-settings-screen"><div class="card"><div class="card-body"><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <!> <!></div>', 1);
+import { d as rt, p as it, w as st, x as lt, y as nt, f as Ge, i as K, g as _, l as r, t as u, j as n, a as g, b as ot, s as dt, c as A, h as t, B as W, o as j, r as k, z as vt, n as b, e as Ne, u as H, A as ct, m as _t } from "./chunks/Button-b7UlGxK-.js";
+import { e as le, i as ne, s as pt } from "./chunks/screen-DJvJ_Ac1.js";
+import { b as Q, a as ut } from "./chunks/input-B_7e7YCk.js";
+import { S as We } from "./chunks/StatusBadge-CcV9SRjc.js";
+var gt = b('<div class="error-banner" data-testid="app-settings-error"><div class="error-code">UI</div><div class="error-message"> </div></div>'), yt = b('<div class="info-banner"> </div>'), bt = b('<div class="card"><div class="empty-card"><h3> </h3></div></div>'), Xe = b('<div class="app-settings-key-display"><code class="app-settings-key-masked"> </code> <!></div>'), mt = b('<div class="stack" style="gap:8px"><div class="small-muted"> </div> <!> <div class="field-grid"><div class="field"><label> </label> <input class="input" type="password"/></div> <div class="field"><label> </label> <input class="input" type="text"/></div></div></div>'), ht = b('<div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <label class="checkbox-row"><input type="checkbox"/> <span> </span></label> <!> <div class="small-muted"> </div></div></div>'), ft = b("<th> </th>"), kt = b('<tr><td style="white-space:pre-line"> </td><td style="white-space:pre-line"> </td><td style="white-space:pre-line"> </td><td style="white-space:pre-line"> </td><td><input type="checkbox"/></td><td><!></td></tr>'), zt = b('<div class="small-muted"> </div>'), xt = b('<audio class="audio-preview" controls="" preload="metadata"></audio>'), $t = b('<div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="field"><label for="as-lang"> </label> <select id="as-lang" class="input"><option>Tiếng Việt</option><option>English</option></select></div></div></div> <div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <!> <div class="field"><label for="as-key"> </label> <input id="as-key" class="input" type="password"/></div> <div class="field"><label for="as-model"> </label> <input id="as-model" class="input" type="text"/></div> <div class="small-muted"> </div> <div class="small-muted"> </div></div></div> <div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <div class="toolbar"><!></div></div></div> <!> <div class="card"><div class="card-body stack"><div class="card-title"> </div> <div class="card-sub"> </div> <div class="toolbar"><input class="input voice-catalog-search" type="search"/> <!></div> <div class="small-muted"> </div> <div class="table-wrap voice-catalog-table-wrap"><table><thead><tr></tr></thead><tbody></tbody></table></div> <!> <!></div></div> <div class="toolbar" style="margin-top:8px"><!></div>', 1), wt = b('<!> <div class="screen stack" data-testid="app-settings-screen"><div class="card"><div class="card-body"><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <!> <!></div>', 1);
 function St(Ye, oe) {
   it(oe, !0);
-  let P = pt(oe, "ctx", 7);
+  let P = st(oe, "ctx", 7);
   const i = (a, l) => (P()?.t ?? ((s) => s))(a, l), M = () => P()?.getLang?.() ?? "vi", C = () => String(P()?.jobWorkspace || "");
   function Ze() {
     return {
@@ -37,9 +35,9 @@ function St(Ye, oe) {
       notice: ""
     };
   }
-  let e = st(P()?.appSettingsState || Ze());
+  let e = lt(P()?.appSettingsState || Ze());
   P() && (P().appSettingsState = e);
-  let U = ot("");
+  let U = dt("");
   function V(a) {
     Ne(U, (a instanceof Error ? a.message : String(a)) || "", !0);
   }
@@ -53,8 +51,8 @@ function St(Ye, oe) {
     e.loading = !0, e.notice = "", de();
     try {
       const [a, l] = await Promise.all([
-        j("/api/get-app-settings", {}),
-        j("/api/list-voices", {})
+        A("/api/get-app-settings", {}),
+        A("/api/list-voices", {})
       ]);
       e.loading = !1, e.language = a.language || M(), ve(a), e.voiceCatalog = X(l.voices || []);
     } catch (a) {
@@ -74,7 +72,7 @@ function St(Ye, oe) {
     };
     e.keyInput.trim() && (a.openai_api_key = e.keyInput.trim()), e.azurePrimaryKeyInput.trim() && (a.azure_speech.primary.key = e.azurePrimaryKeyInput.trim()), e.azureSecondaryKeyInput.trim() && (a.azure_speech.secondary.key = e.azureSecondaryKeyInput.trim());
     try {
-      const l = await j("/api/save-app-settings", a);
+      const l = await A("/api/save-app-settings", a);
       ve(l), e.notice = i("app_settings.notice_saved");
       const s = P()?.changeLang;
       l.language && l.language !== M() && typeof s == "function" && await s(l.language);
@@ -85,7 +83,7 @@ function St(Ye, oe) {
   async function ta() {
     e.voiceBusy = "refresh", e.notice = "";
     try {
-      const a = await j("/api/voices/refresh", {});
+      const a = await A("/api/voices/refresh", {});
       e.voiceBusy = "", e.voiceCatalog = X(a.voices || []), e.notice = i("app_settings.voices_refresh_done");
     } catch (a) {
       e.voiceBusy = "", V(a);
@@ -94,7 +92,7 @@ function St(Ye, oe) {
   async function ra(a, l) {
     e.voiceBusy = `toggle:${a.provider}:${a.voice_id}`, e.notice = "";
     try {
-      const s = await j("/api/voices/toggle", { provider: a.provider, voice_id: a.voice_id, enabled: l });
+      const s = await A("/api/voices/toggle", { provider: a.provider, voice_id: a.voice_id, enabled: l });
       e.voiceBusy = "", e.voiceCatalog = X(s.voices || []), e.notice = i("app_settings.voices_toggle_done");
     } catch (s) {
       e.voiceBusy = "", V(s);
@@ -104,7 +102,7 @@ function St(Ye, oe) {
     if (C()) {
       e.voiceBusy = `preview:${a.provider}:${a.voice_id}`, e.notice = "";
       try {
-        const l = await j("/api/tts-preview", {
+        const l = await A("/api/tts-preview", {
           job_workspace: C(),
           tts_provider: a.provider,
           tts_voice: a.voice_id,
@@ -165,7 +163,7 @@ function St(Ye, oe) {
     const a = (e.azureResolvedProfiles || []).filter(Boolean).join(", ");
     return a ? i("app_settings.azure_hint_profiles", { profiles: a }) : i("app_settings.azure_hint_env");
   })());
-  lt(() => {
+  nt(() => {
     ea();
   });
   var ue = wt(), ge = Ge(ue);
@@ -178,22 +176,22 @@ function St(Ye, oe) {
       _(U) && a(da);
     });
   }
-  var va = r(ge, 2), ye = t(va), ca = t(ye), me = t(ca), _a = t(me), pa = r(me, 2), ua = t(pa), be = r(ye, 2);
+  var va = r(ge, 2), ye = t(va), ca = t(ye), be = t(ca), _a = t(be), pa = r(be, 2), ua = t(pa), me = r(ye, 2);
   {
     var ga = (a) => {
       var l = yt(), s = t(l);
       u(() => n(s, e.notice)), g(a, l);
     };
-    K(be, (a) => {
+    K(me, (a) => {
       e.notice && a(ga);
     });
   }
-  var ya = r(be, 2);
+  var ya = r(me, 2);
   {
-    var ma = (a) => {
-      var l = mt(), s = t(l), h = t(s), y = t(h);
+    var ba = (a) => {
+      var l = bt(), s = t(l), h = t(s), y = t(h);
       u((B) => n(y, B), [() => i("common.loading")]), g(a, l);
-    }, ba = (a) => {
+    }, ma = (a) => {
       var l = $t(), s = Ge(l), h = t(s), y = t(h), B = t(y), ha = r(y, 2), he = t(ha), fa = t(he), fe = r(he, 2), Y = t(fe);
       Y.value = Y.__value = "vi";
       var ke = r(Y);
@@ -201,11 +199,11 @@ function St(Ye, oe) {
       var ze = r(s, 2), ka = t(ze), xe = t(ka), za = t(xe), $e = r(xe, 2), xa = t($e), we = r($e, 2);
       {
         var $a = (o) => {
-          var d = Xe(), v = t(d), p = t(v), b = r(v, 2);
-          We(b, {
+          var d = Xe(), v = t(d), p = t(v), m = r(v, 2);
+          We(m, {
             kind: "completed",
             children: (z, L) => {
-              var f = A();
+              var f = j();
               u((w) => n(f, w), [() => i("app_settings.key_active")]), g(z, f);
             },
             $$slots: { default: !0 }
@@ -220,17 +218,17 @@ function St(Ye, oe) {
         variant: "secondary",
         onclick: () => e.advancedOpen = !e.advancedOpen,
         children: (o, d) => {
-          var v = A();
+          var v = j();
           u((p) => n(v, p), [
             () => e.advancedOpen ? i("app_settings.advanced_hide") : i("app_settings.advanced_show")
           ]), g(o, v);
         },
         $$slots: { default: !0 }
       });
-      var je = r(Ce, 2);
+      var Ae = r(Ce, 2);
       {
         var Ea = (o) => {
-          var d = ht(), v = t(d), p = t(v), b = t(p), z = r(p, 2), L = t(z), f = r(z, 2), w = t(f), E = r(w, 2), F = t(E), I = r(f, 2);
+          var d = ht(), v = t(d), p = t(v), m = t(p), z = r(p, 2), L = t(z), f = r(z, 2), w = t(f), E = r(w, 2), F = t(E), I = r(f, 2);
           le(
             I,
             16,
@@ -243,14 +241,14 @@ function St(Ye, oe) {
             ],
             ne,
             (x, c) => {
-              var S = bt(), O = t(S), D = t(O), q = r(O, 2);
+              var S = mt(), O = t(S), D = t(O), q = r(O, 2);
               {
                 var Xa = ($) => {
                   var G = Xe(), N = t(G), ie = t(N), se = r(N, 2);
                   We(se, {
                     kind: "completed",
                     children: (at, Kt) => {
-                      var qe = A();
+                      var qe = j();
                       u((tt) => n(qe, tt), [() => i("app_settings.key_active")]), g(at, qe);
                     },
                     $$slots: { default: !0 }
@@ -278,20 +276,20 @@ function St(Ye, oe) {
           var R = r(I, 2), T = t(R);
           u(
             (x, c, S) => {
-              n(b, x), n(L, c), n(F, S), n(T, _(oa));
+              n(m, x), n(L, c), n(F, S), n(T, _(oa));
             },
             [
               () => i("app_settings.azure_title"),
               () => i("app_settings.azure_sub"),
               () => i("app_settings.azure_fallback")
             ]
-          ), _t(w, () => e.azureFallbackEnabled, (x) => e.azureFallbackEnabled = x), g(o, d);
+          ), ut(w, () => e.azureFallbackEnabled, (x) => e.azureFallbackEnabled = x), g(o, d);
         };
-        K(je, (o) => {
+        K(Ae, (o) => {
           e.advancedOpen && o(Ea);
         });
       }
-      var Ae = r(je, 2), ja = t(Ae), He = t(ja), Aa = t(He), Ve = r(He, 2), Ha = t(Ve), Fe = r(Ve, 2), Z = t(Fe), Va = r(Z, 2);
+      var je = r(Ae, 2), Aa = t(je), He = t(Aa), ja = t(He), Ve = r(He, 2), Ha = t(Ve), Fe = r(Ve, 2), Z = t(Fe), Va = r(Z, 2);
       {
         let o = H(() => !!e.voiceBusy);
         W(Va, {
@@ -301,8 +299,8 @@ function St(Ye, oe) {
           },
           onclick: ta,
           children: (d, v) => {
-            var p = A();
-            u((b) => n(p, b), [
+            var p = j();
+            u((m) => n(p, m), [
               () => e.voiceBusy === "refresh" ? i("app_settings.voices_refreshing") : i("app_settings.voices_refresh")
             ]), g(d, p);
           },
@@ -324,12 +322,12 @@ function St(Ye, oe) {
         ne,
         (o, d) => {
           var v = ft(), p = t(v);
-          u((b) => n(p, b), [() => i(`app_settings.${d}`)]), g(o, v);
+          u((m) => n(p, m), [() => i(`app_settings.${d}`)]), g(o, v);
         }
       );
       var Qa = r(Qe);
       le(Qa, 21, () => _(J).slice(0, 160), ne, (o, d) => {
-        var v = kt(), p = t(v), b = t(p), z = r(p), L = t(z), f = r(z), w = t(f), E = r(f), F = t(E), I = r(E), R = t(I), T = r(I), x = t(T);
+        var v = kt(), p = t(v), m = t(p), z = r(p), L = t(z), f = r(z), w = t(f), E = r(f), F = t(E), I = r(E), R = t(I), T = r(I), x = t(T);
         {
           let c = H(() => !!e.voiceBusy || !C());
           W(x, {
@@ -340,7 +338,7 @@ function St(Ye, oe) {
             },
             onclick: () => ia(_(d)),
             children: (S, O) => {
-              var D = A();
+              var D = j();
               u((q) => n(D, q), [
                 () => e.voiceBusy === `preview:${_(d).provider}:${_(d).voice_id}` ? i("app_settings.voices_previewing") : i("app_settings.voices_preview")
               ]), g(S, D);
@@ -350,15 +348,15 @@ function St(Ye, oe) {
         }
         u(
           (c, S, O) => {
-            n(b, c), n(L, `${(_(d).short_name || _(d).label || _(d).voice_id) ?? ""}
-${_(d).voice_id ?? ""}`), n(w, S), n(F, O), vt(R, _(d).enabled !== !1), R.disabled = !!e.voiceBusy;
+            n(m, c), n(L, `${(_(d).short_name || _(d).label || _(d).voice_id) ?? ""}
+${_(d).voice_id ?? ""}`), n(w, S), n(F, O), ct(R, _(d).enabled !== !1), R.disabled = !!e.voiceBusy;
           },
           [
             () => ce(_(d)),
             () => _e(_(d)),
             () => pe(_(d))
           ]
-        ), ct("change", R, (c) => ra(_(d), c.currentTarget.checked)), g(o, v);
+        ), _t("change", R, (c) => ra(_(d), c.currentTarget.checked)), g(o, v);
       });
       var Ue = r(Oe, 2);
       {
@@ -382,18 +380,18 @@ ${_(d).voice_id ?? ""}`), n(w, S), n(F, O), vt(R, _(d).enabled !== !1), R.disabl
           _(Ga) && o(qa);
         });
       }
-      var Na = r(Ae, 2), Wa = t(Na);
+      var Na = r(je, 2), Wa = t(Na);
       W(Wa, {
         variant: "primary",
         onclick: aa,
         children: (o, d) => {
-          var v = A();
+          var v = j();
           u((p) => n(v, p), [() => i("app_settings.save")]), g(o, v);
         },
         $$slots: { default: !0 }
       }), u(
-        (o, d, v, p, b, z, L, f, w, E, F, I, R, T, x, c) => {
-          n(B, o), n(fa, d), n(za, v), n(xa, p), n(wa, b), k(Pe, "placeholder", z), n(Sa, L), k(Re, "placeholder", f), n(Ka, w), n(Ba, E), n(Ra, F), n(Ma, I), n(Aa, R), n(Ha, T), k(Z, "placeholder", x), n(Fa, c);
+        (o, d, v, p, m, z, L, f, w, E, F, I, R, T, x, c) => {
+          n(B, o), n(fa, d), n(za, v), n(xa, p), n(wa, m), k(Pe, "placeholder", z), n(Sa, L), k(Re, "placeholder", f), n(Ka, w), n(Ba, E), n(Ra, F), n(Ma, I), n(ja, R), n(Ha, T), k(Z, "placeholder", x), n(Fa, c);
         },
         [
           () => i("app_settings.language_title"),
@@ -415,10 +413,10 @@ ${_(d).voice_id ?? ""}`), n(w, S), n(F, O), vt(R, _(d).enabled !== !1), R.disabl
           () => i("app_settings.voices_search"),
           () => i("app_settings.voices_count", { count: _(J).length, enabled: _(na) })
         ]
-      ), dt(fe, () => e.language, (o) => e.language = o), Q(Pe, () => e.keyInput, (o) => e.keyInput = o), Q(Re, () => e.translationModel, (o) => e.translationModel = o), Q(Z, () => e.voiceQuery, (o) => e.voiceQuery = o), g(a, l);
+      ), vt(fe, () => e.language, (o) => e.language = o), Q(Pe, () => e.keyInput, (o) => e.keyInput = o), Q(Re, () => e.translationModel, (o) => e.translationModel = o), Q(Z, () => e.voiceQuery, (o) => e.voiceQuery = o), g(a, l);
     };
     K(ya, (a) => {
-      e.loading ? a(ma) : a(ba, -1);
+      e.loading ? a(ba) : a(ma, -1);
     });
   }
   u(
@@ -426,12 +424,12 @@ ${_(d).voice_id ?? ""}`), n(w, S), n(F, O), vt(R, _(d).enabled !== !1), R.disabl
       n(_a, a), n(ua, l);
     },
     [() => i("app_settings.title"), () => i("app_settings.sub")]
-  ), g(Ye, ue), nt();
+  ), g(Ye, ue), ot();
 }
 rt(["change"]);
-const Je = ut(St), Lt = Je.mount, Et = Je.unmount;
+const Je = pt(St), Mt = Je.mount, Ct = Je.unmount;
 export {
-  Lt as mount,
-  Et as unmount
+  Mt as mount,
+  Ct as unmount
 };
 //# sourceMappingURL=app_settings.js.map

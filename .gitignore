@@ -46,12 +46,9 @@ build/
 
 # Default URL-download output folder at repo root (Phase L dev / PyInstaller cwd)
 /Downloads/
-legacy/dich_v4/dich/data/cache/
-legacy/dich_v4/dich/data/projects/
-legacy/dich_v4/dich/data/projects_library/demo_job_clean/
-legacy/dich_v4/dich/data/projects_library/demo_job_fresh/
 
 *.log
+*.out
 run.log
 **/run.log
 .locks/
@@ -68,6 +65,7 @@ frontend/.playwright/
 
 # Runtime job workspaces (per-run output)
 /Job/
+/.runtime/
 
 # Managed-mode session cookies (do not commit)
 .cloud_session.json

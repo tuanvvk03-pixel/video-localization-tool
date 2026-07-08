@@ -1,8 +1,6 @@
-import { d as Wa, p as Xa, f as ta, i as u, g as a, a as s, b as Ya, s as N, c as ea, e as _, h as r, t as f, j as o, k as wa, l as n, m as Za, n as c, u as g, o as ra, q as _a, r as at, v as tt } from "./chunks/api-vHpIWCot.js";
-import { o as et } from "./chunks/index-client-CjB8cgHo.js";
-import { e as ua, i as pa } from "./chunks/each-BE197-93.js";
-import { B as na } from "./chunks/Button-GpBM5g0S.js";
-import { s as rt } from "./chunks/screen-DRq5NjFu.js";
+import { d as Wa, p as Xa, f as ta, i as u, g as a, a as s, b as Ya, s as N, c as ea, e as _, h as r, B as ra, t as f, j as o, k as wa, l as n, m as Za, n as c, u as g, o as na, q as _a, r as at, v as tt } from "./chunks/Button-b7UlGxK-.js";
+import { o as et } from "./chunks/index-client-761Bd4BP.js";
+import { e as ua, i as pa, s as rt } from "./chunks/screen-DJvJ_Ac1.js";
 var nt = c('<div class="empty-card"><h3>Đang tải…</h3></div>'), it = c('<div class="empty-card"><h3>Chế độ quản lý chưa sẵn sàng</h3> <p>Thiếu thư viện httpx trên máy chủ. Cài đặt rồi khởi động lại ứng dụng để dùng đăng nhập &amp; mua gói.</p></div>'), Sa = c('<div class="error-banner"><div class="error-code">TK</div><div class="error-message"> </div></div>'), st = c('<div class="lic"><span>🔑</span> <code> </code> <span style="margin-left:auto"> </span> <!></div>'), vt = c('<div><span class="feature-mark"> </span> <span> </span></div>'), ot = c('<div class="account-section"><h3>Tính năng</h3> <div class="feature-grid"></div></div>'), lt = c('<span class="tag" style="margin-left:8px">Đang dùng</span>'), ct = c('<div class="pp"> </div>'), dt = c('<div><div class="plan-info"><div class="pn"> <!></div> <div class="pf"> </div></div> <!> <!></div>'), _t = c('<div class="account-section"><h3>Gói dịch vụ</h3> <div class="plans"></div></div>'), ut = c('<!> <div class="accwrap"><div class="account-head"><div class="av2"> </div> <div class="who"><b> </b> <div> </div></div> <!></div> <div class="wallet-card"><div class="lbl">Số phút còn lại</div> <div class="n"> </div> <div class="sub"> </div> <!></div> <!> <!></div>', 1), pt = c('<img class="checkout-qr" alt="SePay QR"/>'), ht = c('<div class="detail-row"><span class="detail-label">Số tiền</span><span class="detail-value"> </span></div>'), ft = c('<div class="detail-row"><span class="detail-label">Ngân hàng</span><span class="detail-value"> </span></div>'), mt = c('<div class="detail-row"><span class="detail-label">Số tài khoản</span><span class="detail-value"> </span></div>'), gt = c('<div class="detail-row"><span class="detail-label">Chủ tài khoản</span><span class="detail-value"> </span></div>'), bt = c('<div class="detail-row"><span class="detail-label">Nội dung CK</span><span class="detail-value mono"> </span></div>'), yt = c('<div class="checkout-overlay" role="presentation"><div class="checkout-modal"><h3>Quét QR để thanh toán</h3> <!> <div class="checkout-info"><!> <!> <!> <!> <!></div> <p class="muted small">Chuyển khoản đúng nội dung trên. Sau khi thanh toán, gói sẽ tự kích hoạt — màn hình này tự cập nhật.</p> <div class="checkout-actions"><span class="checkout-waiting">Đang chờ thanh toán…</span> <!></div></div></div>'), kt = c('<div class="account-screen" data-testid="account-screen"><!></div> <!>', 1);
 function xt(Ca, P) {
   Xa(P, !0);
@@ -107,10 +105,10 @@ function xt(Ca, P) {
         });
       }
       var q = n(T, 2), E = r(q), L = r(E), va = r(L), Q = n(L, 2), z = r(Q), D = r(z), oa = n(z, 2), H = r(oa), la = n(Q, 2);
-      na(la, {
+      ra(la, {
         onclick: Pa,
         children: (l, h) => {
-          var w = ra("Đăng xuất");
+          var w = na("Đăng xuất");
           s(l, w);
         },
         $$slots: { default: !0 }
@@ -121,11 +119,11 @@ function xt(Ca, P) {
           var h = wa(), w = ta(h);
           ua(w, 17, () => a(e).license_keys, pa, (G, d) => {
             var S = st(), A = n(r(S), 2), O = r(A), x = n(A, 2), K = r(x), V = n(x, 2);
-            na(V, {
+            ra(V, {
               variant: "small",
               onclick: () => Ea(a(d).key),
               children: (R, Z) => {
-                var da = ra("Sao chép");
+                var da = na("Sao chép");
                 s(R, da);
               },
               $$slots: { default: !0 }
@@ -184,14 +182,14 @@ function xt(Ca, P) {
             var Ja = n(ka, 2);
             {
               let $ = g(() => a(I) === a(d).code);
-              na(Ja, {
+              ra(Ja, {
                 variant: "primary",
                 get disabled() {
                   return a($);
                 },
                 onclick: () => Ta(a(d).code),
                 children: (j, xa) => {
-                  var aa = ra();
+                  var aa = na();
                   f(() => o(aa, a(I) === a(d).code ? "Đang tạo…" : a(S) ? "Gia hạn" : "Mua gói")), s(j, aa);
                 },
                 $$slots: { default: !0 }
@@ -297,11 +295,11 @@ function xt(Ca, P) {
         });
       }
       var ca = n(E, 4), X = n(r(ca), 2);
-      na(X, {
+      ra(X, {
         variant: "small",
         onclick: ma,
         children: (i, v) => {
-          var m = ra("Đóng");
+          var m = na("Đóng");
           s(i, m);
         },
         $$slots: { default: !0 }
@@ -316,9 +314,9 @@ function xt(Ca, P) {
   s(Ca, ba), Ya();
 }
 Wa(["click"]);
-const $a = rt(xt), Nt = $a.mount, Pt = $a.unmount;
+const $a = rt(xt), Ct = $a.mount, At = $a.unmount;
 export {
-  Nt as mount,
-  Pt as unmount
+  Ct as mount,
+  At as unmount
 };
 //# sourceMappingURL=account.js.map

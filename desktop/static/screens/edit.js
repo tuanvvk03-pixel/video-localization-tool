@@ -192,36 +192,6 @@ function render() {
   _activeStepIndex = stepIndex;
 }
 
-function renderHeaderCard() {
-  const card = document.createElement("div");
-  card.className = "card";
-  const body = document.createElement("div");
-  body.className = "card-body edit-shell-header";
-
-  const titleWrap = document.createElement("div");
-  const title = document.createElement("div");
-  title.className = "card-title";
-  title.textContent = t("rail.edit");
-  const sub = document.createElement("div");
-  sub.className = "card-sub";
-  sub.textContent = _ctx.jobWorkspace
-    ? _ctx.jobWorkspace
-    : t("edit.subtitle_empty");
-  titleWrap.appendChild(title);
-  titleWrap.appendChild(sub);
-
-  const pills = document.createElement("div");
-  pills.className = "settings-context";
-  pills.appendChild(contextPill(t("edit.context_step"), `${_ctx.editWizard.stepIndex + 1}/${STEP_DEFS.length}`));
-  if (_ctx.parentProject) pills.appendChild(contextPill(t("settings.context_project"), _ctx.parentProject));
-  if (_ctx.jobWorkspace) pills.appendChild(contextPill(t("settings.context_job"), _ctx.jobWorkspace));
-
-  body.appendChild(titleWrap);
-  body.appendChild(pills);
-  card.appendChild(body);
-  return card;
-}
-
 function renderStepper() {
   const wrap = document.createElement("div");
   wrap.className = "edit-stepper";
@@ -280,19 +250,4 @@ function renderNav() {
   actions.appendChild(nextBtn);
   wrap.appendChild(actions);
   return wrap;
-}
-
-function contextPill(labelText, valueText) {
-  const pill = document.createElement("div");
-  pill.className = "context-pill";
-  pill.innerHTML = `<strong>${escapeHtml(labelText)}:</strong> ${escapeHtml(valueText || "—")}`;
-  return pill;
-}
-
-function escapeHtml(value) {
-  return String(value || "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }

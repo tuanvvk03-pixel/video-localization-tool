@@ -122,12 +122,8 @@ def merge_srts_with_offsets(srt_texts: list[str], offsets_ms: list[int]) -> str:
         cues = parse_srt_cues(text)
         combined.extend(shift_cues(cues, int(offset)))
     combined.sort(key=lambda c: (c.start_ms, c.end_ms))
-    # Reindex after sort.
-    reindexed = [
-        SRTCue(index=i, start_ms=c.start_ms, end_ms=c.end_ms, text=c.text)
-        for i, c in enumerate(combined, start=1)
-    ]
-    return cues_to_srt(reindexed)
+    # cues_to_srt renumbers sequentially (1-based), so no manual reindex is needed.
+    return cues_to_srt(combined)
 
 
 def _require_ffmpeg() -> str:
@@ -431,11 +427,8 @@ def distribute_edited_voice_to_segments(
         seg_cues = sorted(
             buckets.get(int(entry["index"]), []), key=lambda c: (c.start_ms, c.end_ms)
         )
-        reindexed = [
-            SRTCue(index=i, start_ms=c.start_ms, end_ms=c.end_ms, text=c.text)
-            for i, c in enumerate(seg_cues, start=1)
-        ]
-        dst.write_text(cues_to_srt(reindexed), encoding="utf-8")
+        # cues_to_srt renumbers sequentially (1-based), so no manual reindex is needed.
+        dst.write_text(cues_to_srt(seg_cues), encoding="utf-8")
         out_paths.append(dst)
     return out_paths
 

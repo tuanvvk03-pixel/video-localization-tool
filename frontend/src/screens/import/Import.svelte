@@ -699,7 +699,7 @@
                 value={active.override.tts_provider || "__inherit__"}
                 onchange={(e) => setPerVideoOverride({ tts_provider: (e.currentTarget as HTMLSelectElement).value })}
               >
-                <option value="__inherit__">— Dùng chung —</option>
+                <option value="__inherit__">{t("import.per_video_inherit")}</option>
                 <option value="edge_tts">edge_tts</option>
                 <option value="azure_tts">azure_tts</option>
               </select>
@@ -726,7 +726,7 @@
                 value={active.override.translate_backend || "__inherit__"}
                 onchange={(e) => setPerVideoOverride({ translate_backend: (e.currentTarget as HTMLSelectElement).value })}
               >
-                <option value="__inherit__">— Dùng chung —</option>
+                <option value="__inherit__">{t("import.per_video_inherit")}</option>
                 <option value="block_v2">block_v2</option>
                 <option value="legacy">legacy</option>
               </select>

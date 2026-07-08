@@ -154,8 +154,6 @@ def _block_voice_edit_pending(job_workspace: Path, job_id: str, runner_meta: dic
 def _count_source_cues(source_srt: Path) -> int:
     """Number of cues in the transcript; 0 means no speech (no-dub path)."""
     try:
-        from engine.srt_cues import parse_srt_cues
-
         return len(parse_srt_cues(source_srt.read_text(encoding="utf-8")))
     except (OSError, ValueError):
         return 0
@@ -177,7 +175,7 @@ def _run_no_dub_render(job_workspace: Path, job_id: str, runner_meta: dict, ns) 
     rc = run_render_stage.main(rargv)
     if rc != 0:
         print("[run_job] No-dub render failed; see job_state.json.", file=sys.stderr)
-        _merge_job_state(job_workspace, {"runner": runner_meta})
+        _mark_failed_if_running(job_workspace, job_id, runner_meta)
         return rc
     _merge_job_state(
         job_workspace,
@@ -208,6 +206,32 @@ def _mark_stage_running(job_workspace: Path, job_id: str, runner_meta: dict, sta
             "last_error": None,
         },
     )
+
+
+def _mark_failed_if_running(job_workspace: Path, job_id: str, runner_meta: dict) -> None:
+    """Record runner meta after a child stage returned non-zero, and stamp a
+    terminal ``failed`` status — but only when the child left the job at
+    ``running``. If the stage already wrote its own ``*_failed`` (or a legitimate
+    ``blocked`` voice-edit gate) the status is no longer ``running`` and is left
+    intact; this only rescues a silently-failed stage from leaving the job stuck
+    at ``running``. Mirrors the same guard onto the video_state UI projection.
+    """
+    state = _load_state(job_workspace)
+    updates: dict = {"runner": runner_meta}
+    if state.get("status") == "running":
+        updates["status"] = "failed"
+        cur = state.get("current_stage")
+        if cur and not str(cur).endswith("_failed"):
+            updates["current_stage"] = f"{cur}_failed"
+    _merge_job_state(job_workspace, updates)
+
+    vstate = _load_video_state(job_workspace)
+    if vstate.get("status") == "running":
+        vupdates: dict = {"video_id": job_id, "status": "failed"}
+        vcur = vstate.get("current_stage")
+        if vcur and not str(vcur).endswith("_failed"):
+            vupdates["current_stage"] = f"{vcur}_failed"
+        _merge_video_state(job_workspace, vupdates)
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -708,7 +732,7 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
             ccode = run_cleanup_source_stage.main(cargv)
             if ccode != 0:
                 print("[run_job] Source cleanup stage failed; see stderr.", file=sys.stderr)
-                _merge_job_state(job_workspace, {"runner": runner_meta})
+                _mark_failed_if_running(job_workspace, job_id, runner_meta)
                 return ccode
 
         _mark_stage_running(job_workspace, job_id, runner_meta, "translated")
@@ -719,7 +743,7 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
                 "[run_job] Translate stage failed; see job_state.json and translate_cli logs.",
                 file=sys.stderr,
             )
-            _merge_job_state(job_workspace, {"runner": runner_meta})
+            _mark_failed_if_running(job_workspace, job_id, runner_meta)
             return code
     else:
         print(
@@ -757,7 +781,7 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
                 "[run_job] Finalize subtitle stage failed; see job_state.json.",
                 file=sys.stderr,
             )
-            _merge_job_state(job_workspace, {"runner": runner_meta})
+            _mark_failed_if_running(job_workspace, job_id, runner_meta)
             return fcode
 
     if to_rank >= tts_generated_rank:
@@ -775,7 +799,7 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
         tcode = run_tts_stage.main(targv)
         if tcode != 0:
             print("[run_job] TTS stage failed; see job_state.json.", file=sys.stderr)
-            _merge_job_state(job_workspace, {"runner": runner_meta})
+            _mark_failed_if_running(job_workspace, job_id, runner_meta)
             return tcode
 
     if to_rank >= aligned_rank:
@@ -784,13 +808,13 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
         ccode = run_compact_tts_stage.main(cargv)
         if ccode != 0:
             print("[run_job] Compact TTS stage failed; see job_state.json.", file=sys.stderr)
-            _merge_job_state(job_workspace, {"runner": runner_meta})
+            _mark_failed_if_running(job_workspace, job_id, runner_meta)
             return ccode
         aargv = ["--job-workspace", str(job_workspace)]
         acode = run_align_stage.main(aargv)
         if acode != 0:
             print("[run_job] Align stage failed; see job_state.json.", file=sys.stderr)
-            _merge_job_state(job_workspace, {"runner": runner_meta})
+            _mark_failed_if_running(job_workspace, job_id, runner_meta)
             return acode
 
     if to_rank >= mixed_rank:
@@ -831,7 +855,7 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
         mcode = run_mix_stage.main(margv)
         if mcode != 0:
             print("[run_job] Mix stage failed; see job_state.json.", file=sys.stderr)
-            _merge_job_state(job_workspace, {"runner": runner_meta})
+            _mark_failed_if_running(job_workspace, job_id, runner_meta)
             return mcode
 
     if to_rank >= rendered_rank:
@@ -852,7 +876,7 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
         rcode = run_render_stage.main(rargv)
         if rcode != 0:
             print("[run_job] Render stage failed; see job_state.json.", file=sys.stderr)
-            _merge_job_state(job_workspace, {"runner": runner_meta})
+            _mark_failed_if_running(job_workspace, job_id, runner_meta)
             return rcode
 
     if to_rank >= rendered_rank:
@@ -863,26 +887,11 @@ def _run_pipeline(ns: argparse.Namespace, job_workspace: Path) -> int:
         else:
             print("[run_job] Render completed (see artifacts/render/).")
     elif to_rank >= mixed_rank:
-        if to_rank > mixed_rank:
-            print(
-                "[run_job] Through mix; later stages (rendered → done) are not implemented in this runner."
-            )
-        else:
-            print("[run_job] Translate, finalize, TTS, align, and mix completed (see artifacts/mixed/).")
+        print("[run_job] Translate, finalize, TTS, align, and mix completed (see artifacts/mixed/).")
     elif to_rank >= aligned_rank:
-        if to_rank > aligned_rank:
-            print(
-                "[run_job] Through align; later stages (mixed → done) are not implemented in this runner."
-            )
-        else:
-            print("[run_job] Translate, finalize, TTS, and align completed (see artifacts/aligned/).")
+        print("[run_job] Translate, finalize, TTS, and align completed (see artifacts/aligned/).")
     elif to_rank >= tts_generated_rank:
-        if to_rank > tts_generated_rank:
-            print(
-                "[run_job] Through TTS; later stages (aligned → done) are not implemented in this runner."
-            )
-        else:
-            print("[run_job] Translate, finalize, and TTS completed (see artifacts/tts/).")
+        print("[run_job] Translate, finalize, and TTS completed (see artifacts/tts/).")
     elif to_rank >= subtitle_finalized_rank:
         print("[run_job] Translate and finalize subtitle completed (final_subtitle.srt).")
     else:

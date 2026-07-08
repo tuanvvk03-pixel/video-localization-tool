@@ -1,4 +1,4 @@
-import { Y as u, D as h, Z as o, W as S, F as T, _ as Y, $ as b } from "./api-vHpIWCot.js";
+import { V as u, S, W as T, T as h, X as o, Y, Z as b } from "./Button-b7UlGxK-.js";
 function n(r, s) {
   return r === s || r?.[b] === s;
 }
@@ -8,12 +8,12 @@ function v(r = {}, s, i, e) {
     u.r
   ), d = (
     /** @type {Effect} */
-    T
+    o
   );
-  return h(() => {
+  return S(() => {
     var f, a;
-    return o(() => {
-      f = a, a = [], S(() => {
+    return T(() => {
+      f = a, a = [], h(() => {
         n(i(...a), r) || (s(r, ...a), f && n(i(...f), r) && s(null, ...f));
       });
     }), () => {
@@ -32,4 +32,4 @@ function v(r = {}, s, i, e) {
 export {
   v as b
 };
-//# sourceMappingURL=this-_Wc-LPs7.js.map
+//# sourceMappingURL=this-DyyQ88Od.js.map

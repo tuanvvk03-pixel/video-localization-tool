@@ -153,7 +153,7 @@ def _resolve_translate_input_srt(jw: Path) -> Path:
 def build_input_provenance_dict(
     job_workspace: Path, *, finalize_mode: str | None = None
 ) -> dict[str, Any]:
-    """Live snapshot: video, transcribe source.srt, finalize pick, and display/voice lineage fps."""
+    """Live snapshot: video, transcribe source.srt, and finalize pick fingerprints."""
     jw = job_workspace.expanduser().resolve()
     vid = jw / "input" / "source.mp4"
     src = jw / "artifacts" / "transcribe" / "source.srt"
@@ -164,8 +164,6 @@ def build_input_provenance_dict(
     else:
         eff = finalize_mode if finalize_mode in ("display", "voice") else "display"
     fin_src, _mode = pick_finalize_source_subtitle(jw, finalize_mode=eff)
-    disp_src, _ = pick_finalize_source_subtitle(jw, finalize_mode="display")
-    voice_src, _ = pick_finalize_source_subtitle(jw, finalize_mode="voice")
     return {
         "input_video": fingerprint_file(vid),
         "transcribe_source_srt": fingerprint_file(src),
@@ -174,8 +172,6 @@ def build_input_provenance_dict(
         else None,
         "translate_input_srt": fingerprint_file(translate_in) if translate_in.is_file() else None,
         "finalize_source_subtitle": fingerprint_file(fin_src) if fin_src else None,
-        "finalize_display_lineage_subtitle": fingerprint_file(disp_src) if disp_src else None,
-        "finalize_voice_lineage_subtitle": fingerprint_file(voice_src) if voice_src else None,
     }
 
 

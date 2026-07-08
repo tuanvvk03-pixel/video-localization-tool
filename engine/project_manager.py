@@ -27,6 +27,7 @@ from engine.json_store import write_json_atomic
 import json
 import re
 import shutil
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
@@ -539,6 +540,49 @@ def run_translate_phase(
     return results
 
 
+def _apply_project_branding(
+    project_root: Path,
+    entries: list,
+    *,
+    overwrite_existing: bool,
+    errors: list[dict[str, str]] | None = None,
+) -> None:
+    """Push shared project branding (logo/outro/intro/trim/transform) onto each
+    video workspace *before* it renders, so auto and manual batches brand
+    identically (F1.1).
+
+    Best-effort: a per-video failure is recorded in ``errors`` (when given) or
+    logged to stderr, but never blocks the render. ``overwrite_existing=False``
+    leaves a video that already carries its own render settings untouched, so a
+    human's per-video customization is never clobbered; the auto path passes True
+    to always refresh from the shared template.
+    """
+    if not entries:
+        return
+    try:
+        from engine.project_branding import apply_branding_to_video, has_project_branding
+    except ImportError:
+        return
+    if not has_project_branding(project_root):
+        return
+    from engine.render_settings import load_render_settings
+
+    for entry in entries:
+        vw = Path(entry.workspace)
+        if not overwrite_existing and load_render_settings(vw):
+            continue
+        try:
+            apply_branding_to_video(project_root, vw)
+        except OSError as e:
+            if errors is not None:
+                errors.append({"video_id": entry.video_id, "error": f"branding_failed: {e}"})
+            else:
+                print(
+                    f"[project_manager] shared branding failed for {entry.video_id}: {e}",
+                    file=sys.stderr,
+                )
+
+
 def run_render_phase(
     project_root: Path,
     *,
@@ -562,6 +606,11 @@ def run_render_phase(
         entries = [v for v in entries if v.video_id in wanted]
     if not entries:
         return []
+
+    # F1.1 — brand the render set from the shared project template before rendering,
+    # matching run_auto_phase. Skip videos that already carry their own render
+    # settings so manual per-video customization is preserved.
+    _apply_project_branding(state.project_root, entries, overwrite_existing=False)
 
     workers = _resolve_max_workers(max_workers)
     results: list[dict[str, Any]] = []
@@ -626,21 +675,16 @@ def run_auto_phase(
     # Render set = approved dubs + auto no-dub videos (order: project order).
     render_ids = [v.video_id for v in state.videos if v.video_id in (set(approved) | no_dub_ids)]
 
-    # F1.1 — push shared project branding (logo/outro/intro/trim/transform) onto
-    # every video about to render, so a batch is branded consistently in one place.
-    try:
-        from engine.project_branding import apply_branding_to_video, has_project_branding
-
-        if render_ids and has_project_branding(project_root):
-            render_set = set(render_ids)
-            for entry in state.videos:
-                if entry.video_id in render_set:
-                    try:
-                        apply_branding_to_video(project_root, Path(entry.workspace))
-                    except OSError as e:
-                        approve_errors.append({"video_id": entry.video_id, "error": f"branding_failed: {e}"})
-    except Exception:  # noqa: BLE001 - branding is best-effort, never block rendering
-        pass
+    # F1.1 — push shared project branding onto every video about to render, so a
+    # batch is branded consistently. Auto always refreshes from the shared template
+    # (no manual per-video customization exists on this path).
+    render_set = set(render_ids)
+    _apply_project_branding(
+        state.project_root,
+        [v for v in state.videos if v.video_id in render_set],
+        overwrite_existing=True,
+        errors=approve_errors,
+    )
 
     r_results = run_render_phase(
         project_root,

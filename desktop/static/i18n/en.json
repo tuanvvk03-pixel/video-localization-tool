@@ -686,7 +686,6 @@
     "summary_translate_off": "Manual / upload SRT",
     "summary_translate_backend": "Translate backend",
     "summary_tts_provider": "TTS provider",
-    "open_diagnostics": "Open Diagnostics",
     "reveal_output": "Reveal Output Folder",
     "locked_hint": "Run After Approval stays locked until voice_edited is true.",
     "locked_hint_export": "Confirm subtitles in Review first. Export unlocks after the script is approved (voice_edited).",
