@@ -1,69 +1,69 @@
-import { t as c, F as tr, G as Xa, H as pa, I as rr, E as er, N as ir, J as sr, d as dr, p as vr, s as N, w as at, x as lr, f as ja, i as oa, g as t, l as e, a as v, b as cr, e as _, A as or, h as a, j as i, u as S, o as C, n as w, c as ga, q as nr, m as _r, k as ur } from "./chunks/api-vHpIWCot.js";
-import { o as fr } from "./chunks/index-client-CjB8cgHo.js";
-import { e as ma, i as ba } from "./chunks/each-BE197-93.js";
-import { a as pr } from "./chunks/input-D0G7l_P3.js";
-import { b as gr } from "./chunks/this-_Wc-LPs7.js";
-import { s as mr } from "./chunks/events-OW5kxpYF.js";
-import { B as Y } from "./chunks/Button-GpBM5g0S.js";
-import { S as tt } from "./chunks/StatusBadge-DT3lodBA.js";
-import { s as br } from "./chunks/screen-DRq5NjFu.js";
+import { t as c, I as tr, J as Xa, K as pa, L as rr, H as er, N as ir, M as sr, d as dr, p as vr, s as N, w as at, x as lr, f as ja, i as oa, g as t, l as e, a as v, b as cr, e as _, A as or, h as a, j as i, u as S, o as C, n as w, c as ga, q as nr, m as _r, k as ur } from "./chunks/api-BMe1lvYX.js";
+import { o as fr } from "./chunks/index-client-BnS8LA0w.js";
+import { e as ma, i as ba } from "./chunks/each-DRgyruZo.js";
+import { a as pr } from "./chunks/input-BhfntCX-.js";
+import { b as gr } from "./chunks/this-E8KHXxLU.js";
+import { s as mr } from "./chunks/events-CktXE2Dd.js";
+import { B as Y } from "./chunks/Button-Bu7Yb7Z9.js";
+import { S as tt } from "./chunks/StatusBadge-BdIUio4m.js";
+import { s as br } from "./chunks/screen-BmcmhXXJ.js";
 function xr(na, ta, d = !1, u = !1, Z = !1, Sa = !1) {
   var D = na, P = "";
   if (d)
-    var T = (
+    var L = (
       /** @type {Element} */
       na
     );
   c(() => {
-    var B = (
+    var M = (
       /** @type {Effect} */
       tr
     );
     if (P !== (P = ta() ?? "")) {
       if (d) {
-        B.nodes = null, T.innerHTML = /** @type {string} */
+        M.nodes = null, L.innerHTML = /** @type {string} */
         P, P !== "" && Xa(
           /** @type {TemplateNode} */
-          pa(T),
+          pa(L),
           /** @type {TemplateNode} */
-          T.lastChild
+          L.lastChild
         );
         return;
       }
-      if (B.nodes !== null && (rr(
-        B.nodes.start,
+      if (M.nodes !== null && (rr(
+        M.nodes.start,
         /** @type {TemplateNode} */
-        B.nodes.end
-      ), B.nodes = null), P !== "") {
+        M.nodes.end
+      ), M.nodes = null), P !== "") {
         var n = u ? ir : Z ? sr : void 0, E = (
           /** @type {HTMLTemplateElement | SVGElement | MathMLElement} */
           er(u ? "svg" : Z ? "math" : "template", n)
         );
         E.innerHTML = /** @type {any} */
         P;
-        var F = u || Z ? E : (
+        var I = u || Z ? E : (
           /** @type {HTMLTemplateElement} */
           E.content
         );
         if (Xa(
           /** @type {TemplateNode} */
-          pa(F),
+          pa(I),
           /** @type {TemplateNode} */
-          F.lastChild
+          I.lastChild
         ), u || Z)
-          for (; pa(F); )
+          for (; pa(I); )
             D.before(
               /** @type {TemplateNode} */
-              pa(F)
+              pa(I)
             );
         else
-          D.before(F);
+          D.before(I);
       }
     }
   });
 }
-var hr = w('<div class="error-banner" data-testid="diag-error"><div class="error-code">UI</div> <div class="error-message"> </div></div>'), $r = w('<div class="card" data-testid="diag-empty"><div class="empty-card"><div class="empty-icon">⌘</div> <h3> </h3> <p> </p></div></div>'), yr = w('<div class="card" data-testid="diag-loading"><div class="empty-card"><div class="empty-icon">…</div> <h3> </h3> <p> </p></div></div>'), kr = w('<button type="button"> </button>'), wr = w('<div class="small-muted"> </div>'), Ar = w('<div class="logline"></div>'), jr = w('<div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div> <label class="checkbox-row"><input type="checkbox"/> </label></div> <div class="card-body"><div class="logbox"><!></div></div></div>'), Sr = w('<div class="meta-empty"> </div>'), Pr = w('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!> <!></div></div>'), Er = w('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!></div></div>'), rt = w("<!> <!>", 1), qr = w('<div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body card-body--scroll"><div class="artifact-list"><!></div></div></div>'), Nr = w('<div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body"><pre class="mini-json"> </pre></div></div>'), Tr = w('<div class="screen stack" data-testid="diag-screen"><div class="pipeline"><div class="stage"><span class="dot running"></span><span> </span></div> <div class="stage"><span class="dot done"></span><span> </span></div> <div class="stage"><span class="dot queued"></span><span> </span></div></div> <div class="tabs"></div> <div class="state-grid"><!> <div class="stack"><div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body stack"><div class="section-block"><div style="font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div></div> <div class="toolbar"><!> <!></div></div></div> <div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body"><div class="settings-context"><div class="context-pill"><strong> </strong> </div> <div class="context-pill"><strong> </strong> </div> <div class="context-pill"><strong> </strong> </div> <div class="context-pill"><strong> </strong> </div></div></div></div></div></div></div>');
-function Br(na, ta) {
+var hr = w('<div class="error-banner" data-testid="diag-error"><div class="error-code">UI</div> <div class="error-message"> </div></div>'), $r = w('<div class="card" data-testid="diag-empty"><div class="empty-card"><div class="empty-icon">⌘</div> <h3> </h3> <p> </p></div></div>'), yr = w('<div class="card" data-testid="diag-loading"><div class="empty-card"><div class="empty-icon">…</div> <h3> </h3> <p> </p></div></div>'), kr = w('<button type="button"> </button>'), wr = w('<div class="small-muted"> </div>'), Ar = w('<div class="logline"></div>'), jr = w('<div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div> <label class="checkbox-row"><input type="checkbox"/> </label></div> <div class="card-body"><div class="logbox"><!></div></div></div>'), Sr = w('<div class="meta-empty"> </div>'), Pr = w('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!> <!></div></div>'), Er = w('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!></div></div>'), rt = w("<!> <!>", 1), qr = w('<div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body card-body--scroll"><div class="artifact-list"><!></div></div></div>'), Nr = w('<div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body"><pre class="mini-json"> </pre></div></div>'), Lr = w('<div class="screen stack" data-testid="diag-screen"><div class="pipeline"><div class="stage"><span class="dot running"></span><span> </span></div> <div class="stage"><span class="dot done"></span><span> </span></div> <div class="stage"><span class="dot queued"></span><span> </span></div></div> <div class="tabs"></div> <div class="state-grid"><!> <div class="stack"><div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body stack"><div class="section-block"><div style="font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div></div> <div class="toolbar"><!> <!></div></div></div> <div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body"><div class="settings-context"><div class="context-pill"><strong> </strong> </div> <div class="context-pill"><strong> </strong> </div> <div class="context-pill"><strong> </strong> </div> <div class="context-pill"><strong> </strong> </div></div></div></div></div></div></div>');
+function Mr(na, ta) {
   vr(ta, !0);
   const d = (r, s) => (ta.ctx?.t ?? ((f) => f))(r, s), u = () => String(ta.ctx?.jobWorkspace || ""), Z = ["logs", "artifacts", "state"], Sa = {
     "artifacts/download/download_manifest.json": "artifact.download_manifest",
@@ -86,14 +86,14 @@ function Br(na, ta) {
     "style_override.json": "artifact.style_override",
     "tts_override.json": "artifact.tts_override"
   };
-  let D = N(!0), P = N(""), T = N("logs"), B = N(!0), n = N(null), E = N(null), F = N(at([])), xa = N(at([])), Q = N(""), _a = null, ha = "", ra = N(void 0);
+  let D = N(!0), P = N(""), L = N("logs"), M = N(!0), n = N(null), E = N(null), I = N(at([])), xa = N(at([])), Q = N(""), _a = null, ha = "", ra = N(void 0);
   async function ua() {
     const [r, s, f] = await Promise.all([
       ga("/api/job-progress", { job_workspace: u() }),
       ga("/api/status", { job_workspace: u() }),
       ga("/api/list-artifacts", { job_workspace: u() })
     ]);
-    _(n, r, !0), _(E, s, !0), _(F, Array.isArray(f.canonical) ? f.canonical : [], !0), _(xa, Array.isArray(f.extras) ? f.extras : [], !0);
+    _(n, r, !0), _(E, s, !0), _(I, Array.isArray(f.canonical) ? f.canonical : [], !0), _(xa, Array.isArray(f.extras) ? f.extras : [], !0);
   }
   async function it() {
     if (!u()) {
@@ -110,7 +110,7 @@ function Br(na, ta) {
   function st() {
     Pa(), u() && (ha = String(t(n)?.current_stage || ""), _a = mr(u(), {
       onProgress: (r) => {
-        _(n, r, !0), t(ra) && t(T) === "logs" && t(B) && (t(ra).scrollTop = t(ra).scrollHeight);
+        _(n, r, !0), t(ra) && t(L) === "logs" && t(M) && (t(ra).scrollTop = t(ra).scrollHeight);
         const s = String(r?.current_stage || "");
         s !== ha && (ha = s, ua().catch(() => {
         }));
@@ -171,7 +171,7 @@ function Br(na, ta) {
     let s = nt(r);
     return s = s.replace(/\b(INFO|OK)\b/g, '<span class="ok">$1</span>'), s = s.replace(/\b(RUN|RUNNING)\b/g, '<span class="run">$1</span>'), s = s.replace(/\b(WARN|WAIT|BLOCKED|ERROR|FAILED)\b/g, '<span class="warn">$1</span>'), s = s.replace(/([A-Za-z]:\\[^ <>\n]+|artifacts\/[^ <>\n]+|input\/[^ <>\n]+)/g, '<span class="path">$1</span>'), s;
   }
-  const Ta = S(() => Array.isArray(t(n)?.log_tail) ? t(n).log_tail : []), Ba = S(() => t(F).filter((r) => r.exists)), ut = S(() => ({
+  const La = S(() => Array.isArray(t(n)?.log_tail) ? t(n).log_tail : []), Ma = S(() => t(I).filter((r) => r.exists)), ut = S(() => ({
     workspace: u(),
     lifecycle: t(n)?.lifecycle || "idle",
     status: t(n)?.status || "",
@@ -187,17 +187,17 @@ function Br(na, ta) {
   lr(() => {
     u(), it();
   }), fr(Pa);
-  var La = rt(), Ma = ja(La);
+  var Ta = rt(), Ba = ja(Ta);
   {
     var pt = (r) => {
       var s = hr(), f = e(a(s), 2), q = a(f);
       c(() => i(q, t(Q))), v(r, s);
     };
-    oa(Ma, (r) => {
+    oa(Ba, (r) => {
       t(Q) && r(pt);
     });
   }
-  var gt = e(Ma, 2);
+  var gt = e(Ba, 2);
   {
     var mt = (r) => {
       var s = $r(), f = a(s), q = e(a(f), 2), ea = a(q), ia = e(q, 2), X = a(ia);
@@ -216,55 +216,55 @@ function Br(na, ta) {
         [() => d("diag.loading_title"), () => d("common.loading")]
       ), v(r, s);
     }, ht = (r) => {
-      var s = Tr(), f = a(s), q = a(f), ea = e(a(q)), ia = a(ea), X = e(q, 2), sa = e(a(X)), da = a(sa), $t = e(X, 2), yt = e(a($t)), kt = a(yt), Ra = e(f, 2);
+      var s = Lr(), f = a(s), q = a(f), ea = e(a(q)), ia = a(ea), X = e(q, 2), sa = e(a(X)), da = a(sa), $t = e(X, 2), yt = e(a($t)), kt = a(yt), Ra = e(f, 2);
       ma(Ra, 21, () => Z, ba, (p, g) => {
         var o = kr(), x = a(o);
         c(
           ($) => {
-            nr(o, 1, `tab ${t(T) === t(g) ? "active" : ""}`), i(x, $);
+            nr(o, 1, `tab ${t(L) === t(g) ? "active" : ""}`), i(x, $);
           },
           [() => d(`diag.tab.${t(g)}`)]
-        ), _r("click", o, () => _(T, t(g), !0)), v(p, o);
+        ), _r("click", o, () => _(L, t(g), !0)), v(p, o);
       });
       var wt = e(Ra, 2), Ca = a(wt);
       {
         var At = (p) => {
-          var g = jr(), o = a(g), x = a(o), $ = a(x), z = a($), K = e($, 2), U = a(K), G = e(x, 2), I = a(G), J = e(I), W = e(o, 2), H = a(W), y = a(H);
+          var g = jr(), o = a(g), x = a(o), $ = a(x), O = a($), z = e($, 2), U = a(z), J = e(x, 2), F = a(J), W = e(F), G = e(o, 2), H = a(G), y = a(H);
           {
-            var L = (m) => {
+            var T = (m) => {
               var j = wr(), l = a(j);
-              c((M) => i(l, M), [() => d("diag.logs.empty")]), v(m, j);
+              c((B) => i(l, B), [() => d("diag.logs.empty")]), v(m, j);
             }, aa = (m) => {
               var j = ur(), l = ja(j);
-              ma(l, 17, () => t(Ta), ba, (M, V) => {
-                var O = Ar();
-                xr(O, () => _t(String(t(V) || "")), !0), v(M, O);
+              ma(l, 17, () => t(La), ba, (B, V) => {
+                var K = Ar();
+                xr(K, () => _t(String(t(V) || "")), !0), v(B, K);
               }), v(m, j);
             };
             oa(y, (m) => {
-              t(Ta).length ? m(aa, -1) : m(L);
+              t(La).length ? m(aa, -1) : m(T);
             });
           }
           gr(H, (m) => _(ra, m), () => t(ra)), c(
             (m, j, l) => {
-              i(z, m), i(U, j), i(J, ` ${l ?? ""}`);
+              i(O, m), i(U, j), i(W, ` ${l ?? ""}`);
             },
             [
               () => d("diag.logs.title"),
               () => d("diag.logs.sub"),
               () => d("diag.auto_scroll")
             ]
-          ), pr(I, () => t(B), (m) => _(B, m)), v(p, g);
+          ), pr(F, () => t(M), (m) => _(M, m)), v(p, g);
         }, jt = (p) => {
-          var g = qr(), o = a(g), x = a(o), $ = a(x), z = a($), K = e($, 2), U = a(K), G = e(o, 2), I = a(G), J = a(I);
+          var g = qr(), o = a(g), x = a(o), $ = a(x), O = a($), z = e($, 2), U = a(z), J = e(o, 2), F = a(J), W = a(F);
           {
-            var W = (y) => {
-              var L = Sr(), aa = a(L);
-              c((m) => i(aa, m), [() => d("diag.artifacts.empty")]), v(y, L);
+            var G = (y) => {
+              var T = Sr(), aa = a(T);
+              c((m) => i(aa, m), [() => d("diag.artifacts.empty")]), v(y, T);
             }, H = (y) => {
-              var L = rt(), aa = ja(L);
-              ma(aa, 17, () => t(Ba), ba, (j, l) => {
-                var M = Pr(), V = a(M), O = a(V), ya = a(O), ka = e(O, 2), wa = a(ka), va = e(V, 2);
+              var T = rt(), aa = ja(T);
+              ma(aa, 17, () => t(Ma), ba, (j, l) => {
+                var B = Pr(), V = a(B), K = a(V), ya = a(K), ka = e(K, 2), wa = a(ka), va = e(V, 2);
                 tt(va, {
                   kind: "completed",
                   children: (b, A) => {
@@ -327,11 +327,11 @@ function Br(na, ta) {
                     () => ct(t(l).size_bytes),
                     () => ot(t(l).modified_unix)
                   ]
-                ), v(j, M);
+                ), v(j, B);
               });
               var m = e(aa, 2);
               ma(m, 17, () => t(xa), ba, (j, l) => {
-                var M = Er(), V = a(M), O = a(V), ya = a(O), ka = e(O, 2), wa = a(ka), va = e(V, 2);
+                var B = Er(), V = a(B), K = a(V), ya = a(K), ka = e(K, 2), wa = a(ka), va = e(V, 2);
                 tt(va, {
                   kind: "completed",
                   children: (R, b) => {
@@ -378,16 +378,16 @@ function Br(na, ta) {
                     () => String(t(l).label || d("diag.artifacts.extra")),
                     () => d("diag.artifacts.extra_count", { count: String(t(l).count || 0) })
                   ]
-                ), v(j, M);
-              }), v(y, L);
+                ), v(j, B);
+              }), v(y, T);
             };
-            oa(J, (y) => {
-              !t(Ba).length && !t(xa).length ? y(W) : y(H, -1);
+            oa(W, (y) => {
+              !t(Ma).length && !t(xa).length ? y(G) : y(H, -1);
             });
           }
           c(
-            (y, L) => {
-              i(z, y), i(U, L);
+            (y, T) => {
+              i(O, y), i(U, T);
             },
             [
               () => d("diag.artifacts.title"),
@@ -395,10 +395,10 @@ function Br(na, ta) {
             ]
           ), v(p, g);
         }, St = (p) => {
-          var g = Nr(), o = a(g), x = a(o), $ = a(x), z = a($), K = e($, 2), U = a(K), G = e(o, 2), I = a(G), J = a(I);
+          var g = Nr(), o = a(g), x = a(o), $ = a(x), O = a($), z = e($, 2), U = a(z), J = e(o, 2), F = a(J), W = a(F);
           c(
-            (W, H, y) => {
-              i(z, W), i(U, H), i(J, y);
+            (G, H, y) => {
+              i(O, G), i(U, H), i(W, y);
             },
             [
               () => d("diag.state.title"),
@@ -408,13 +408,13 @@ function Br(na, ta) {
           ), v(p, g);
         };
         oa(Ca, (p) => {
-          t(T) === "logs" ? p(At) : t(T) === "artifacts" ? p(jt, 1) : p(St, -1);
+          t(L) === "logs" ? p(At) : t(L) === "artifacts" ? p(jt, 1) : p(St, -1);
         });
       }
-      var Pt = e(Ca, 2), Da = a(Pt), Fa = a(Da), Et = a(Fa), Ia = a(Et), qt = a(Ia), Nt = e(Ia, 2), Tt = a(Nt), Bt = e(Fa, 2), Ha = a(Bt), Oa = a(Ha), Lt = a(Oa), Mt = e(Oa, 2), Rt = a(Mt), Ct = e(Ha, 2), za = a(Ct);
+      var Pt = e(Ca, 2), Da = a(Pt), Ia = a(Da), Et = a(Ia), Fa = a(Et), qt = a(Fa), Nt = e(Fa, 2), Lt = a(Nt), Mt = e(Ia, 2), Ha = a(Mt), Ka = a(Ha), Tt = a(Ka), Bt = e(Ka, 2), Rt = a(Bt), Ct = e(Ha, 2), Oa = a(Ct);
       {
         let p = S(() => !!t(P));
-        Y(za, {
+        Y(Oa, {
           variant: "primary",
           get disabled() {
             return t(p);
@@ -427,7 +427,7 @@ function Br(na, ta) {
           $$slots: { default: !0 }
         });
       }
-      var Dt = e(za, 2);
+      var Dt = e(Oa, 2);
       Y(Dt, {
         onclick: () => $a(u()),
         children: (p, g) => {
@@ -436,10 +436,10 @@ function Br(na, ta) {
         },
         $$slots: { default: !0 }
       });
-      var Ft = e(Da, 2), Ka = a(Ft), It = a(Ka), Ua = a(It), Ht = a(Ua), Ot = e(Ua, 2), zt = a(Ot), Kt = e(Ka, 2), Ut = a(Kt), Ga = a(Ut), Ja = a(Ga), Gt = a(Ja), Jt = e(Ja), Wa = e(Ga, 2), Va = a(Wa), Wt = a(Va), Vt = e(Va), Ya = e(Wa, 2), Za = a(Ya), Yt = a(Za), Zt = e(Za), Qt = e(Ya, 2), Qa = a(Qt), Xt = a(Qa), ar = e(Qa);
+      var It = e(Da, 2), za = a(It), Ft = a(za), Ua = a(Ft), Ht = a(Ua), Kt = e(Ua, 2), Ot = a(Kt), zt = e(za, 2), Ut = a(zt), Ja = a(Ut), Wa = a(Ja), Jt = a(Wa), Wt = e(Wa), Ga = e(Ja, 2), Va = a(Ga), Gt = a(Va), Vt = e(Va), Ya = e(Ga, 2), Za = a(Ya), Yt = a(Za), Zt = e(Za), Qt = e(Ya, 2), Qa = a(Qt), Xt = a(Qa), ar = e(Qa);
       c(
-        (p, g, o, x, $, z, K, U, G, I, J, W, H, y) => {
-          i(ia, p), i(da, g), i(kt, o), i(qt, x), i(Tt, $), i(Lt, z), i(Rt, `${K ?? ""} • ${t(ft) ?? ""}%`), i(Ht, U), i(zt, G), i(Gt, `${I ?? ""}:`), i(Jt, ` ${J ?? ""}`), i(Wt, `${W ?? ""}:`), i(Vt, ` ${(t(n)?.lifecycle || "idle") ?? ""}`), i(Yt, `${H ?? ""}:`), i(Zt, ` ${(t(E)?.voice_edit_status || "not_started") ?? ""}`), i(Xt, `${y ?? ""}:`), i(ar, ` ${(t(E)?.required_action || "—") ?? ""}`);
+        (p, g, o, x, $, O, z, U, J, F, W, G, H, y) => {
+          i(ia, p), i(da, g), i(kt, o), i(qt, x), i(Lt, $), i(Tt, O), i(Rt, `${z ?? ""} • ${t(ft) ?? ""}%`), i(Ht, U), i(Ot, J), i(Jt, `${F ?? ""}:`), i(Wt, ` ${W ?? ""}`), i(Gt, `${G ?? ""}:`), i(Vt, ` ${(t(n)?.lifecycle || "idle") ?? ""}`), i(Yt, `${H ?? ""}:`), i(Zt, ` ${(t(E)?.voice_edit_status || "not_started") ?? ""}`), i(Xt, `${y ?? ""}:`), i(ar, ` ${(t(E)?.required_action || "—") ?? ""}`);
         },
         [
           () => d("diag.pipeline_logs"),
@@ -463,12 +463,12 @@ function Br(na, ta) {
       t(bt) ? r(mt) : t(D) ? r(xt, 1) : r(ht, -1);
     });
   }
-  v(na, La), cr();
+  v(na, Ta), cr();
 }
 dr(["click"]);
-const et = br(Br), zr = et.mount, Kr = et.unmount;
+const et = br(Mr), Or = et.mount, zr = et.unmount;
 export {
-  zr as mount,
-  Kr as unmount
+  Or as mount,
+  zr as unmount
 };
 //# sourceMappingURL=diagnostics.js.map

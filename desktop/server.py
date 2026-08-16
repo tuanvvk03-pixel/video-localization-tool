@@ -99,6 +99,12 @@ from desktop.server_project import (  # noqa: E402
 from engine.runtime_app_settings import (  # noqa: E402
     resolve_openai_translation_model,
 )
+from desktop.server_composite import (  # noqa: E402
+    handle_composite_defaults,
+    handle_composite_machine,
+    handle_composite_plan,
+    make_start_handler,
+)
 from desktop.server_render import (  # noqa: E402
     handle_render_background_remove,
     handle_render_background_upload,
@@ -1679,12 +1685,24 @@ def handle_account_status(_body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         return _ok({"available": False, "authed": False, "managed": False})
     acc = _cloud.account()
     authed = acc.is_authed()
+    # Probe reachability first with a short timeout. When the backend is down,
+    # every later call would otherwise block for its full 30s timeout and the
+    # app's boot — which waits on this endpoint — hangs with a blank window.
+    reachable = acc.reachable()
     out: dict[str, Any] = {
         "available": True,
         "authed": authed,
+        "reachable": reachable,
         "managed": _cloud.managed_enabled(),
         "base_url": _cloud.base_url(),
     }
+    if not reachable:
+        out["offline_reason"] = (
+            f"Không kết nối được máy chủ {_cloud.base_url()}. "
+            "Các chức năng chạy tại máy (Ghép video, Tải video) vẫn dùng được; "
+            "các chức năng cần máy chủ (dịch, TTS quản lý, tài khoản) tạm ngưng."
+        )
+        return _ok(out)
     if authed:
         try:
             out["entitlement"] = acc.entitlement()
@@ -1859,6 +1877,17 @@ def handle_cancel_job(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     )
 
 
+# Bound late so server_composite never imports back into this module.
+(
+    handle_composite_start,
+    handle_composite_progress,
+    handle_composite_cancel,
+    handle_composite_benchmark_start,
+    handle_composite_benchmark_progress,
+    handle_composite_benchmark_cancel,
+) = make_start_handler(JOB_MANAGER, JobBusyError)
+
+
 ROUTES: dict[str, Callable[[dict[str, Any]], tuple[int, dict[str, Any]]]] = {
     "/api/ping": handle_ping,
     "/api/account/status": handle_account_status,
@@ -1940,6 +1969,15 @@ ROUTES: dict[str, Callable[[dict[str, Any]], tuple[int, dict[str, Any]]]] = {
     "/api/get-project": handle_get_project,
     "/api/run-project": handle_run_project,
     "/api/export-project": handle_export_project,
+    "/api/composite/defaults": handle_composite_defaults,
+    "/api/composite/machine": handle_composite_machine,
+    "/api/composite/benchmark/start": handle_composite_benchmark_start,
+    "/api/composite/benchmark/progress": handle_composite_benchmark_progress,
+    "/api/composite/benchmark/cancel": handle_composite_benchmark_cancel,
+    "/api/composite/plan": handle_composite_plan,
+    "/api/composite/start": handle_composite_start,
+    "/api/composite/progress": handle_composite_progress,
+    "/api/composite/cancel": handle_composite_cancel,
     "/api/presets/list": handle_presets_list,
     "/api/presets/save": handle_presets_save,
     "/api/presets/apply": handle_presets_apply,

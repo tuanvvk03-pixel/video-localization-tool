@@ -1,9 +1,10 @@
-import { d as pr, p as ur, w as _r, f as Gt, i as N, g as v, l as c, o as st, t as y, j as h, a as x, q as gt, L as Y, m as B, y as mr, b as fr, s as lt, M as hr, O as gr, c as I, u as E, h as s, r as et, n as F, e as M, A as bt, P as br, Q as xt, R as kt, K as Qt, S as xr, v as Xt } from "./chunks/api-vHpIWCot.js";
-import { e as ct, i as dt } from "./chunks/each-BE197-93.js";
-import { b as kr } from "./chunks/input-D0G7l_P3.js";
-import { b as wr } from "./chunks/this-_Wc-LPs7.js";
-import { p as yr, B as vt } from "./chunks/Button-GpBM5g0S.js";
-import { s as jr } from "./chunks/screen-DRq5NjFu.js";
+import { d as pr, p as ur, w as _r, f as Kt, i as E, g as v, l as c, o as st, t as y, j as h, a as x, q as gt, O as Y, m as B, y as mr, b as fr, s as lt, P as hr, F as gr, c as I, u as N, h as s, r as et, n as z, e as M, A as bt, D as br, Q as xt, R as kt, E as Qt, S as xr, v as Xt } from "./chunks/api-BMe1lvYX.js";
+import { e as ct, i as dt } from "./chunks/each-DRgyruZo.js";
+import { b as kr } from "./chunks/input-BhfntCX-.js";
+import { b as wr } from "./chunks/this-E8KHXxLU.js";
+import { p as yr } from "./chunks/props-3rbuPWib.js";
+import { B as vt } from "./chunks/Button-Bu7Yb7Z9.js";
+import { s as jr } from "./chunks/screen-BmcmhXXJ.js";
 const Sr = /[^A-Za-z0-9._-]+/g, $r = [
   "tts_provider",
   "tts_voice",
@@ -11,7 +12,7 @@ const Sr = /[^A-Za-z0-9._-]+/g, $r = [
   "subtitle_extractor",
   "external_srt_path"
 ];
-function zr() {
+function Fr() {
   return {
     selectedFiles: [],
     activeIndex: 0,
@@ -32,7 +33,7 @@ function U(_) {
 function wt(_) {
   return String(_ || "").replace(/\.(mp4|mov|mkv|webm|avi)$/i, "");
 }
-function Fr(_) {
+function zr(_) {
   let l = 5381;
   const n = String(_ || "");
   for (let i = 0; i < n.length; i += 1)
@@ -53,9 +54,9 @@ function Zt(_, l) {
   const n = String(_.path || "").trim(), i = wt(_.name || U(n) || "video");
   if (!n)
     return tt(`${i}-n${l}`);
-  const a = n.replace(/\\/g, "/"), z = Fr(a).toString(36), V = `i${l}`;
-  let A = tt(`${i}-${z}-${V}`);
-  return A.length > 96 && (A = tt(`${i.slice(0, 32)}-${z}-${V}`)), A || tt(`v-${z}-${V}`);
+  const a = n.replace(/\\/g, "/"), F = zr(a).toString(36), V = `i${l}`;
+  let A = tt(`${i}-${F}-${V}`);
+  return A.length > 96 && (A = tt(`${i.slice(0, 32)}-${F}-${V}`)), A || tt(`v-${F}-${V}`);
 }
 function te(_) {
   const l = String(_ || "").trim();
@@ -79,8 +80,8 @@ function re(_) {
   let i = l, a = 0;
   for (; i >= 1024 && a < n.length - 1; )
     i /= 1024, a += 1;
-  const z = i >= 100 || a === 0 ? 0 : 1;
-  return `${i.toFixed(z)} ${n[a]}`;
+  const F = i >= 100 || a === 0 ? 0 : 1;
+  return `${i.toFixed(F)} ${n[a]}`;
 }
 function Ir(_) {
   const l = {};
@@ -101,34 +102,34 @@ function ie(_) {
     external_srt_path: l === "external_srt" ? String(_.externalSrtPath || "").trim() : ""
   };
 }
-function Nr(_, l) {
+function Er(_, l) {
   const n = l?.override || {};
   let i = n.subtitle_extractor;
   (i == null || i === "" || i === "__inherit__") && (i = _.subtitle_extractor);
   let a = String(i || "audio_only").toLowerCase();
   (a === "ocr_only" || a === "hybrid") && (a = "audio_only"), a !== "external_srt" && a !== "audio_only" && (a = "audio_only");
-  let z = "";
-  return n.external_srt_path != null && String(n.external_srt_path).trim() ? z = String(n.external_srt_path).trim() : a === "external_srt" && (z = String(_.external_srt_path || "").trim()), {
+  let F = "";
+  return n.external_srt_path != null && String(n.external_srt_path).trim() ? F = String(n.external_srt_path).trim() : a === "external_srt" && (F = String(_.external_srt_path || "").trim()), {
     ..._,
     subtitle_extractor: a,
-    external_srt_path: a === "external_srt" ? z : ""
+    external_srt_path: a === "external_srt" ? F : ""
   };
 }
 const ae = (_, l = xr) => {
-  var n = Er();
+  var n = Nr();
   y(() => {
     et(n, "aria-label", l()), et(n, "data-tooltip", l());
   }), x(_, n);
 };
-var Er = F('<span class="info-dot has-tooltip" role="img" tabindex="0">i</span>'), Tr = F('<div class="error-banner" data-testid="import-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), oe = F('<span class="small-muted"> </span>'), Rr = F('<span class="small-muted" style="color:var(--accent, #5b8def)" title="Video này có cấu hình riêng">● riêng</span>'), Br = F('<div role="button" tabindex="0"><strong> </strong> <!> <!> <span style="flex:1"></span> <!> <!></div>'), Ar = F('<div class="stack"><div class="card-sub"> </div> <div class="stack"></div></div>'), Lr = F('<div class="field stack"><label for="import-project-name">Tên dự án (project)</label> <input id="import-project-name" type="text" class="input"/> <div class="small-muted">Nhiều video sẽ được gộp thành một project có thư mục riêng.</div></div>'), Cr = F('<div class="item"><div class="k import-info-label"><span> </span> <!></div> <div class="v"> </div></div>'), Dr = F('<div class="meta-preview"><div class="thumb"></div> <div><div style="font-size:18px;font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div> <div class="kv"></div></div></div>'), Or = F("<option> </option>"), Mr = F('<div><span class="import-option-name"> </span> <!></div>'), Ur = F('<div class="field"><label for="ov-tts-provider">TTS provider (riêng)</label> <select id="ov-tts-provider" class="input"><option>— Dùng chung —</option><option>edge_tts</option><option>azure_tts</option></select></div> <div class="field"><label for="ov-tts-voice">TTS voice (riêng)</label> <input id="ov-tts-voice" type="text" class="input" placeholder="Để trống để dùng chung"/></div> <div class="field"><label for="ov-backend">Translate backend (riêng)</label> <select id="ov-backend" class="input"><option>— Dùng chung —</option><option>block_v2</option><option>legacy</option></select></div> <div class="field"><label for="ov-extractor"> </label> <select id="ov-extractor" class="input"><option> </option><option> </option><option> </option></select></div> <div class="field"><label for="ov-srt"> </label> <input id="ov-srt" type="text" class="input"/></div>', 1), Vr = F('<div class="section-block stack"><div class="card-sub">Cấu hình riêng cho video đang chọn</div> <div class="small-muted"> </div> <!></div>'), Wr = F('<!> <div class="screen video-step" data-testid="import-screen"><div class="card"><h2 class="scr-title"> </h2> <p class="scr-sub"> </p> <div class="stack"><div role="button" tabindex="-1"><input type="file" accept="video/*,.mp4,.mov,.mkv" multiple="" hidden=""/> <div class="dropzone-icon">🎬</div> <div class="big"> </div> <div class="small"> </div> <!></div> <!> <!></div> <div class="video-hint"><span> </span> <button type="button" class="linklike"> </button></div></div> <details class="advanced-block"><summary> </summary> <div class="advanced-body stack"><!> <div class="section-block stack"><div class="stack"><div class="card-sub"> </div> <div class="small-muted"> </div></div> <div class="field"><div class="field-label-row"><label for="import-tts-provider"> </label></div> <select id="import-tts-provider" class="input"></select> <div class="import-option-list"></div></div></div> <!></div></details> <div class="toolbar" style="margin-top:8px"><!> <!></div></div>', 1);
+var Nr = z('<span class="info-dot has-tooltip" role="img" tabindex="0">i</span>'), Tr = z('<div class="error-banner" data-testid="import-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), oe = z('<span class="small-muted"> </span>'), Rr = z('<span class="small-muted" style="color:var(--accent, #5b8def)" title="Video này có cấu hình riêng">● riêng</span>'), Br = z('<div role="button" tabindex="0"><strong> </strong> <!> <!> <span style="flex:1"></span> <!> <!></div>'), Ar = z('<div class="stack"><div class="card-sub"> </div> <div class="stack"></div></div>'), Lr = z('<div class="field stack"><label for="import-project-name">Tên dự án (project)</label> <input id="import-project-name" type="text" class="input"/> <div class="small-muted">Nhiều video sẽ được gộp thành một project có thư mục riêng.</div></div>'), Cr = z('<div class="item"><div class="k import-info-label"><span> </span> <!></div> <div class="v"> </div></div>'), Dr = z('<div class="meta-preview"><div class="thumb"></div> <div><div style="font-size:18px;font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div> <div class="kv"></div></div></div>'), Or = z("<option> </option>"), Mr = z('<div><span class="import-option-name"> </span> <!></div>'), Ur = z('<div class="field"><label for="ov-tts-provider">TTS provider (riêng)</label> <select id="ov-tts-provider" class="input"><option>— Dùng chung —</option><option>edge_tts</option><option>azure_tts</option></select></div> <div class="field"><label for="ov-tts-voice">TTS voice (riêng)</label> <input id="ov-tts-voice" type="text" class="input" placeholder="Để trống để dùng chung"/></div> <div class="field"><label for="ov-backend">Translate backend (riêng)</label> <select id="ov-backend" class="input"><option>— Dùng chung —</option><option>block_v2</option><option>legacy</option></select></div> <div class="field"><label for="ov-extractor"> </label> <select id="ov-extractor" class="input"><option> </option><option> </option><option> </option></select></div> <div class="field"><label for="ov-srt"> </label> <input id="ov-srt" type="text" class="input"/></div>', 1), Vr = z('<div class="section-block stack"><div class="card-sub">Cấu hình riêng cho video đang chọn</div> <div class="small-muted"> </div> <!></div>'), Wr = z('<!> <div class="screen video-step" data-testid="import-screen"><div class="card"><h2 class="scr-title"> </h2> <p class="scr-sub"> </p> <div class="stack"><div role="button" tabindex="-1"><input type="file" accept="video/*,.mp4,.mov,.mkv" multiple="" hidden=""/> <div class="dropzone-icon">🎬</div> <div class="big"> </div> <div class="small"> </div> <!></div> <!> <!></div> <div class="video-hint"><span> </span> <button type="button" class="linklike"> </button></div></div> <details class="advanced-block"><summary> </summary> <div class="advanced-body stack"><!> <div class="section-block stack"><div class="stack"><div class="card-sub"> </div> <div class="small-muted"> </div></div> <div class="field"><div class="field-label-row"><label for="import-tts-provider"> </label></div> <select id="import-tts-provider" class="input"></select> <div class="import-option-list"></div></div></div> <!></div></details> <div class="toolbar" style="margin-top:8px"><!> <!></div></div>', 1);
 function qr(_, l) {
   ur(l, !0);
   let n = yr(l, "ctx", 7);
   const i = (t, e) => (n()?.t ?? ((r) => r))(t, e);
-  let a = _r(n()?.importState || zr());
+  let a = _r(n()?.importState || Fr());
   n() && (n().importState = a);
-  let z = lt(""), V = lt("UI"), A = 0, K = lt(void 0), rt = lt(!1);
-  function G() {
+  let F = lt(""), V = lt("UI"), A = 0, G = lt(void 0), rt = lt(!1);
+  function K() {
     if (!a.selectedFiles.length) return null;
     const t = Math.min(Math.max(a.activeIndex | 0, 0), a.selectedFiles.length - 1);
     return a.selectedFiles[t];
@@ -139,11 +140,11 @@ function qr(_, l) {
     return t ? wt(t.name || "project") : "";
   }
   function X() {
-    M(z, "");
+    M(F, "");
   }
   function j(t) {
     const e = le(t);
-    M(V, e.shortCode || "UI", !0), M(z, e.summary || e.message, !0);
+    M(V, e.shortCode || "UI", !0), M(F, e.summary || e.message, !0);
   }
   function le(t) {
     return t instanceof bt ? t : new bt({
@@ -191,7 +192,7 @@ function qr(_, l) {
     }
   }
   async function ve() {
-    const t = v(K)?.files ? Array.from(v(K).files) : [];
+    const t = v(G)?.files ? Array.from(v(G).files) : [];
     t.length && await jt(t);
   }
   async function jt(t) {
@@ -225,7 +226,7 @@ function qr(_, l) {
       const p = pe(f);
       if (!p) return;
       const g = String(d?.name || p.name || U(p.path) || "").trim(), k = String(d?.path || p.path).trim(), S = Number(d?.size);
-      p.name = g, p.path = k, Number.isFinite(S) && S > 0 && (p.size = S), d?.duration != null && (p.duration = d.duration), G() === p && (a.preview = ut({
+      p.name = g, p.path = k, Number.isFinite(S) && S > 0 && (p.size = S), d?.duration != null && (p.duration = d.duration), K() === p && (a.preview = ut({
         name: p.name,
         path: p.path,
         size: p.size,
@@ -239,7 +240,7 @@ function qr(_, l) {
   function ue(t) {
     if (t < 0 || t >= a.selectedFiles.length) return;
     a.selectedFiles.splice(t, 1), a.activeIndex >= a.selectedFiles.length && (a.activeIndex = Math.max(0, a.selectedFiles.length - 1));
-    const e = G();
+    const e = K();
     a.preview = e ? ut({
       name: e.name,
       path: e.path,
@@ -344,7 +345,7 @@ function qr(_, l) {
     }), e;
   }
   function L(t) {
-    const e = G();
+    const e = K();
     if (!e) return;
     const r = { ...e.override || {} };
     for (const [o, m] of Object.entries(t || {}))
@@ -359,7 +360,7 @@ function qr(_, l) {
     await I("/api/import-external-srt", { job_workspace: t, srt_path: r });
   }
   async function ge({ navigateOnSuccess: t }) {
-    const e = G(), r = String(n().workspaceRoot || "").trim();
+    const e = K(), r = String(n().workspaceRoot || "").trim();
     if (r && !Pr(r))
       return j(new Error(i("error.workspace_root_invalid"))), null;
     if (!e || !String(e.path || "").trim())
@@ -433,7 +434,7 @@ function qr(_, l) {
             k = t[w];
             break;
           }
-        const S = Nr(f, k);
+        const S = Er(f, k);
         await I("/api/save-import-config", { job_workspace: p, config: S });
         try {
           await St(p, S);
@@ -503,7 +504,7 @@ function qr(_, l) {
     const e = t.dataTransfer && t.dataTransfer.files ? Array.from(t.dataTransfer.files) : [];
     e.length && jt(e);
   }
-  const $t = E(() => [
+  const $t = N(() => [
     ["edge_tts", "edge_tts", i("import.tts_provider_edge_hint")],
     [
       "azure_tts",
@@ -511,24 +512,24 @@ function qr(_, l) {
       i("import.tts_provider_azure_hint")
     ]
   ]), ye = (t) => !!(t.override?.tts_voice || t.override?.tts_provider || t.override?.translate_backend);
-  var zt = Wr(), Ft = Gt(zt);
+  var Ft = Wr(), zt = Kt(Ft);
   {
     var je = (t) => {
       var e = Tr(), r = s(e), o = s(r), m = c(r, 2), f = s(m);
       y(() => {
-        h(o, v(V)), h(f, v(z));
+        h(o, v(V)), h(f, v(F));
       }), x(t, e);
     };
-    N(Ft, (t) => {
-      v(z) && t(je);
+    E(zt, (t) => {
+      v(F) && t(je);
     });
   }
-  var Se = c(Ft, 2), Pt = s(Se), It = s(Pt), $e = s(It), Nt = c(It, 2), ze = s(Nt), Et = c(Nt, 2), W = s(Et), _t = s(W);
-  wr(_t, (t) => M(K, t), () => v(K));
-  var Tt = c(_t, 4), Fe = s(Tt), Rt = c(Tt, 2), Pe = s(Rt), Ie = c(Rt, 2);
+  var Se = c(zt, 2), Pt = s(Se), It = s(Pt), $e = s(It), Et = c(It, 2), Fe = s(Et), Nt = c(Et, 2), W = s(Nt), _t = s(W);
+  wr(_t, (t) => M(G, t), () => v(G));
+  var Tt = c(_t, 4), ze = s(Tt), Rt = c(Tt, 2), Pe = s(Rt), Ie = c(Rt, 2);
   vt(Ie, {
     variant: "primary",
-    onclick: () => de(v(K)),
+    onclick: () => de(v(G)),
     children: (t, e) => {
       var r = st();
       y((o) => h(r, o), [() => i("import.choose_file")]), x(t, r);
@@ -537,7 +538,7 @@ function qr(_, l) {
   });
   var Bt = c(W, 2);
   {
-    var Ne = (t) => {
+    var Ee = (t) => {
       var e = Ar(), r = s(e), o = s(r), m = c(r, 2);
       ct(m, 21, () => a.selectedFiles, dt, (f, u, d) => {
         var p = Br(), g = s(p), k = s(g), S = c(g, 2);
@@ -546,7 +547,7 @@ function qr(_, l) {
             var P = oe(), R = s(P);
             y((H) => h(R, `(${H ?? ""})`), [() => re(v(u).size)]), x(b, P);
           };
-          N(S, (b) => {
+          E(S, (b) => {
             v(u).size > 0 && b(w);
           });
         }
@@ -556,7 +557,7 @@ function qr(_, l) {
             var P = oe(), R = s(P);
             y((H) => h(R, H), [() => ee(v(u).duration)]), x(b, P);
           };
-          N(C, (b) => {
+          E(C, (b) => {
             v(u).duration != null && b(q);
           });
         }
@@ -565,8 +566,8 @@ function qr(_, l) {
           var O = (b) => {
             var P = Rr();
             x(b, P);
-          }, it = E(() => ye(v(u)));
-          N(D, (b) => {
+          }, it = N(() => ye(v(u)));
+          E(D, (b) => {
             v(it) && b(O);
           });
         }
@@ -590,21 +591,21 @@ function qr(_, l) {
         () => Q() ? `${a.selectedFiles.length} video (chế độ multi)` : "1 video (chế độ single)"
       ]), x(t, e);
     };
-    N(Bt, (t) => {
-      a.selectedFiles.length > 0 && t(Ne);
+    E(Bt, (t) => {
+      a.selectedFiles.length > 0 && t(Ee);
     });
   }
-  var Ee = c(Bt, 2);
+  var Ne = c(Bt, 2);
   {
     var Te = (t) => {
       var e = Lr(), r = c(s(e), 2);
       y((o) => et(r, "placeholder", o), [() => yt() || "project"]), kr(r, () => a.projectName, (o) => a.projectName = o), x(t, e);
-    }, Re = E(() => Q());
-    N(Ee, (t) => {
+    }, Re = N(() => Q());
+    E(Ne, (t) => {
       v(Re) && t(Te);
     });
   }
-  var Be = c(Et, 2), At = s(Be), Ae = s(At), Lt = c(At, 2), Le = s(Lt), mt = c(Pt, 2), Ct = s(mt), Ce = s(Ct), De = c(Ct, 2), Dt = s(De);
+  var Be = c(Nt, 2), At = s(Be), Ae = s(At), Lt = c(At, 2), Le = s(Lt), mt = c(Pt, 2), Ct = s(mt), Ce = s(Ct), De = c(Ct, 2), Dt = s(De);
   {
     var Oe = (t) => {
       var e = Dr(), r = c(s(e), 2), o = s(r), m = s(o), f = c(o, 2), u = s(f), d = c(f, 2);
@@ -625,13 +626,13 @@ function qr(_, l) {
         ]
       ), x(t, e);
     };
-    N(Dt, (t) => {
+    E(Dt, (t) => {
       a.preview && t(Oe);
     });
   }
   var Ot = c(Dt, 2), Mt = s(Ot), Ut = s(Mt), Me = s(Ut), Ue = c(Ut, 2), Ve = s(Ue), We = c(Mt, 2), Vt = s(We), qe = s(Vt), He = s(qe), ft = c(Vt, 2);
   ct(ft, 21, () => v($t), dt, (t, e) => {
-    var r = E(() => Xt(v(e), 2));
+    var r = N(() => Xt(v(e), 2));
     let o = () => v(r)[0], m = () => v(r)[1];
     var f = Or(), u = s(f), d = {};
     y(() => {
@@ -640,21 +641,21 @@ function qr(_, l) {
   });
   var Je = c(ft, 2);
   ct(Je, 21, () => v($t), dt, (t, e) => {
-    var r = E(() => Xt(v(e), 3));
+    var r = N(() => Xt(v(e), 3));
     let o = () => v(r)[0], m = () => v(r)[1], f = () => v(r)[2];
     var u = Mr(), d = s(u), p = s(d), g = c(d, 2);
     ae(g, f), y(() => {
       gt(u, 1, `import-option-item ${a.ttsProvider === o() ? "active" : ""}`), et(u, "data-value", o()), h(p, m());
     }), x(t, u);
   });
-  var Ke = c(Ot, 2);
+  var Ge = c(Ot, 2);
   {
-    var Ge = (t) => {
-      const e = E(G);
+    var Ke = (t) => {
+      const e = N(K);
       var r = Vr(), o = c(s(r), 2), m = s(o), f = c(o, 2);
       {
         var u = (d) => {
-          var p = Ur(), g = Gt(p), k = c(s(g), 2), S = s(k);
+          var p = Ur(), g = Kt(p), k = c(s(g), 2), S = s(k);
           S.value = S.__value = "__inherit__";
           var w = c(S);
           w.value = w.__value = "edge_tts";
@@ -678,7 +679,7 @@ function qr(_, l) {
           ht.value = ht.__value = "external_srt";
           var Jt;
           xt(J);
-          var or = c(qt, 2), Kt = s(or), nr = s(Kt), nt = c(Kt, 2);
+          var or = c(qt, 2), Gt = s(or), nr = s(Gt), nt = c(Gt, 2);
           y(
             ($, sr, lr, cr, dr, vr) => {
               q !== (q = v(e).override.tts_provider || "__inherit__") && (k.value = (k.__value = v(e).override.tts_provider || "__inherit__") ?? "", kt(k, v(e).override.tts_provider || "__inherit__")), Qt(O, v(e).override.tts_voice || ""), H !== (H = v(e).override.translate_backend || "__inherit__") && (T.value = (T.__value = v(e).override.translate_backend || "__inherit__") ?? "", kt(T, v(e).override.translate_backend || "__inherit__")), h(er, $), h(rr, sr), h(ir, lr), h(ar, cr), Jt !== (Jt = v(e).override.subtitle_extractor || "__inherit__") && (J.value = (J.__value = v(e).override.subtitle_extractor || "__inherit__") ?? "", kt(J, v(e).override.subtitle_extractor || "__inherit__")), h(nr, dr), et(nt, "placeholder", vr), Qt(nt, v(e).override.external_srt_path || "");
@@ -693,19 +694,19 @@ function qr(_, l) {
             ]
           ), B("change", k, ($) => L({ tts_provider: $.currentTarget.value })), B("change", O, ($) => L({ tts_voice: $.currentTarget.value })), Y("blur", O, ($) => L({ tts_voice: $.currentTarget.value })), B("change", T, ($) => L({ translate_backend: $.currentTarget.value })), B("change", J, ($) => L({ subtitle_extractor: $.currentTarget.value })), B("change", nt, ($) => L({ external_srt_path: $.currentTarget.value })), Y("blur", nt, ($) => L({ external_srt_path: $.currentTarget.value })), x(d, p);
         };
-        N(f, (d) => {
+        E(f, (d) => {
           v(e) && d(u);
         });
       }
       y(() => h(m, v(e) ? `Đang chỉnh: ${v(e).name || `video ${a.activeIndex + 1}`}. Để trống nếu muốn dùng chung cấu hình project.` : "Chọn một video ở danh sách trên để gán cấu hình riêng.")), x(t, r);
-    }, Qe = E(() => Q());
-    N(Ke, (t) => {
-      v(Qe) && t(Ge);
+    }, Qe = N(() => Q());
+    E(Ge, (t) => {
+      v(Qe) && t(Ke);
     });
   }
   var Xe = c(mt, 2), Wt = s(Xe);
   {
-    let t = E(() => !n().workspaceRoot);
+    let t = N(() => !n().workspaceRoot);
     vt(Wt, {
       get disabled() {
         return v(t);
@@ -722,7 +723,7 @@ function qr(_, l) {
   {
     var Ze = (t) => {
       {
-        let e = E(() => !!a.importProjectBusy);
+        let e = N(() => !!a.importProjectBusy);
         vt(t, {
           variant: "primary",
           get disabled() {
@@ -738,14 +739,14 @@ function qr(_, l) {
           $$slots: { default: !0 }
         });
       }
-    }, tr = E(() => se() || a.preview && a.preview.kind === "local_ready");
-    N(Ye, (t) => {
+    }, tr = N(() => se() || a.preview && a.preview.kind === "local_ready");
+    E(Ye, (t) => {
       v(tr) && t(Ze);
     });
   }
   y(
     (t, e, r, o, m, f, u, d, p, g) => {
-      h($e, t), h(ze, e), gt(W, 1, `dropzone ${v(rt) ? "active" : ""}`), h(Fe, r), h(Pe, o), h(Ae, m), h(Le, `${f ?? ""} →`), mt.open = !!a.preview, h(Ce, u), h(Me, d), h(Ve, p), h(He, g);
+      h($e, t), h(Fe, e), gt(W, 1, `dropzone ${v(rt) ? "active" : ""}`), h(ze, r), h(Pe, o), h(Ae, m), h(Le, `${f ?? ""} →`), mt.open = !!a.preview, h(Ce, u), h(Me, d), h(Ve, p), h(He, g);
     },
     [
       () => i("import.input_title"),
@@ -761,12 +762,12 @@ function qr(_, l) {
     ]
   ), Y("dragover", W, (t) => {
     t.preventDefault(), M(rt, !0);
-  }), Y("dragleave", W, () => M(rt, !1)), Y("drop", W, we), B("change", _t, ve), B("click", Lt, () => n().navigate("download")), mr(ft, () => a.ttsProvider, (t) => a.ttsProvider = t), x(_, zt), fr();
+  }), Y("dragleave", W, () => M(rt, !1)), Y("drop", W, we), B("change", _t, ve), B("click", Lt, () => n().navigate("download")), mr(ft, () => a.ttsProvider, (t) => a.ttsProvider = t), x(_, Ft), fr();
 }
 pr(["change", "click"]);
-const ne = jr(qr), Yr = ne.mount, Zr = ne.unmount;
+const ne = jr(qr), Zr = ne.mount, ti = ne.unmount;
 export {
-  Yr as mount,
-  Zr as unmount
+  Zr as mount,
+  ti as unmount
 };
 //# sourceMappingURL=import.js.map

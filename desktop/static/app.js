@@ -15,8 +15,10 @@ import { mount as mountDownload, unmount as unmountDownload } from "./next/downl
 import { mount as mountAccount, unmount as unmountAccount } from "./next/account.js";
 import { mount as mountAppSettings, unmount as unmountAppSettings } from "./next/app_settings.js";
 import { mount as mountProjects, unmount as unmountProjects } from "./next/projects.js";
+import { mount as mountComposite, unmount as unmountComposite } from "./next/composite.js";
 
 const WORKSPACE_LS_KEY = "workspace_root";
+const OFFLINE_LS_KEY = "offline_mode_ok";
 
 function readStored(key) {
   try { return localStorage.getItem(key) || ""; } catch (_) { return ""; }
@@ -67,6 +69,8 @@ const DEST = {
   // navigate("app_settings") to reach this top-level screen.
   app_settings: { mount: (h) => mountAppSettings(h, ctx), unmount: unmountAppSettings },
   projects: { mount: (h) => mountProjects(h, ctx), unmount: unmountProjects },
+  // Batch composite generator — standalone, not part of the edit wizard.
+  composite: { mount: (h) => mountComposite(h, ctx), unmount: unmountComposite },
 };
 
 // edit-wizard sub-steps fold onto the "work" destination
@@ -121,12 +125,41 @@ async function fetchStatus() {
   catch (_) { return { available: false, authed: false }; }
 }
 
-function showGate() {
+function showGate(status) {
   document.getElementById("appShell").hidden = true;
   const gate = document.getElementById("loginGate");
   gate.hidden = false;
   unmountAuth();
-  mountAuth(document.getElementById("gateHost"), { onAuthed: enterApp });
+  mountAuth(document.getElementById("gateHost"), { onAuthed: () => enterApp() });
+  renderOfflineEscape(status);
+}
+
+// When the platform backend is unreachable nobody can sign in, but the local
+// ffmpeg features (Ghép video, Tải video) need no account at all. Offer an
+// explicit way in rather than leaving the whole app bricked. Deliberately a
+// button and not an automatic bypass: entering without an account is the user's
+// decision, and the managed features still refuse server-side.
+function renderOfflineEscape(status) {
+  const host = document.getElementById("gateHost");
+  if (!host || !status || status.reachable !== false) return;
+  if (host.querySelector(".offline-escape")) return;
+
+  const box = document.createElement("div");
+  box.className = "offline-escape";
+
+  const msg = document.createElement("p");
+  msg.className = "offline-escape__msg";
+  msg.textContent = status.offline_reason || t("offline.reason");
+  box.appendChild(msg);
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "offline-escape__btn";
+  btn.textContent = t("offline.enter");
+  btn.addEventListener("click", () => { void enterApp({ offline: true }); });
+  box.appendChild(btn);
+
+  host.appendChild(box);
 }
 
 function lockToGate() {
@@ -136,12 +169,28 @@ function lockToGate() {
   showGate();
 }
 
-async function enterApp() {
+async function enterApp(opts = {}) {
   document.getElementById("loginGate").hidden = true;
   document.getElementById("appShell").hidden = false;
   unmountAuth();
-  await refreshAccountChrome();
-  navigate("work");
+  ctx.offlineMode = Boolean(opts.offline);
+  if (!ctx.offlineMode) await refreshAccountChrome();
+  renderOfflineBanner(ctx.offlineMode);
+  // Offline has nothing to offer the dubbing wizard, so land on the local
+  // batch screen instead of a step that will fail on its first server call.
+  navigate(ctx.offlineMode ? "composite" : "work");
+}
+
+function renderOfflineBanner(on) {
+  const shell = document.getElementById("appShell");
+  if (!shell) return;
+  const existing = shell.querySelector(".offline-banner");
+  if (!on) { if (existing) existing.remove(); return; }
+  if (existing) return;
+  const bar = document.createElement("div");
+  bar.className = "offline-banner";
+  bar.textContent = t("offline.banner");
+  shell.prepend(bar);
 }
 
 async function refreshAccountChrome() {
@@ -191,8 +240,14 @@ async function boot() {
   onLangChange(() => applyDom());
 
   const st = await fetchStatus();
-  if (st && st.authed) await enterApp();
-  else showGate();
+  // A cached cookie says "authed" even when the server is gone; treat an
+  // unreachable backend as offline so the user sees the real situation.
+  if (st && st.authed && st.reachable !== false) await enterApp();
+  else if (st && st.reachable === false && readStored(OFFLINE_LS_KEY) === "1") {
+    // Opted in before and the backend is still down — don't make them click
+    // through the same dead gate every launch.
+    await enterApp({ offline: true });
+  } else showGate(st);
 }
 
 boot().catch((e) => {

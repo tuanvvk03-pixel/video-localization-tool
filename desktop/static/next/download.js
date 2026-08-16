@@ -1,8 +1,9 @@
-import { d as Xt, p as Yt, w as Zt, x as ta, f as B, i as y, g as s, l as i, o as x, t as p, j as c, a as _, r as D, K as aa, m as oa, b as ea, s as pt, c as T, A as C, h as l, u as k, n as g, e as F, q as ra } from "./chunks/api-vHpIWCot.js";
-import { e as sa, i as da } from "./chunks/each-BE197-93.js";
-import { b as na, a as la } from "./chunks/input-D0G7l_P3.js";
-import { p as ia, B as $ } from "./chunks/Button-GpBM5g0S.js";
-import { s as ua } from "./chunks/screen-DRq5NjFu.js";
+import { d as Xt, p as Yt, w as Zt, x as ta, f as B, i as y, g as s, l as i, o as x, t as p, j as c, a as _, r as D, E as aa, m as oa, b as ea, s as pt, c as E, A as C, h as l, u as k, n as g, e as F, q as ra } from "./chunks/api-BMe1lvYX.js";
+import { e as sa, i as da } from "./chunks/each-DRgyruZo.js";
+import { b as na, a as la } from "./chunks/input-BhfntCX-.js";
+import { p as ia } from "./chunks/props-3rbuPWib.js";
+import { B as $ } from "./chunks/Button-Bu7Yb7Z9.js";
+import { s as ua } from "./chunks/screen-BmcmhXXJ.js";
 var ca = g('<div class="error-banner" data-testid="download-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), va = g('<img class="download-queue-thumb" alt="" loading="lazy"/>'), pa = g('<div class="download-queue-meta small-muted"> </div> <!>', 1), _a = g('<div class="small-muted"> </div>'), fa = g('<div class="info-banner"> </div> <!>', 1), ba = g('<div class="download-queue-row stack"><div class="download-queue-head"><div class="download-queue-url"> </div> <div> </div></div> <!> <!> <!> <!></div>'), ma = g('<div class="card"><div class="card-body stack"><div class="card-title"> </div> <label class="checkbox-row"><input type="checkbox"/> <span> </span></label> <div class="download-queue-list"></div></div></div>'), ha = g('<!> <div class="screen download-screen" data-testid="download-screen"><div class="dlhero"><h2> </h2> <p> </p></div> <div class="card dlbox"><div class="card-body stack"><div class="field"><label for="dl-urls"> </label> <textarea id="dl-urls" class="input download-url-textarea" rows="8"></textarea></div> <div class="toolbar download-toolbar"><!> <!> <!></div> <div class="warning-banner"> </div> <div class="field"><label for="dl-output"> </label> <input id="dl-output" class="input" type="text"/></div> <div class="toolbar download-footer-actions"><!> <!></div></div></div> <!></div>', 1);
 function ga(ft, O) {
   Yt(O, !0);
@@ -21,15 +22,15 @@ function ga(ft, O) {
   }
   let a = Zt(f()?.downloadState || bt());
   f() && (f().downloadState = a);
-  let E = pt(""), U = pt("UI");
+  let T = pt(""), U = pt("UI");
   const M = () => String(f()?.workspaceRoot || "").trim();
   function I() {
-    F(E, "");
+    F(T, "");
   }
   function R(t) {
     const o = t instanceof C ? t : null;
     F(U, o?.shortCode || "UI", !0), F(
-      E,
+      T,
       o ? o.summary || o.message : t?.message || d("error.generic"),
       !0
     );
@@ -45,7 +46,7 @@ function ga(ft, O) {
       return;
     }
     try {
-      const o = await T("/api/default-download-root", {}), e = String(o.workspace_root || "").trim();
+      const o = await E("/api/default-download-root", {}), e = String(o.workspace_root || "").trim();
       e && (a.outputRoot = e, a.outputTouched = !1);
     } catch {
     }
@@ -53,7 +54,7 @@ function ga(ft, O) {
   async function gt() {
     I();
     try {
-      const t = await T("/api/default-download-root", {}), o = String(t.workspace_root || "").trim();
+      const t = await E("/api/default-download-root", {}), o = String(t.workspace_root || "").trim();
       if (!o) throw new Error(d("download.default_folder_failed"));
       a.outputRoot = o, a.outputTouched = !0;
     } catch (t) {
@@ -85,7 +86,7 @@ function ga(ft, O) {
         message: d("download.phase_probing")
       };
       try {
-        const n = await T("/api/probe-video-url", { url: r });
+        const n = await E("/api/probe-video-url", { url: r });
         a.lines[e] = {
           url: r,
           phase: "ready",
@@ -121,7 +122,7 @@ function ga(ft, O) {
         message: d("download.phase_downloading")
       };
       try {
-        const r = await T("/api/init-job-from-url", { url: e.url, workspace_root: o, force: !!a.forceReuse }), n = String(r.job_workspace || "").trim();
+        const r = await E("/api/init-job-from-url", { url: e.url, workspace_root: o, force: !!a.forceReuse }), n = String(r.job_workspace || "").trim();
         a.lines[t] = {
           ...e,
           phase: "done",
@@ -141,9 +142,9 @@ function ga(ft, O) {
   }
   function xt() {
     const t = a.lastJobWorkspace.trim();
-    t && K(t);
+    t && L(t);
   }
-  function K(t) {
+  function L(t) {
     const o = String(t || "").trim();
     if (!o || !f()?.navigate) return;
     f().jobWorkspace = o;
@@ -167,7 +168,7 @@ function ga(ft, O) {
       return;
     }
     try {
-      await T("/api/reveal", { path: t });
+      await E("/api/reveal", { path: t });
     } catch (o) {
       R(o);
     }
@@ -182,19 +183,19 @@ function ga(ft, O) {
   ta(() => {
     ht();
   });
-  var L = ha(), N = B(L);
+  var N = ha(), G = B(N);
   {
     var St = (t) => {
       var o = ca(), e = l(o), r = l(e), n = i(e, 2), h = l(n);
       p(() => {
-        c(r, s(U)), c(h, s(E));
+        c(r, s(U)), c(h, s(T));
       }), _(t, o);
     };
-    y(N, (t) => {
-      s(E) && t(St);
+    y(G, (t) => {
+      s(T) && t(St);
     });
   }
-  var jt = i(N, 2), G = l(jt), H = l(G), Wt = l(H), qt = i(H, 2), Tt = l(qt), Q = i(G, 2), Et = l(Q), V = l(Et), X = l(V), It = l(X), Y = i(X, 2), Z = i(V, 2), tt = l(Z);
+  var jt = i(G, 2), H = l(jt), K = l(H), Wt = l(K), qt = i(K, 2), Et = l(qt), Q = i(H, 2), Tt = l(Q), V = l(Tt), X = l(V), It = l(X), Y = i(X, 2), Z = i(V, 2), tt = l(Z);
   {
     let t = k(() => !!a.busy);
     $(tt, {
@@ -280,9 +281,9 @@ function ga(ft, O) {
     var Dt = (t) => {
       var o = ma(), e = l(o), r = l(e), n = l(r), h = i(r, 2), P = l(h), Ct = i(P, 2), Ft = l(Ct), Ot = i(h, 2);
       sa(Ot, 21, () => a.lines, da, (W, u, Ut) => {
-        var dt = ba(), nt = l(dt), lt = l(nt), Kt = l(lt), it = i(lt, 2), Lt = l(it), ut = i(nt, 2);
+        var dt = ba(), nt = l(dt), lt = l(nt), Lt = l(lt), it = i(lt, 2), Nt = l(it), ut = i(nt, 2);
         {
-          var Nt = (v) => {
+          var Gt = (v) => {
             var b = pa(), m = B(b), J = l(m), S = i(m, 2);
             {
               var w = (j) => {
@@ -302,22 +303,22 @@ function ga(ft, O) {
             ]), _(v, b);
           };
           y(ut, (v) => {
-            s(u).probe && s(u).phase === "ready" && v(Nt);
+            s(u).probe && s(u).phase === "ready" && v(Gt);
           });
         }
         var ct = i(ut, 2);
         {
-          var Gt = (v) => {
+          var Ht = (v) => {
             var b = _a(), m = l(b);
             p(() => c(m, s(u).message)), _(v, b);
           };
           y(ct, (v) => {
-            s(u).phase === "error" && s(u).message && v(Gt);
+            s(u).phase === "error" && s(u).message && v(Ht);
           });
         }
         var vt = i(ct, 2);
         {
-          var Ht = (v) => {
+          var Kt = (v) => {
             {
               let b = k(() => !!a.busy);
               $(v, {
@@ -335,7 +336,7 @@ function ga(ft, O) {
             }
           };
           y(vt, (v) => {
-            s(u).phase === "ready" && v(Ht);
+            s(u).phase === "ready" && v(Kt);
           });
         }
         var Qt = i(vt, 2);
@@ -344,7 +345,7 @@ function ga(ft, O) {
             var b = fa(), m = B(b), J = l(m), S = i(m, 2);
             $(S, {
               variant: "secondary",
-              onclick: () => K(s(u).jobWorkspace),
+              onclick: () => L(s(u).jobWorkspace),
               children: (w, j) => {
                 var q = x();
                 p((A) => c(q, A), [() => d("download.open_this_edit")]), _(w, q);
@@ -360,7 +361,7 @@ function ga(ft, O) {
         }
         p(
           (v) => {
-            c(Kt, s(u).url), ra(it, 1, `download-queue-status download-queue-status--${s(u).phase ?? ""}`), c(Lt, v);
+            c(Lt, s(u).url), ra(it, 1, `download-queue-status download-queue-status--${s(u).phase ?? ""}`), c(Nt, v);
           },
           [
             () => s(u).phase === "error" ? d("download.status_error") : s(u).message || s(u).phase
@@ -382,7 +383,7 @@ function ga(ft, O) {
   }
   p(
     (t, o, e, r, n, h, P) => {
-      c(Wt, t), c(Tt, o), c(It, e), D(Y, "placeholder", r), c(Jt, n), c(Mt, h), D(z, "placeholder", P), aa(z, a.outputRoot);
+      c(Wt, t), c(Et, o), c(It, e), D(Y, "placeholder", r), c(Jt, n), c(Mt, h), D(z, "placeholder", P), aa(z, a.outputRoot);
     },
     [
       () => d("rail.download"),
@@ -395,12 +396,12 @@ function ga(ft, O) {
     ]
   ), na(Y, () => a.urlsText, (t) => a.urlsText = t), oa("input", z, (t) => {
     a.outputRoot = t.currentTarget.value, a.outputTouched = !0;
-  }), _(ft, L), ea();
+  }), _(ft, N), ea();
 }
 Xt(["input"]);
-const _t = ua(ga), Ra = _t.mount, Sa = _t.unmount;
+const _t = ua(ga), Sa = _t.mount, ja = _t.unmount;
 export {
-  Ra as mount,
-  Sa as unmount
+  Sa as mount,
+  ja as unmount
 };
 //# sourceMappingURL=download.js.map

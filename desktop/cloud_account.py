@@ -83,8 +83,25 @@ class CloudAccount:
         except OSError:
             pass
 
-    def _client(self) -> httpx.Client:
-        return httpx.Client(base_url=base_url(), cookies=dict(self._cookies), timeout=30.0)
+    def _client(self, timeout: float = 30.0) -> httpx.Client:
+        return httpx.Client(base_url=base_url(), cookies=dict(self._cookies), timeout=timeout)
+
+    def reachable(self, timeout: float = 4.0) -> bool:
+        """Is the platform backend answering at all?
+
+        Kept deliberately short and separate from the 30s request timeout: the
+        app's boot is gated on the account status, and when the origin VPS is
+        down Cloudflare sits on the connection until it gives up. Without this
+        probe the whole window hangs for ~35s before showing anything.
+        """
+        try:
+            with httpx.Client(base_url=base_url(), timeout=timeout) as c:
+                r = c.get("/api/auth/ping")
+            # Any HTTP answer proves the origin is up; 404 is fine, 5xx from
+            # Cloudflare (502/503/504/521/522/523/524) means it is not.
+            return r.status_code not in (502, 503, 504, 520, 521, 522, 523, 524)
+        except (httpx.HTTPError, OSError):
+            return False
 
     def _absorb_cookies(self, client: httpx.Client) -> None:
         # httpx's Cookies.get() raises CookieConflict when several cookies share a

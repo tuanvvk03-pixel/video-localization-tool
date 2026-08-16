@@ -38,9 +38,15 @@ class _FakeAccount:
         self.verified = None
         self.resent = None
         self.password = "secret123"
+        # Mirrors CloudAccount.reachable(): the status handler probes this first
+        # so a dead backend fails fast instead of hanging the app's boot.
+        self.backend_up = True
 
     def is_authed(self) -> bool:
         return self.authed
+
+    def reachable(self, timeout: float = 4.0) -> bool:
+        return self.backend_up
 
     def register(self, email, password, display_name=""):
         self.registered = (email, password, display_name)
@@ -120,6 +126,20 @@ class AccountHandlersTest(unittest.TestCase):
         self.assertEqual(status, HTTPStatus.OK)
         self.assertTrue(payload["ok"])
         return payload["data"]
+
+    def test_status_offline_short_circuits_before_entitlement(self):
+        """A dead backend must be reported, not waited on.
+
+        The app's boot blocks on this endpoint; when the origin is down every
+        onward call would otherwise burn its full 30s timeout first.
+        """
+        self.cloud._acct.authed = True
+        self.cloud._acct.backend_up = False
+        data = self._data(desktop_server.handle_account_status({}))
+        self.assertFalse(data["reachable"])
+        self.assertIn("offline_reason", data)
+        # Entitlement is never fetched when the backend is unreachable.
+        self.assertNotIn("entitlement", data)
 
     def test_status_unauthed(self):
         data = self._data(desktop_server.handle_account_status({}))

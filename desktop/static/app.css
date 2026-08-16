@@ -2392,3 +2392,23 @@ tr.row-clickable:hover td { background: rgba(254, 168, 55, .05); }
   box-shadow: 0 0 30px rgba(254,168,55,.5); animation: tickPop .4s cubic-bezier(.2,1.2,.3,1) both;
 }
 @keyframes tickPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Offline escape + banner — shown when the platform backend is unreachable, so
+   the local-only features stay usable instead of the whole app being bricked. */
+.offline-escape {
+  margin-top: 1rem; padding: .9rem 1rem; border-radius: var(--radius-md);
+  border: 1px solid rgba(184, 91, 86, .45); background: rgba(184, 91, 86, .12);
+  display: flex; flex-direction: column; gap: .6rem; text-align: center;
+}
+.offline-escape__msg { margin: 0; font-size: .84rem; color: var(--text-2); line-height: 1.45; }
+.offline-escape__btn {
+  align-self: center; padding: .55rem 1.1rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: var(--bg-3); color: var(--text-1);
+  font-size: .85rem; cursor: pointer;
+}
+.offline-escape__btn:hover { background: var(--bg-2); border-color: var(--brand-4); }
+.offline-banner {
+  padding: .5rem .9rem; background: rgba(184, 91, 86, .16);
+  border-bottom: 1px solid rgba(184, 91, 86, .4);
+  color: var(--text-2); font-size: .8rem; text-align: center;
+}
