@@ -904,5 +904,7 @@
   "composite.groupBy.voice": "Sound (mỗi sound một thư mục)",
   "composite.groupBy.background": "Video nền",
   "composite.groupBy.none": "Không gom — để phẳng",
-  "composite.groupBy.hint": "Các video dùng chung một sound sẽ nằm cùng một thư mục."
+  "composite.groupBy.hint": "Các video dùng chung một sound sẽ nằm cùng một thư mục.",
+  "composite.bgmGain.ratio": "Giọng to gấp {n} lần nhạc nền",
+  "composite.bgmGain.louder": "⚠ Nhạc nền đang to bằng hoặc hơn giọng nói"
 }

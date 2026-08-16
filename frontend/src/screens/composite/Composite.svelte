@@ -42,7 +42,7 @@
         overlay_margin_x: 0.0, overlay_margin_y: 0.0, overlay_key: "auto",
         logo_anchor: "top-right", logo_scale: 0.12,
         logo_margin_x: 0.03, logo_margin_y: 0.03,
-        voice_gain_db: 0, bgm_gain_db: -18, tail_padding_sec: 0,
+        voice_gain_db: 0, bgm_gain_db: -14, tail_padding_sec: 0,
         video_encoder: "libx264", group_by: "voice",
       },
     };
@@ -86,6 +86,10 @@
   const workingEncoders = $derived(
     Object.entries(encoders).filter(([, v]) => v === "ok").map(([k]) => k),
   );
+  // dB is the unit ffmpeg wants, but "how much quieter than the voice" is what
+  // anyone setting this is actually thinking. Show both.
+  const bgmRatio = $derived(Math.pow(10, -Number(s.settings.bgm_gain_db) / 20));
+
   const elapsedLabel = $derived.by(() => {
     if (!startedAt || !isRunning) return "";
     const secs = Math.round((Date.now() - startedAt) / 1000);
@@ -530,8 +534,12 @@
             <input type="range" min="0.02" max="0.5" step="0.01" bind:value={s.settings.logo_scale} />
           </div>
           <div class="cx-field">
-            <span class="cx-lbl">{t("composite.bgmGain")} <b>{s.settings.bgm_gain_db} dB</b></span>
-            <input type="range" min="-60" max="12" step="1" bind:value={s.settings.bgm_gain_db} />
+            <span class="cx-lbl">{t("composite.bgmGain")}
+              <b>{s.settings.bgm_gain_db} dB</b></span>
+            <input type="range" min="-40" max="0" step="1" bind:value={s.settings.bgm_gain_db} />
+            <small>{bgmRatio >= 1
+              ? t("composite.bgmGain.ratio", { n: bgmRatio.toFixed(1) })
+              : t("composite.bgmGain.louder")}</small>
           </div>
           <div class="cx-field">
             <label class="cx-lbl" for="cx-enc">{t("composite.encoder")}</label>

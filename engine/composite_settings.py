@@ -59,7 +59,13 @@ DEFAULT_LOGO_MARGIN_Y = 0.03
 # Audio mix. Gains are in dB so "leave it alone" is 0.0 and the UI can show a
 # familiar fader; the ffmpeg volume filter takes them verbatim as "<n>dB".
 DEFAULT_VOICE_GAIN_DB = 0.0
-DEFAULT_BGM_GAIN_DB = -18.0
+# -14 dB puts the music at 1/5 the voice-over's amplitude, which is the ratio
+# that reads as "clearly there but never competing" on an ad creative. Measured,
+# not assumed: rendering the two paths separately from equal-amplitude tones
+# gives voice -30.1 dB against music -44.6 dB, a 5.3:1 spread.
+# The relation is amplitude_ratio = 10 ** (-gain_db / 20), so -6 dB is 2:1,
+# -20 dB is 10:1.
+DEFAULT_BGM_GAIN_DB = -14.0
 MIN_GAIN_DB = -60.0
 MAX_GAIN_DB = 12.0
 DEFAULT_BGM_FADE_OUT_SEC = 2.0

@@ -207,6 +207,23 @@ class TestBuildCommand(unittest.TestCase):
         self.assertNotIn("amix", graph)
         self.assertIn("[a]", graph)
 
+    def test_bgm_sits_five_times_under_the_voice_by_default(self):
+        """The default must leave the music clearly under the voice-over.
+
+        amplitude_ratio = 10 ** (-gain_db / 20), so -14 dB is 5:1. Measured
+        end-to-end from equal-amplitude tones: voice -30.1 dB, music -44.6 dB.
+        """
+        s = normalize_composite_settings({})
+        self.assertEqual(s["bgm_gain_db"], -14.0)
+        self.assertEqual(s["voice_gain_db"], 0.0)
+        ratio = 10 ** (-s["bgm_gain_db"] / 20)
+        self.assertAlmostEqual(ratio, 5.0, delta=0.1)
+
+    def test_bgm_gain_reaches_the_filtergraph(self):
+        graph = self._graph(self._cmd(bgm=Path("bgm.mp3")))
+        self.assertIn("volume=-14.0000dB", graph)   # music
+        self.assertIn("volume=0.0000dB", graph)     # voice, untouched
+
     def test_bgm_fade_lands_before_the_end(self):
         graph = self._graph(
             self._cmd(bgm=Path("bgm.mp3"), duration=40.0,

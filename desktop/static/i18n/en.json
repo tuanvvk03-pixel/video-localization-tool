@@ -904,5 +904,7 @@
   "composite.groupBy.voice": "Voice-over (one folder per sound)",
   "composite.groupBy.background": "Background video",
   "composite.groupBy.none": "No grouping - flat",
-  "composite.groupBy.hint": "Videos sharing a sound track land in the same folder."
+  "composite.groupBy.hint": "Videos sharing a sound track land in the same folder.",
+  "composite.bgmGain.ratio": "Voice is {n}x louder than the music",
+  "composite.bgmGain.louder": "⚠ Music is as loud as the voice, or louder"
 }
