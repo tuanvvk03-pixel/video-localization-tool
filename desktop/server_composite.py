@@ -55,8 +55,13 @@ from engine.composite_settings import (
 _PROGRESS: dict[str, dict[str, Any]] = {}
 _PROGRESS_LOCK = threading.Lock()
 
-# Per-video ceiling so one pathological asset cannot pin a worker forever.
-_TIMEOUT_PER_VIDEO = 1800.0
+# Per-video ceiling. None means "scale it to the work" — render_composite uses
+# max(180s, 20x the voice-over) — which is what we want here. A flat 1800s was
+# far worse than no ceiling at all: renders do occasionally wedge at 0% CPU, and
+# with a 30-minute ceiling two of them pin both workers and the whole batch
+# appears frozen. Auto-scaling catches the same stall in about seven minutes for
+# a 21s video, and the retry then almost always succeeds.
+_TIMEOUT_PER_VIDEO = None
 
 
 # One machine scan per process. The hardware does not change between batches and

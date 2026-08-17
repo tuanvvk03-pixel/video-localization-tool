@@ -71,3 +71,8 @@ frontend/.playwright/
 
 # Managed-mode session cookies (do not commit)
 .cloud_session.json
+
+# PyInstaller output. dist/ and build/ were already listed; these are the
+# alternate paths --distpath/--workpath get pointed at, and a bundle is ~1 GB.
+release/
+build_tmp/

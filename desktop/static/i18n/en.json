@@ -909,5 +909,6 @@
   "composite.bgmGain.louder": "⚠ Music is as loud as the voice, or louder",
   "composite.key.strength": "Key strength",
   "composite.key.strength.hint": "Low is safe - keeps dark hair and clothing. Raise it only if black matte is left over.",
-  "composite.key.strength.risk": "⚠ This high can eat dark hair and clothing"
+  "composite.key.strength.risk": "⚠ This high can eat dark hair and clothing",
+  "composite.encoder.faster": "⚡ This machine can use {enc} — much faster than libx264. Click to switch."
 }

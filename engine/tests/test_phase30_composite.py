@@ -533,6 +533,49 @@ class TestPlanBatch(unittest.TestCase):
             self.assertIn("above the", str(ctx.exception))
 
 
+class TestStallWatchdog(unittest.TestCase):
+    """A wedged render is caught by the output file going quiet, not by a timeout.
+
+    Renders occasionally park with every thread idle at 0% CPU. The cause is not
+    pinned down and it is intermittent, so the guard keys off the one reliable
+    signature — the output file stops growing — rather than waiting out an
+    end-to-end ceiling measured in minutes.
+    """
+
+    def test_stall_is_detected_from_a_file_that_stops_growing(self):
+        import subprocess as sp
+
+        from engine.video_composite import _run_watched
+
+        with TemporaryDirectory() as d:
+            out = Path(d) / "never_written.mp4"
+            log = Path(d) / "log.txt"
+            # A process that outlives the stall window without ever writing the
+            # output file is exactly the shape of a wedged ffmpeg.
+            cmd = [sys.executable, "-c", "import time; time.sleep(30)"]
+            with log.open("wb") as fh:
+                rc, stalled, waited = _run_watched(
+                    cmd, fh, timeout=None, out_path=out, stall_after=6.0
+                )
+            self.assertTrue(stalled)
+            self.assertIsNone(rc)
+            self.assertLess(waited, 25, "should not have waited for the process to end")
+
+    def test_healthy_process_is_not_killed(self):
+        from engine.video_composite import _run_watched
+
+        with TemporaryDirectory() as d:
+            out = Path(d) / "done.mp4"
+            log = Path(d) / "log.txt"
+            cmd = [sys.executable, "-c", "pass"]
+            with log.open("wb") as fh:
+                rc, stalled, _ = _run_watched(
+                    cmd, fh, timeout=None, out_path=out, stall_after=6.0
+                )
+            self.assertEqual(rc, 0)
+            self.assertFalse(stalled)
+
+
 class TestWorkerResolution(unittest.TestCase):
     def test_explicit_value_is_capped(self):
         self.assertEqual(composite_batch.resolve_max_workers(99),

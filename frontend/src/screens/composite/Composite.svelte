@@ -87,6 +87,14 @@
   const workingEncoders = $derived(
     Object.entries(encoders).filter(([, v]) => v === "ok").map(([k]) => k),
   );
+  // A hardware encoder that works here but is not selected is free speed being
+  // left on the table — measured 3.6x on the development laptop. The default has
+  // to stay libx264 (it works everywhere), so surface the upgrade instead.
+  const fasterEncoder = $derived(
+    s.settings.video_encoder === "libx264"
+      ? workingEncoders.find((e) => e !== "libx264") || ""
+      : "",
+  );
   // dB is the unit ffmpeg wants, but "how much quieter than the voice" is what
   // anyone setting this is actually thinking. Show both.
   const bgmRatio = $derived(Math.pow(10, -Number(s.settings.bgm_gain_db) / 20));
@@ -580,6 +588,12 @@
       <h2><span class="cx-step">3</span>{t("composite.run.title")}</h2>
     </div>
 
+    {#if fasterEncoder}
+      <button class="cx-tip" onclick={() => { s.settings.video_encoder = fasterEncoder; }}>
+        {t("composite.encoder.faster", { enc: fasterEncoder })}
+      </button>
+    {/if}
+
     <div class="cx-row cx-row--run">
       <label class="cx-check">
         <input type="checkbox" bind:checked={s.overwrite} />
@@ -666,6 +680,13 @@
   .cx-field small { color: var(--text-3); font-size: .76rem; line-height: 1.35; }
   .cx-accent { color: var(--brand-5) !important; }
   .cx-warn { color: var(--warning) !important; }
+  .cx-tip {
+    text-align: left; width: 100%; cursor: pointer;
+    background: rgba(254,168,55,.10); border: 1px solid rgba(254,168,55,.35);
+    border-radius: var(--radius-sm); padding: .6rem .8rem;
+    color: var(--text-1); font-size: .84rem;
+  }
+  .cx-tip:hover { background: rgba(254,168,55,.18); }
 
   .cx-input { display: flex; gap: .4rem; }
   .cx-input input { flex: 1; min-width: 0; }

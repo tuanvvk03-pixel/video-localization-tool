@@ -909,5 +909,6 @@
   "composite.bgmGain.louder": "⚠ Nhạc nền đang to bằng hoặc hơn giọng nói",
   "composite.key.strength": "Độ mạnh tách nền",
   "composite.key.strength.hint": "Thấp = an toàn, giữ được tóc và quần áo tối. Tăng nếu còn sót viền đen.",
-  "composite.key.strength.risk": "⚠ Mức này có thể ăn mất tóc và quần áo màu tối"
+  "composite.key.strength.risk": "⚠ Mức này có thể ăn mất tóc và quần áo màu tối",
+  "composite.encoder.faster": "⚡ Máy này chạy được {enc} — nhanh hơn nhiều so với libx264. Bấm để đổi."
 }

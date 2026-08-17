@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,11 @@ from engine.composite_settings import (
     normalize_composite_settings,
     resolve_key_colour,
 )
+
+# How long the output file may stay the same size before the render is treated
+# as wedged. Comfortably above the gap between ffmpeg's periodic flushes on a
+# healthy 1080x1920 encode, far below any end-to-end timeout.
+DEFAULT_STALL_AFTER_SEC = 90.0
 
 _AR = 48000  # audio sample rate for the mix
 _ACH = "stereo"
@@ -196,6 +202,74 @@ def _transform_chain(settings: dict[str, Any]) -> list[str]:
     if abs(speed - 1.0) > 1e-6:
         parts.append(f"setpts=PTS/{speed:.6f}")
     return parts
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """Kill the process, waiting briefly so the output handle is released."""
+    try:
+        proc.kill()
+    except OSError:
+        return
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def _run_watched(
+    cmd: list[str],
+    log_file: Any,
+    *,
+    timeout: float | None,
+    out_path: Path,
+    stall_after: float,
+) -> tuple[int | None, bool, float]:
+    """Run ffmpeg, killing it if the output file stops growing.
+
+    Returns ``(returncode, stalled, seconds_waited)``; returncode is None when the
+    overall timeout fired.
+
+    A plain timeout is a poor watchdog for this workload. Renders occasionally
+    wedge with every thread parked and 0% CPU — the cause has not been pinned
+    down, and it is intermittent enough (1 in 400 on one run, 4 in ~15 minutes on
+    another) that waiting it out is what users experience as the batch freezing.
+    Whatever the cause, a wedged ffmpeg has one reliable signature: the output
+    file stops growing. Watching the file catches it in ~90s instead of the
+    minutes an end-to-end timeout needs, and the retry above then almost always
+    succeeds — a killed render that took 475s re-ran in 6s.
+    """
+    started = time.monotonic()
+    proc = subprocess.Popen(
+        cmd, stdin=subprocess.DEVNULL, stdout=log_file, stderr=subprocess.STDOUT,
+        # A GUI build has no console, so without this Windows hands every child
+        # its own console window. Harmless when a console already exists.
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    last_size, last_growth = -1, time.monotonic()
+    try:
+        while True:
+            try:
+                return proc.wait(timeout=5.0), False, time.monotonic() - started
+            except subprocess.TimeoutExpired:
+                pass
+
+            now = time.monotonic()
+            if timeout is not None and now - started > timeout:
+                _kill_tree(proc)
+                return None, False, now - started
+
+            try:
+                size = out_path.stat().st_size
+            except OSError:
+                size = -1
+            if size > last_size:
+                last_size, last_growth = size, now
+            elif now - last_growth > stall_after:
+                _kill_tree(proc)
+                return None, True, now - started
+    finally:
+        if proc.poll() is None:
+            _kill_tree(proc)
 
 
 def build_composite_command(
@@ -367,6 +441,7 @@ def render_composite(
     bgm: str | Path | None = None,
     settings: dict[str, Any] | None = None,
     timeout: float | None = None,
+    stall_after: float = DEFAULT_STALL_AFTER_SEC,
 ) -> dict[str, Any]:
     """Render one composite video. Returns a manifest dict.
 
@@ -443,27 +518,28 @@ def render_composite(
     # back when the render fails.
     with tempfile.TemporaryDirectory(prefix="composite_log_") as log_dir:
         log_path = Path(log_dir) / "ffmpeg.log"
-        try:
-            with log_path.open("wb") as log_file:
-                proc = subprocess.run(
-                    cmd,
-                    stdin=subprocess.DEVNULL,
-                    stdout=log_file,
-                    stderr=subprocess.STDOUT,
-                    timeout=timeout,
-                )
-        except subprocess.TimeoutExpired as e:
+        with log_path.open("wb") as log_file:
+            returncode, stalled, waited = _run_watched(
+                cmd, log_file, timeout=timeout, out_path=out,
+                stall_after=stall_after,
+            )
+        if stalled:
             raise VideoCompositeError(
-                f"ffmpeg timed out after {timeout:.0f}s composing {out.name}. "
+                f"ffmpeg stopped writing {out.name} for {stall_after:.0f}s and was "
+                "killed. The render had not finished; it will be retried."
+            )
+        if returncode is None:
+            raise VideoCompositeError(
+                f"ffmpeg timed out after {waited:.0f}s composing {out.name}. "
                 "The render was killed; re-run to retry it."
-            ) from e
-        if proc.returncode != 0 or not out.is_file():
+            )
+        if returncode != 0 or not out.is_file():
             try:
                 tail_log = log_path.read_text(encoding="utf-8", errors="replace")[-4000:]
             except OSError:
                 tail_log = "(ffmpeg log unavailable)"
             raise VideoCompositeError(
-                f"ffmpeg composite failed (exit {proc.returncode}):\n{tail_log}"
+                f"ffmpeg composite failed (exit {returncode}):\n{tail_log}"
             )
 
     return {
