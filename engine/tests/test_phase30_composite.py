@@ -264,7 +264,29 @@ class TestBuildCommand(unittest.TestCase):
         graph = self._graph(
             self._cmd(overlay=Path("ai.mp4"), key_colour="0x000000")
         )
-        self.assertIn("format=rgba,colorkey=0x000000:0.1000:0.0500", graph)
+        self.assertIn("format=rgba,colorkey=0x000000:0.0200:0.0100", graph)
+
+    def test_key_is_tight_enough_to_keep_dark_hair_and_clothing(self):
+        """The key must not reach the subject's own dark detail.
+
+        colorkey keys when sqrt((r^2+g^2+b^2)/(3*255^2)) < similarity. Measured
+        on a real presenter clip the darkest hair is 0.082 and a black top 0.089,
+        while clean matte sits under 0.02 - so the threshold has to stay below
+        0.08 or it deletes the subject instead of the background.
+        """
+        import math
+
+        s = normalize_composite_settings({})
+        def dist(rgb):
+            return math.sqrt(sum(c * c for c in rgb) / (3 * 255 ** 2))
+
+        darkest_hair = dist((29, 15, 16))
+        black_top = dist((35, 12, 13))
+        self.assertLess(s["overlay_key_similarity"], darkest_hair)
+        self.assertLess(s["overlay_key_similarity"], black_top)
+        # ...and the ramp must finish below them too, or they end up half-erased.
+        ramp_top = s["overlay_key_similarity"] + s["overlay_key_blend"]
+        self.assertLess(ramp_top, darkest_hair)
 
     def test_no_colorkey_when_clip_has_alpha(self):
         graph = self._graph(self._cmd(overlay=Path("ai.webm"), key_colour=None))

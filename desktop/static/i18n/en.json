@@ -906,5 +906,8 @@
   "composite.groupBy.none": "No grouping - flat",
   "composite.groupBy.hint": "Videos sharing a sound track land in the same folder.",
   "composite.bgmGain.ratio": "Voice is {n}x louder than the music",
-  "composite.bgmGain.louder": "⚠ Music is as loud as the voice, or louder"
+  "composite.bgmGain.louder": "⚠ Music is as loud as the voice, or louder",
+  "composite.key.strength": "Key strength",
+  "composite.key.strength.hint": "Low is safe - keeps dark hair and clothing. Raise it only if black matte is left over.",
+  "composite.key.strength.risk": "⚠ This high can eat dark hair and clothing"
 }

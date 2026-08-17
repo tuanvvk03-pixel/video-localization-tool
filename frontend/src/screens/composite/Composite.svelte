@@ -40,6 +40,7 @@
         aspect_ratio: "9:16",
         overlay_anchor: "bottom-left", overlay_scale: 0.45,
         overlay_margin_x: 0.0, overlay_margin_y: 0.0, overlay_key: "auto",
+        overlay_key_similarity: 0.02, overlay_key_blend: 0.01,
         logo_anchor: "top-right", logo_scale: 0.12,
         logo_margin_x: 0.03, logo_margin_y: 0.03,
         voice_gain_db: 0, bgm_gain_db: -14, tail_padding_sec: 0,
@@ -507,6 +508,20 @@
             </select>
             <small>{t("composite.overlay.key.hint")}</small>
           </div>
+
+          {#if s.settings.overlay_key !== "none"}
+            <div class="cx-field">
+              <span class="cx-lbl">{t("composite.key.strength")}
+                <b>{s.settings.overlay_key_similarity.toFixed(3)}</b></span>
+              <input type="range" min="0.005" max="0.08" step="0.005"
+                     bind:value={s.settings.overlay_key_similarity} />
+              <small class={s.settings.overlay_key_similarity > 0.05 ? "cx-warn" : ""}>
+                {s.settings.overlay_key_similarity > 0.05
+                  ? t("composite.key.strength.risk")
+                  : t("composite.key.strength.hint")}
+              </small>
+            </div>
+          {/if}
         </div>
       </div>
 
@@ -650,6 +665,7 @@
   .cx-lbl b { color: var(--brand-5); font-variant-numeric: tabular-nums; }
   .cx-field small { color: var(--text-3); font-size: .76rem; line-height: 1.35; }
   .cx-accent { color: var(--brand-5) !important; }
+  .cx-warn { color: var(--warning) !important; }
 
   .cx-input { display: flex; gap: .4rem; }
   .cx-input input { flex: 1; min-width: 0; }

@@ -169,9 +169,15 @@ def main() -> int:
               "; ".join(result["warnings"]))
 
         print("[3/4] duration follows the voice-over")
+        # Outputs are grouped one folder per voice-over by default, and the
+        # folder name is dropped from the filename.
+        check("grouped one folder per voice-over",
+              sorted(d.name for d in out_dir.iterdir() if d.is_dir())
+              == sorted(v.stem for v, _ in voices),
+              ", ".join(sorted(d.name for d in out_dir.iterdir() if d.is_dir())))
         for (vo_path, secs) in voices:
             for ai in ("ai_01", "ai_02"):
-                out = out_dir / f"{ai}__{vo_path.stem}.mp4"
+                out = out_dir / vo_path.stem / f"{ai}.mp4"
                 if not out.is_file():
                     check(f"{out.name} exists", False)
                     continue
@@ -181,7 +187,7 @@ def main() -> int:
                       f"{AI_SEC[0]}s presenter")
 
         print("[4/4] alpha and looping")
-        sample = out_dir / f"ai_01__{voices[0][0].stem}.mp4"
+        sample = out_dir / voices[0][0].stem / "ai_01.mp4"
         if sample.is_file():
             # The presenter box sits around (130, 650); its transparent surround
             # around (30, 500) must reveal the background pixel underneath.

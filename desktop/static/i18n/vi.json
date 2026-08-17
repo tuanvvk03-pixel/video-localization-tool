@@ -906,5 +906,8 @@
   "composite.groupBy.none": "Không gom — để phẳng",
   "composite.groupBy.hint": "Các video dùng chung một sound sẽ nằm cùng một thư mục.",
   "composite.bgmGain.ratio": "Giọng to gấp {n} lần nhạc nền",
-  "composite.bgmGain.louder": "⚠ Nhạc nền đang to bằng hoặc hơn giọng nói"
+  "composite.bgmGain.louder": "⚠ Nhạc nền đang to bằng hoặc hơn giọng nói",
+  "composite.key.strength": "Độ mạnh tách nền",
+  "composite.key.strength.hint": "Thấp = an toàn, giữ được tóc và quần áo tối. Tăng nếu còn sót viền đen.",
+  "composite.key.strength.risk": "⚠ Mức này có thể ăn mất tóc và quần áo màu tối"
 }

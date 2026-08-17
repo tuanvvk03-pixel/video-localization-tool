@@ -46,10 +46,22 @@ OVERLAY_KEY_MODES = {"auto", "none", "black", "green"}
 DEFAULT_OVERLAY_KEY = "auto"
 _HEX_COLOUR = re.compile(r"^#?[0-9A-Fa-f]{6}$")
 KEY_COLOURS = {"black": "0x000000", "green": "0x00FF00"}
-# Tight by default: the matte is synthetic and exactly black, while the darkest
-# real detail (hair, shadow) sits well above it. Too loose eats hair.
-DEFAULT_KEY_SIMILARITY = 0.10
-DEFAULT_KEY_BLEND = 0.05
+# Very tight by default, because the failure is asymmetric: too loose silently
+# eats the subject, too tight only leaves a little matte residue.
+#
+# ffmpeg's colorkey keys a pixel when
+#     sqrt((r^2+g^2+b^2) / (3*255^2)) < similarity
+# Measured on a real presenter clip (black top, dark brown hair):
+#     background, clean region ..... RGB ~0    -> 0.000-0.020
+#     darkest hair ................. (29,15,16) -> 0.082
+#     black top .................... (35,12,13) -> 0.089
+#     hair, mid .................... (37,14,11) -> 0.093
+# The old 0.10 cut straight through that band: the top vanished entirely and the
+# background showed through her hair. 0.02 sits in the gap above the matte and
+# below every real detail, and blend stays narrow so hair reaches full opacity
+# instead of stopping half-transparent partway up the ramp.
+DEFAULT_KEY_SIMILARITY = 0.02
+DEFAULT_KEY_BLEND = 0.01
 
 DEFAULT_LOGO_SCALE = 0.15
 DEFAULT_LOGO_OPACITY = 1.0

@@ -1,12 +1,12 @@
-import { t as c, I as tr, J as Xa, K as pa, L as rr, H as er, N as ir, M as sr, d as dr, p as vr, s as N, w as at, x as lr, f as ja, i as oa, g as t, l as e, a as v, b as cr, e as _, A as or, h as a, j as i, u as S, o as C, n as w, c as ga, q as nr, m as _r, k as ur } from "./chunks/api-BMe1lvYX.js";
-import { o as fr } from "./chunks/index-client-BnS8LA0w.js";
-import { e as ma, i as ba } from "./chunks/each-DRgyruZo.js";
-import { a as pr } from "./chunks/input-BhfntCX-.js";
-import { b as gr } from "./chunks/this-E8KHXxLU.js";
-import { s as mr } from "./chunks/events-CktXE2Dd.js";
-import { B as Y } from "./chunks/Button-Bu7Yb7Z9.js";
-import { S as tt } from "./chunks/StatusBadge-BdIUio4m.js";
-import { s as br } from "./chunks/screen-BmcmhXXJ.js";
+import { t as c, J as tr, K as Xa, L as pa, M as rr, I as er, N as ir, O as sr, d as dr, p as vr, s as N, w as at, x as lr, f as ja, i as oa, g as t, l as e, a as v, b as cr, e as _, A as or, h as a, j as i, u as S, o as C, n as w, c as ga, q as nr, m as _r, k as ur } from "./chunks/api-BzdV0qxR.js";
+import { o as fr } from "./chunks/index-client-_2_e1uOQ.js";
+import { e as ma, i as ba } from "./chunks/each-CMR4hPx-.js";
+import { a as pr } from "./chunks/input-BkFfJkk1.js";
+import { b as gr } from "./chunks/this-CsDDkeob.js";
+import { s as mr } from "./chunks/events-DP2bo4MW.js";
+import { B as Y } from "./chunks/Button-XuVfoDwU.js";
+import { S as tt } from "./chunks/StatusBadge-UsGY6tqd.js";
+import { s as br } from "./chunks/screen-BAcI_OdJ.js";
 function xr(na, ta, d = !1, u = !1, Z = !1, Sa = !1) {
   var D = na, P = "";
   if (d)
@@ -229,7 +229,7 @@ function Mr(na, ta) {
       var wt = e(Ra, 2), Ca = a(wt);
       {
         var At = (p) => {
-          var g = jr(), o = a(g), x = a(o), $ = a(x), O = a($), z = e($, 2), U = a(z), J = e(x, 2), F = a(J), W = e(F), G = e(o, 2), H = a(G), y = a(H);
+          var g = jr(), o = a(g), x = a(o), $ = a(x), K = a($), z = e($, 2), U = a(z), J = e(x, 2), F = a(J), W = e(F), G = e(o, 2), O = a(G), y = a(O);
           {
             var T = (m) => {
               var j = wr(), l = a(j);
@@ -237,17 +237,17 @@ function Mr(na, ta) {
             }, aa = (m) => {
               var j = ur(), l = ja(j);
               ma(l, 17, () => t(La), ba, (B, V) => {
-                var K = Ar();
-                xr(K, () => _t(String(t(V) || "")), !0), v(B, K);
+                var H = Ar();
+                xr(H, () => _t(String(t(V) || "")), !0), v(B, H);
               }), v(m, j);
             };
             oa(y, (m) => {
               t(La).length ? m(aa, -1) : m(T);
             });
           }
-          gr(H, (m) => _(ra, m), () => t(ra)), c(
+          gr(O, (m) => _(ra, m), () => t(ra)), c(
             (m, j, l) => {
-              i(O, m), i(U, j), i(W, ` ${l ?? ""}`);
+              i(K, m), i(U, j), i(W, ` ${l ?? ""}`);
             },
             [
               () => d("diag.logs.title"),
@@ -256,15 +256,15 @@ function Mr(na, ta) {
             ]
           ), pr(F, () => t(M), (m) => _(M, m)), v(p, g);
         }, jt = (p) => {
-          var g = qr(), o = a(g), x = a(o), $ = a(x), O = a($), z = e($, 2), U = a(z), J = e(o, 2), F = a(J), W = a(F);
+          var g = qr(), o = a(g), x = a(o), $ = a(x), K = a($), z = e($, 2), U = a(z), J = e(o, 2), F = a(J), W = a(F);
           {
             var G = (y) => {
               var T = Sr(), aa = a(T);
               c((m) => i(aa, m), [() => d("diag.artifacts.empty")]), v(y, T);
-            }, H = (y) => {
+            }, O = (y) => {
               var T = rt(), aa = ja(T);
               ma(aa, 17, () => t(Ma), ba, (j, l) => {
-                var B = Pr(), V = a(B), K = a(V), ya = a(K), ka = e(K, 2), wa = a(ka), va = e(V, 2);
+                var B = Pr(), V = a(B), H = a(V), ya = a(H), ka = e(H, 2), wa = a(ka), va = e(V, 2);
                 tt(va, {
                   kind: "completed",
                   children: (b, A) => {
@@ -331,7 +331,7 @@ function Mr(na, ta) {
               });
               var m = e(aa, 2);
               ma(m, 17, () => t(xa), ba, (j, l) => {
-                var B = Er(), V = a(B), K = a(V), ya = a(K), ka = e(K, 2), wa = a(ka), va = e(V, 2);
+                var B = Er(), V = a(B), H = a(V), ya = a(H), ka = e(H, 2), wa = a(ka), va = e(V, 2);
                 tt(va, {
                   kind: "completed",
                   children: (R, b) => {
@@ -382,12 +382,12 @@ function Mr(na, ta) {
               }), v(y, T);
             };
             oa(W, (y) => {
-              !t(Ma).length && !t(xa).length ? y(G) : y(H, -1);
+              !t(Ma).length && !t(xa).length ? y(G) : y(O, -1);
             });
           }
           c(
             (y, T) => {
-              i(O, y), i(U, T);
+              i(K, y), i(U, T);
             },
             [
               () => d("diag.artifacts.title"),
@@ -395,10 +395,10 @@ function Mr(na, ta) {
             ]
           ), v(p, g);
         }, St = (p) => {
-          var g = Nr(), o = a(g), x = a(o), $ = a(x), O = a($), z = e($, 2), U = a(z), J = e(o, 2), F = a(J), W = a(F);
+          var g = Nr(), o = a(g), x = a(o), $ = a(x), K = a($), z = e($, 2), U = a(z), J = e(o, 2), F = a(J), W = a(F);
           c(
-            (G, H, y) => {
-              i(O, G), i(U, H), i(W, y);
+            (G, O, y) => {
+              i(K, G), i(U, O), i(W, y);
             },
             [
               () => d("diag.state.title"),
@@ -411,10 +411,10 @@ function Mr(na, ta) {
           t(L) === "logs" ? p(At) : t(L) === "artifacts" ? p(jt, 1) : p(St, -1);
         });
       }
-      var Pt = e(Ca, 2), Da = a(Pt), Ia = a(Da), Et = a(Ia), Fa = a(Et), qt = a(Fa), Nt = e(Fa, 2), Lt = a(Nt), Mt = e(Ia, 2), Ha = a(Mt), Ka = a(Ha), Tt = a(Ka), Bt = e(Ka, 2), Rt = a(Bt), Ct = e(Ha, 2), Oa = a(Ct);
+      var Pt = e(Ca, 2), Da = a(Pt), Ia = a(Da), Et = a(Ia), Fa = a(Et), qt = a(Fa), Nt = e(Fa, 2), Lt = a(Nt), Mt = e(Ia, 2), Oa = a(Mt), Ha = a(Oa), Tt = a(Ha), Bt = e(Ha, 2), Rt = a(Bt), Ct = e(Oa, 2), Ka = a(Ct);
       {
         let p = S(() => !!t(P));
-        Y(Oa, {
+        Y(Ka, {
           variant: "primary",
           get disabled() {
             return t(p);
@@ -427,7 +427,7 @@ function Mr(na, ta) {
           $$slots: { default: !0 }
         });
       }
-      var Dt = e(Oa, 2);
+      var Dt = e(Ka, 2);
       Y(Dt, {
         onclick: () => $a(u()),
         children: (p, g) => {
@@ -436,10 +436,10 @@ function Mr(na, ta) {
         },
         $$slots: { default: !0 }
       });
-      var It = e(Da, 2), za = a(It), Ft = a(za), Ua = a(Ft), Ht = a(Ua), Kt = e(Ua, 2), Ot = a(Kt), zt = e(za, 2), Ut = a(zt), Ja = a(Ut), Wa = a(Ja), Jt = a(Wa), Wt = e(Wa), Ga = e(Ja, 2), Va = a(Ga), Gt = a(Va), Vt = e(Va), Ya = e(Ga, 2), Za = a(Ya), Yt = a(Za), Zt = e(Za), Qt = e(Ya, 2), Qa = a(Qt), Xt = a(Qa), ar = e(Qa);
+      var It = e(Da, 2), za = a(It), Ft = a(za), Ua = a(Ft), Ot = a(Ua), Ht = e(Ua, 2), Kt = a(Ht), zt = e(za, 2), Ut = a(zt), Ja = a(Ut), Wa = a(Ja), Jt = a(Wa), Wt = e(Wa), Ga = e(Ja, 2), Va = a(Ga), Gt = a(Va), Vt = e(Va), Ya = e(Ga, 2), Za = a(Ya), Yt = a(Za), Zt = e(Za), Qt = e(Ya, 2), Qa = a(Qt), Xt = a(Qa), ar = e(Qa);
       c(
-        (p, g, o, x, $, O, z, U, J, F, W, G, H, y) => {
-          i(ia, p), i(da, g), i(kt, o), i(qt, x), i(Lt, $), i(Tt, O), i(Rt, `${z ?? ""} • ${t(ft) ?? ""}%`), i(Ht, U), i(Ot, J), i(Jt, `${F ?? ""}:`), i(Wt, ` ${W ?? ""}`), i(Gt, `${G ?? ""}:`), i(Vt, ` ${(t(n)?.lifecycle || "idle") ?? ""}`), i(Yt, `${H ?? ""}:`), i(Zt, ` ${(t(E)?.voice_edit_status || "not_started") ?? ""}`), i(Xt, `${y ?? ""}:`), i(ar, ` ${(t(E)?.required_action || "—") ?? ""}`);
+        (p, g, o, x, $, K, z, U, J, F, W, G, O, y) => {
+          i(ia, p), i(da, g), i(kt, o), i(qt, x), i(Lt, $), i(Tt, K), i(Rt, `${z ?? ""} • ${t(ft) ?? ""}%`), i(Ot, U), i(Kt, J), i(Jt, `${F ?? ""}:`), i(Wt, ` ${W ?? ""}`), i(Gt, `${G ?? ""}:`), i(Vt, ` ${(t(n)?.lifecycle || "idle") ?? ""}`), i(Yt, `${O ?? ""}:`), i(Zt, ` ${(t(E)?.voice_edit_status || "not_started") ?? ""}`), i(Xt, `${y ?? ""}:`), i(ar, ` ${(t(E)?.required_action || "—") ?? ""}`);
         },
         [
           () => d("diag.pipeline_logs"),
@@ -466,9 +466,9 @@ function Mr(na, ta) {
   v(na, Ta), cr();
 }
 dr(["click"]);
-const et = br(Mr), Or = et.mount, zr = et.unmount;
+const et = br(Mr), Kr = et.mount, zr = et.unmount;
 export {
-  Or as mount,
+  Kr as mount,
   zr as unmount
 };
 //# sourceMappingURL=diagnostics.js.map

@@ -1,8 +1,8 @@
-import { T as o, S as p, a as i, h as d, n as l } from "./api-BMe1lvYX.js";
-import { s as c } from "./Button-Bu7Yb7Z9.js";
-import { p as m, r as f } from "./props-3rbuPWib.js";
+import { U as o, T as p, a as i, h as d, n as l } from "./api-BzdV0qxR.js";
+import { s as c } from "./Button-XuVfoDwU.js";
+import { p as m, r as f } from "./props-EyHmyK1O.js";
 var u = /* @__PURE__ */ new Set(["$$slots", "$$events", "$$legacy", "kind", "children"]), h = l("<span><!></span>");
-function k(e, s) {
+function S(e, s) {
   let t = m(s, "kind", 3, ""), r = f(s, u);
   var a = h();
   o(a, () => ({ class: t() ? `status ${t()}` : "status", ...r }));
@@ -10,6 +10,6 @@ function k(e, s) {
   c(n, () => s.children ?? p), i(e, a);
 }
 export {
-  k as S
+  S
 };
-//# sourceMappingURL=StatusBadge-BdIUio4m.js.map
+//# sourceMappingURL=StatusBadge-UsGY6tqd.js.map

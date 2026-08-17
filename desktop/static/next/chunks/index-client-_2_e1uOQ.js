@@ -1,4 +1,4 @@
-import { Y as e, x as f, W as t } from "./api-BMe1lvYX.js";
+import { Y as e, x as f, W as t } from "./api-BzdV0qxR.js";
 function c(n) {
   throw new Error("https://svelte.dev/e/lifecycle_outside_component");
 }
@@ -17,4 +17,4 @@ function r(n) {
 export {
   r as o
 };
-//# sourceMappingURL=index-client-BnS8LA0w.js.map
+//# sourceMappingURL=index-client-_2_e1uOQ.js.map
