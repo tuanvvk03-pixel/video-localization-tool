@@ -74,5 +74,5 @@ frontend/.playwright/
 
 # PyInstaller output. dist/ and build/ were already listed; these are the
 # alternate paths --distpath/--workpath get pointed at, and a bundle is ~1 GB.
-release/
+release*/
 build_tmp/

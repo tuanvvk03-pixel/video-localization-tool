@@ -576,6 +576,37 @@ class TestStallWatchdog(unittest.TestCase):
             self.assertFalse(stalled)
 
 
+class TestRunLog(unittest.TestCase):
+    """The GUI build has no console, so without a file on disk a failure that
+    happened hours ago leaves no trace once the app is closed."""
+
+    def test_log_records_start_end_and_failures(self):
+        from engine.ffmpeg_bins import resolve_ffmpeg_executable
+
+        ffmpeg, _ = resolve_ffmpeg_executable()
+        if not ffmpeg:
+            self.skipTest("ffmpeg unavailable")
+        with TemporaryDirectory() as d:
+            root, bg, _logo, _bgm, ov_dir, vo_dir = TestPlanBatch()._fixture(d)
+            out = Path(d) / "out"
+            plan = composite_batch.plan_batch(
+                background=bg, overlays=ov_dir, voices=vo_dir, out_dir=out,
+            )
+            # The fixture assets are touch-files, not media, so every render
+            # fails at the probe. What is under test is that it reaches the log.
+            res = composite_batch.run_batch(
+                plan, max_workers=1, retries=0, timeout_per_video=30
+            )
+            log = out / composite_batch.RUN_LOG_NAME
+            self.assertTrue(log.is_file(), "no run log written")
+            body = log.read_text(encoding="utf-8")
+            self.assertIn("run start", body)
+            self.assertIn("run end", body)
+            self.assertIn("FAIL", body)
+            self.assertEqual(len(res["rendered"]), 0)
+            self.assertEqual(len(res["failed"]), len(plan.jobs))
+
+
 class TestWorkerResolution(unittest.TestCase):
     def test_explicit_value_is_capped(self):
         self.assertEqual(composite_batch.resolve_max_workers(99),

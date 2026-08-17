@@ -35,9 +35,16 @@ from engine.composite_settings import (
 )
 
 # How long the output file may stay the same size before the render is treated
-# as wedged. Comfortably above the gap between ffmpeg's periodic flushes on a
-# healthy 1080x1920 encode, far below any end-to-end timeout.
-DEFAULT_STALL_AFTER_SEC = 90.0
+# as wedged. Measured: under 4-way load a healthy 1080x1920 encode never went
+# longer than 5.4s without the file growing, so this is a ~5x margin.
+#
+# It was 90s first, which turned out to be far too generous. On a 612-video run
+# 57 renders wedged (9.3%) and each burned the full 90s before being killed —
+# about 85 of the 178 minutes that run took, nearly half. The threshold can be
+# aggressive because the failure is cheap and asymmetric: a false kill costs one
+# re-render (the retry picks it straight back up), while a missed stall costs the
+# whole window with a worker held idle.
+DEFAULT_STALL_AFTER_SEC = 30.0
 
 _AR = 48000  # audio sample rate for the mix
 _ACH = "stereo"

@@ -15,6 +15,7 @@ from __future__ import annotations
 import os
 import re
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -35,6 +36,8 @@ from engine.video_composite import VideoCompositeError, render_composite
 DEFAULT_MAX_WORKERS = 2
 MAX_MAX_WORKERS = 8
 MAX_COMBINATIONS = 2000
+# Run log written into the output folder, so a failure survives closing the app.
+RUN_LOG_NAME = "_composite_run.log"
 
 
 class CompositeBatchError(RuntimeError):
@@ -269,12 +272,13 @@ def run_batch(
     on_progress: Callable[[dict[str, Any]], None] | None = None,
     cancel_event: threading.Event | None = None,
     timeout_per_video: float | None = None,
-    retries: int = 1,
+    retries: int = 2,
 ) -> dict[str, Any]:
     """Render every job in ``plan``. Never raises for a single failed video.
 
     ``on_progress`` is called from worker threads — it must be thread-safe.
     """
+    total_planned = len(plan.jobs)
     if not plan.jobs:
         return {
             "ok": True, "total": 0, "rendered": [], "failed": [],
@@ -292,7 +296,27 @@ def run_batch(
 
     plan.out_dir.mkdir(parents=True, exist_ok=True)
     workers = resolve_max_workers(max_workers)
-    total = len(plan.jobs)
+    # A run log next to the output. The GUI build has no console, so without this
+    # a failure that happened three hours ago is simply unrecoverable — the only
+    # record lived in the progress endpoint's memory and died with the app.
+    log_path = plan.out_dir / RUN_LOG_NAME
+    log_lock = threading.Lock()
+
+    def _write_log(line: str) -> None:
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        with log_lock:
+            try:
+                with log_path.open("a", encoding="utf-8") as fh:
+                    fh.write(f"{stamp}  {line}\n")
+            except OSError:
+                pass  # logging must never take the batch down
+
+    _write_log(
+        f"=== run start: {total_planned} video(s), {workers} worker(s), "
+        f"encoder={plan.settings.get('video_encoder')}, "
+        f"group_by={plan.settings.get('group_by')} ==="
+    )
+    total = total_planned
     done_lock = threading.Lock()
     done = 0
 
@@ -313,9 +337,10 @@ def run_batch(
                "total": total})
         result: dict[str, Any] | None = None
         last_error = ""
-        # One retry: a render that times out or dies on a transient resource
-        # problem usually succeeds on its own the second time, and re-running the
-        # whole batch by hand to chase a single flake is not a workflow.
+        # Two retries. Renders wedge at a measured ~9% on this workload, and a
+        # killed one almost always succeeds immediately after (a render killed at
+        # 475s re-ran in 6s). With one retry a 612-video run still lost 6 videos
+        # to back-to-back stalls; a third attempt costs seconds and closes that.
         for attempt in range(1 + retries):
             if cancel_event is not None and cancel_event.is_set():
                 last_error = "cancelled"
@@ -342,6 +367,8 @@ def run_batch(
                 # mistaken for a finished render by the next run's skip check.
                 job.out_path.unlink(missing_ok=True)
                 if attempt < retries:
+                    _write_log(f"retry {attempt + 1}/{retries} {job.label()}: "
+                               f"{last_error.splitlines()[0][:160]}")
                     _emit({"event": "retry", "index": job.index,
                            "label": job.label(), "error": last_error})
         if result is None:
@@ -351,6 +378,13 @@ def run_batch(
         with done_lock:
             done += 1
             completed = done
+        if result["ok"]:
+            _write_log(f"ok   [{completed}/{total}] {job.label()}"
+                       + (f"  (attempt {result.get('attempts')})"
+                          if int(result.get("attempts") or 1) > 1 else ""))
+        else:
+            _write_log(f"FAIL [{completed}/{total}] {job.label()}\n"
+                       f"         {result.get('error')}")
         _emit({"event": "done", "index": job.index, "label": job.label(),
                "ok": result["ok"], "completed": completed, "total": total,
                "error": result.get("error")})
@@ -365,6 +399,9 @@ def run_batch(
     results.sort(key=lambda r: int(r.get("index") or 0))
     rendered = [r for r in results if r.get("ok")]
     failed = [r for r in results if not r.get("ok")]
+    _write_log(f"=== run end: {len(rendered)} ok, {len(failed)} failed ===")
+    for r in failed:
+        _write_log(f"    unrecovered: {r.get('label')}")
     warnings = sorted({w for r in rendered for w in (r.get("warnings") or [])})
     return {
         "ok": not failed,
@@ -392,7 +429,7 @@ def run_composite_batch(
     on_progress: Callable[[dict[str, Any]], None] | None = None,
     cancel_event: threading.Event | None = None,
     timeout_per_video: float | None = None,
-    retries: int = 1,
+    retries: int = 2,
 ) -> dict[str, Any]:
     """plan_batch + run_batch in one call — the entry point callers should use."""
     plan = plan_batch(
