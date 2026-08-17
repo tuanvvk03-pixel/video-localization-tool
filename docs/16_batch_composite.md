@@ -88,10 +88,21 @@ usually exported flattened onto solid black. Both shapes are handled:
 - `none` — trust the embedded alpha only.
 - `black` / `green` / `#RRGGBB` — key that colour.
 
-`overlay_key_similarity` (default `0.10`) and `overlay_key_blend` (default
-`0.05`) are deliberately tight: a synthetic matte is exactly `(0,0,0)` while the
-darkest real detail (hair, shadow) sits well above it. Loosening the similarity
-starts eating hair.
+`overlay_key_similarity` (default `0.02`) and `overlay_key_blend` (default
+`0.01`) are deliberately tight. colorkey keys a pixel when
+`sqrt((r²+g²+b²)/(3·255²)) < similarity`, and measured on a real clip:
+
+| | RGB | distance |
+|---|---|---|
+| clean matte | ~0 | 0.000–0.020 |
+| darkest hair | (29,15,16) | 0.082 |
+| black top | (35,12,13) | 0.089 |
+
+The original `0.10` cut straight through that band — a presenter in a black top
+came out with the background showing through her torso, and dark hair had holes
+punched in it. `blend` must stay narrow too, or hair only reaches partial opacity
+partway up the ramp. The failure is asymmetric: too loose silently deletes the
+subject, too tight leaves a little matte residue you can see and fix.
 
 ## CLI
 
@@ -189,6 +200,33 @@ with every process — children *and* parent — sitting at 0% CPU:
 Memory, not cores, is the real ceiling: each 1080×1920 render holds ~1GB. On a
 16GB machine the commit charge hit 93% at 6 workers and the run stalled, while
 4 workers finished faster (11.7s vs 18.7s per video).
+
+## Shipping a desktop build
+
+```bash
+make build-desktop        # fetch binaries -> PyInstaller -> verify
+make verify-desktop       # re-check an existing dist/VLTool
+```
+
+Produces `dist/VLTool/` (~0.9 GB, one-dir). It uses `packaging/vltool.spec`, the
+lean shell: the composite generator needs only ffmpeg, so torch / coqui-tts /
+Demucs stay out. `vltool_full.spec` bundles those and is multi-GB - build it only
+when XTTS voice cloning or Demucs keep-music has to work offline.
+
+**`tkinter` must never be added back to the spec's `excludes`.** It was excluded
+to save a few MB, but `desktop/server_pickers.py` opens every file/folder dialog
+through it. On the build machine nothing looks wrong, because the system Python
+has tkinter; in the shipped bundle every "Browse" button in the composite screen
+dies. This is the exact class of bug that only appears after the app is copied to
+another machine.
+
+`scripts/verify_desktop_build.py` is the guard against that class. Running the
+app where it was built proves little - the repo is still on disk, a virtualenv is
+active, `FFMPEG_BIN` may be exported. So it boots `VLTool.exe --server-only` with
+those stripped, from an unrelated working directory, and renders a real video
+through the bundle's own ffmpeg. It also asserts `app_settings.json`,
+`.cloud_session.json` and `.env` are absent - the session file holds a live login
+cookie and must never ship.
 
 ## Testing
 

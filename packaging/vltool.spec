@@ -77,6 +77,18 @@ hidden_imports = [
     # faster-whisper loads ctranslate2 at runtime; let PyInstaller trace it.
     "ctranslate2",
     "faster_whisper",
+    # Native file/folder pickers (server_pickers) — imported inside the handlers,
+    # so name them explicitly rather than relying on bytecode scanning.
+    "tkinter",
+    "tkinter.filedialog",
+    # Batch composite generator. machine_probe imports composite_batch lazily
+    # inside benchmark(), which is exactly the shape static analysis can miss.
+    "engine.composite_batch",
+    "engine.composite_settings",
+    "engine.video_composite",
+    "engine.machine_probe",
+    "engine.run_composite_stage",
+    "desktop.server_composite",
 ]
 
 a = Analysis(
@@ -89,8 +101,10 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        # Trim a few large unused packages.
-        "tkinter",
+        # NOTE: tkinter must NOT be excluded. desktop/server_pickers.py opens the
+        # native folder/file dialogs through it, and those are how every asset in
+        # the composite screen gets chosen. Dropping it saves a few MB and breaks
+        # every "Browse" button in the shipped app.
         "test",
     ],
     win_no_prefer_redirects=False,

@@ -50,4 +50,13 @@ install-desktop:
 
 # Build the distributable via PyInstaller (writes dist/VLTool/).
 build-desktop:
+	python scripts/fetch_build_binaries.py
 	python -m PyInstaller packaging/vltool.spec --noconfirm
+	python scripts/verify_desktop_build.py
+
+# Check an existing dist/VLTool the way a fresh machine would see it:
+# self-contained bundle, no leaked secrets, boots and renders with the
+# repo's env scrubbed out.
+.PHONY: verify-desktop
+verify-desktop:
+	python scripts/verify_desktop_build.py
