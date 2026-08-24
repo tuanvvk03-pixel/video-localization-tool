@@ -172,6 +172,53 @@ def _coerce_file_types(filters):
     return ("All files (*.*)",)
 
 
+def _app_mode_browser() -> str:
+    """Path to a Chromium browser that can host a frameless app window.
+
+    Edge ships with every Windows 10/11 install, so this is available where the
+    .NET-based native window is not.
+    """
+    import os
+
+    candidates = []
+    for env in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
+        base = os.environ.get(env)
+        if not base:
+            continue
+        candidates.append(Path(base) / "Microsoft" / "Edge" / "Application" / "msedge.exe")
+        candidates.append(Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe")
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    return ""
+
+
+def _launch_app_window(browser: str, url: str, width: int, height: int):
+    """Open the SPA in a Chromium app window: no tabs, no address bar, own icon.
+
+    A dedicated --user-data-dir is not cosmetic. Without it Chromium hands the
+    URL to an already-running instance and the process we spawned exits
+    immediately, so there is nothing left to wait on and the server would shut
+    down while the window is still open.
+    """
+    import os
+    import subprocess as sp
+
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or "."
+    profile = Path(base) / "VLTool" / "window-profile"
+    profile.mkdir(parents=True, exist_ok=True)
+    args = [
+        browser,
+        "--app=" + url,
+        "--window-size=" + str(width) + "," + str(height),
+        "--user-data-dir=" + str(profile),
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-features=Translate,AutofillServerCommunication",
+    ]
+    return sp.Popen(args, stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=sp.DEVNULL)
+
+
 def _browser_fallback(url: str, reason: str) -> None:
     """Serve in the user's browser when the native window cannot start.
 
@@ -186,8 +233,7 @@ def _browser_fallback(url: str, reason: str) -> None:
     """
     import webbrowser
 
-    print("[desktop.native] native window unavailable: " + reason, file=sys.stderr)
-    print("[desktop.native] falling back to the browser at " + url, file=sys.stderr)
+    print("[desktop.native] falling back to a browser tab at " + url, file=sys.stderr)
     try:
         webbrowser.open(url)
     except Exception as e:  # noqa: BLE001
@@ -303,6 +349,23 @@ def main(argv: list[str] | None = None) -> int:
         # Anything from "pythonnet cannot load the CLR" to "no WebView2 runtime"
         # lands here. None of it stops the app from being useful.
         reason = webview_error or f"{type(e).__name__}: {e}"
+        print("[desktop.native] native window unavailable: " + reason, file=sys.stderr)
+        # Tier 2: a Chromium app window. Every pywebview backend on Windows goes
+        # through pythonnet/.NET, so when that is missing there is no native
+        # window to be had - but Edge ships with the OS and its --app mode gives
+        # a frameless window with its own taskbar icon, which is what the user
+        # actually wants. Only if that is missing too do we fall back to a plain
+        # browser tab.
+        browser = _app_mode_browser()
+        if browser:
+            try:
+                print("[desktop.native] opening an app window via "
+                      + Path(browser).name, file=sys.stderr)
+                proc = _launch_app_window(browser, url, ns.width, ns.height)
+                proc.wait()
+                return 0
+            except Exception as e2:  # noqa: BLE001
+                print("[desktop.native] app window failed: " + str(e2), file=sys.stderr)
         try:
             _browser_fallback(url, reason)
         except Exception as e2:  # noqa: BLE001

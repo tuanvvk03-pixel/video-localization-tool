@@ -34,6 +34,9 @@ NET_ERROR = (
 
 class NativeFallbackTest(unittest.TestCase):
     def _run_with_broken_webview(self, exc: Exception):
+        """Drive main() with a webview that raises, and no Chromium available,
+        so the assertions land on the browser-tab tier deterministically rather
+        than depending on whether the test machine happens to have Edge."""
         from desktop import native
 
         broken = types.ModuleType("webview")
@@ -51,6 +54,7 @@ class NativeFallbackTest(unittest.TestCase):
             calls["reason"] = reason
 
         with mock.patch.dict(sys.modules, {"webview": broken}), \
+             mock.patch.object(native, "_app_mode_browser", lambda: ""), \
              mock.patch.object(native, "_browser_fallback", fake_fallback):
             rc = native.main(["--port", "0"])
         return rc, calls
@@ -66,6 +70,59 @@ class NativeFallbackTest(unittest.TestCase):
         rc, calls = self._run_with_broken_webview(ImportError("no WebView2 runtime"))
         self.assertEqual(rc, 0)
         self.assertIn("WebView2", str(calls.get("reason")))
+
+    def test_app_window_is_preferred_over_a_browser_tab(self):
+        """Without .NET there is no native window to be had, but Edge ships with
+        Windows and its --app mode gives a frameless window with its own taskbar
+        icon. That is what the user asked for, so it must be tried before
+        dropping to a plain browser tab."""
+        from desktop import native
+
+        broken = types.ModuleType("webview")
+
+        def boom(*_a, **_k):
+            raise RuntimeError(NET_ERROR)
+
+        broken.create_window = boom  # type: ignore[attr-defined]
+        broken.start = boom  # type: ignore[attr-defined]
+
+        launched: dict[str, object] = {}
+
+        class FakeProc:
+            def wait(self):
+                launched["waited"] = True
+                return 0
+
+        def fake_launch(browser, url, width, height):
+            launched.update(browser=browser, url=url, size=(width, height))
+            return FakeProc()
+
+        tab_used = []
+        with mock.patch.dict(sys.modules, {"webview": broken}),              mock.patch.object(native, "_app_mode_browser", lambda: r"C:\edge\msedge.exe"),              mock.patch.object(native, "_launch_app_window", fake_launch),              mock.patch.object(native, "_browser_fallback",
+                               lambda *a: tab_used.append(a)):
+            rc = native.main(["--port", "0"])
+
+        self.assertEqual(rc, 0)
+        self.assertIn("http://127.0.0.1:", str(launched.get("url")))
+        self.assertTrue(launched.get("waited"), "must wait on the window to keep serving")
+        self.assertEqual(tab_used, [], "browser tab is a last resort, not the first")
+
+    def test_browser_tab_only_when_no_chromium_exists(self):
+        from desktop import native
+
+        broken = types.ModuleType("webview")
+
+        def boom(*_a, **_k):
+            raise RuntimeError(NET_ERROR)
+
+        broken.create_window = boom  # type: ignore[attr-defined]
+        broken.start = boom  # type: ignore[attr-defined]
+        tab_used = []
+        with mock.patch.dict(sys.modules, {"webview": broken}),              mock.patch.object(native, "_app_mode_browser", lambda: ""),              mock.patch.object(native, "_browser_fallback",
+                               lambda *a: tab_used.append(a)):
+            rc = native.main(["--port", "0"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(tab_used), 1)
 
     def test_server_only_never_imports_a_window_backend(self):
         """--server-only is the documented escape hatch for exactly this case,
