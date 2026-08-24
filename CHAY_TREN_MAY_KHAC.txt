@@ -1,0 +1,44 @@
+CHAY VLTOOL TREN MAY KHAC
+=========================
+
+NEU GAP LOI "Failed to resolve Python.Runtime.Loader.Initialize"
+----------------------------------------------------------------
+Loi nay den tu cua so giao dien (pywebview -> .NET Framework), KHONG phai
+tu phan xu ly video. Toan bo chuc nang van chay duoc.
+
+CACH 1 - dung ngay, khong can cai gi (khuyen dung):
+
+  1. Mo Command Prompt (nhan Win+R, go: cmd)
+  2. Go lenh sau roi Enter:
+
+       "C:\Users\<ten-user>\Desktop\VLTool\VLTool.exe" --server-only
+
+  3. Cua so se in ra mot dong dang:
+       [desktop.native] serving on http://127.0.0.1:xxxxx
+  4. Mo trinh duyet (Chrome/Edge), dan dia chi do vao
+  5. Dung app: dong cua so Command Prompt
+
+  Meo: tao file chay nhanh. Mo Notepad, dan 1 dong duoi day,
+  luu thanh "ChayVLTool.bat" ngay canh VLTool.exe:
+
+       "%~dp0VLTool.exe" --server-only
+
+  Tu lan sau chi can bam dup vao file .bat do.
+
+CACH 2 - sua han de cua so hien dung:
+
+  a) Cai Microsoft .NET Framework 4.8 Runtime (tai tu trang Microsoft)
+  b) Neu ban copy app tu file ZIP: chuot phai VLTool.exe > Properties >
+     tich "Unblock" > OK. Windows chan cac DLL tai tu internet, va dieu
+     do lam hong dung buoc nap .NET noi tren.
+
+  Lam xong hai buoc nay thi bam dup VLTool.exe se mo cua so binh thuong.
+
+LUU Y KHI COPY SANG MAY MOI
+----------------------------
+- Copy NGUYEN thu muc VLTool, khong tach rieng file VLTool.exe
+- KHONG de tai nguyen (AI, nen, sound) va thu muc xuat BEN TRONG thu muc
+  app. De o cho khac, vi du D:\VLTool_data\ - thu muc app se bi ghi de
+  moi lan cap nhat ban moi.
+- May moi co the khong co Intel Quick Sync. Vao man "Ghep video", bam
+  "Do toc do may" de app tu chon bo ma hoa nhanh nhat cho may do.

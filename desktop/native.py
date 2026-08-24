@@ -172,6 +172,65 @@ def _coerce_file_types(filters):
     return ("All files (*.*)",)
 
 
+def _browser_fallback(url: str, reason: str) -> None:
+    """Serve in the user's browser when the native window cannot start.
+
+    The window is pywebview on top of WinForms on top of pythonnet, which needs
+    a working .NET Framework. On a machine without one the whole app died at
+    ``webview.start()`` with a raw traceback dialog - even though nothing the app
+    actually does needs a native window: it is a local HTTP server serving an
+    SPA, and a browser renders it identically.
+
+    A small tkinter window acts as the quit control. Without it a windowed build
+    has no console and no way to stop the server short of Task Manager.
+    """
+    import webbrowser
+
+    print("[desktop.native] native window unavailable: " + reason, file=sys.stderr)
+    print("[desktop.native] falling back to the browser at " + url, file=sys.stderr)
+    try:
+        webbrowser.open(url)
+    except Exception as e:  # noqa: BLE001
+        print("[desktop.native] could not open a browser: " + str(e), file=sys.stderr)
+
+    try:
+        import tkinter as tk
+        from tkinter import scrolledtext
+    except Exception:  # noqa: BLE001 - no tkinter: serve until the process is killed
+        print("[desktop.native] no tkinter; serving until stopped.", file=sys.stderr)
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            pass
+        return
+
+    hint = (
+        "Reason: " + reason + "\n\n"
+        + "To get the native window back, install the Microsoft .NET Framework 4.8 "
+        "runtime on this machine. If the app was copied out of a ZIP, also "
+        "right-click VLTool.exe > Properties > Unblock - Windows blocks DLLs that "
+        "came from the internet, which breaks the same .NET load."
+    )
+    root = tk.Tk()
+    root.title("Video Localization Tool - browser mode")
+    root.geometry("660x330")
+    tk.Label(root, text="Running in your browser",
+             font=("Segoe UI", 13, "bold")).pack(pady=(14, 2))
+    tk.Label(root, text=url, fg="#1a5fb4", font=("Consolas", 11)).pack()
+    for line in ("The built-in window could not start on this machine, so the app",
+                 "opened in your default browser instead. Everything works the same.",
+                 "Closing this window stops the app."):
+        tk.Label(root, text=line).pack()
+    box = scrolledtext.ScrolledText(root, height=6, wrap="word", font=("Consolas", 8))
+    box.insert("1.0", hint)
+    box.configure(state="disabled")
+    box.pack(fill="both", expand=True, padx=12, pady=(8, 8))
+    tk.Button(root, text="Open in browser again",
+              command=lambda: webbrowser.open(url)).pack(pady=(0, 10))
+    root.mainloop()
+
+
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Native desktop shell (pywebview).")
     p.add_argument("--host", default="127.0.0.1")
@@ -192,17 +251,14 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     ns = _parse_args(argv)
 
+    # Importing pywebview is allowed to fail: the browser fallback below covers
+    # it, and a missing native window is not a reason to refuse to run at all.
+    webview_error = ""
     if not ns.server_only:
         try:
-            import webview  # type: ignore
+            import webview  # type: ignore  # noqa: F401
         except Exception as e:  # noqa: BLE001
-            print(
-                "[desktop.native] pywebview is not installed. "
-                "Install with: pip install -r engine/requirements-desktop.txt",
-                file=sys.stderr,
-            )
-            print(f"[desktop.native] import error: {e}", file=sys.stderr)
-            return 2
+            webview_error = f"{type(e).__name__}: {e}"
 
     host = ns.host
     port = ns.port or _pick_free_port(host)
@@ -227,21 +283,31 @@ def main(argv: list[str] | None = None) -> int:
             httpd.server_close()
         return 0
 
-    import webview  # type: ignore
-
-    api = NativeApi()
-    window = webview.create_window(
-        ns.title,
-        url=url,
-        js_api=api,
-        width=ns.width,
-        height=ns.height,
-        min_size=(960, 600),
-    )
-    api.bind(window)
-
     try:
+        if webview_error:
+            raise RuntimeError(webview_error)
+        import webview  # type: ignore
+
+        api = NativeApi()
+        window = webview.create_window(
+            ns.title,
+            url=url,
+            js_api=api,
+            width=ns.width,
+            height=ns.height,
+            min_size=(960, 600),
+        )
+        api.bind(window)
         webview.start(debug=ns.dev)
+    except Exception as e:  # noqa: BLE001
+        # Anything from "pythonnet cannot load the CLR" to "no WebView2 runtime"
+        # lands here. None of it stops the app from being useful.
+        reason = webview_error or f"{type(e).__name__}: {e}"
+        try:
+            _browser_fallback(url, reason)
+        except Exception as e2:  # noqa: BLE001
+            print(f"[desktop.native] browser fallback failed: {e2}", file=sys.stderr)
+            return 4
     finally:
         try:
             httpd.shutdown()
