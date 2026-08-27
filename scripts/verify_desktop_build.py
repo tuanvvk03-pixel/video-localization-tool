@@ -82,6 +82,13 @@ def inspect_bundle(dist: Path) -> Path:
         keys = len(json.loads(p.read_text(encoding="utf-8"))) if ok else 0
         check(f"i18n/{lang}.json bundled", ok and keys > 50, f"{keys} keys")
 
+    # Present and populated is not the same as working. The composite screen
+    # shipped rendering raw key names ("composite.assets.title") while both
+    # dictionaries looked perfectly healthy to the check above - the keys were
+    # there, and only lookup() disagreed about how to spell them. So run every
+    # key the UI asks for through the bundle's own i18n.js.
+    _check_i18n_resolves(static / "i18n")
+
     # Machine config and, worse, a live login cookie must never ship.
     for name in ("app_settings.json", ".cloud_session.json", ".env"):
         leaked = list(dist.rglob(name))
@@ -90,6 +97,30 @@ def inspect_bundle(dist: Path) -> Path:
     size = sum(f.stat().st_size for f in dist.rglob("*") if f.is_file())
     print(f"  bundle size: {size / 1024 ** 3:.2f} GB")
     return root
+
+
+def _check_i18n_resolves(dict_dir: Path) -> None:
+    """Resolve every key the UI uses against the bundled dictionaries."""
+    script = Path(__file__).parent / "check_i18n.mjs"
+    if not script.is_file():
+        check("i18n keys resolve", False, "scripts/check_i18n.mjs missing")
+        return
+    try:
+        r = subprocess.run(
+            ["node", str(script), str(dict_dir)],
+            capture_output=True, text=True, timeout=120,
+            cwd=str(Path(__file__).resolve().parent.parent),
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        # node is a build-time dependency (Vite), but a bundle can be verified
+        # on a machine that only has Python. Say so rather than failing.
+        print(f"  [SKIP] i18n keys resolve  -- node unavailable ({e})")
+        return
+    summary = " / ".join(
+        line.strip() for line in r.stdout.splitlines() if "resolve" in line
+    )
+    check("i18n keys resolve in every language", r.returncode == 0,
+          summary or (r.stdout + r.stderr).strip()[:200])
 
 
 def make_media(ff: str, media: Path) -> None:

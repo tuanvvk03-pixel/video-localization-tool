@@ -1,4 +1,4 @@
-.PHONY: clean test test-pytest install install-dev desktop desktop-native install-desktop build-desktop preflight doctor doctor-download doctor-render doctor-ocr
+.PHONY: clean test test-pytest install install-dev desktop desktop-native install-desktop build-desktop check-i18n preflight doctor doctor-download doctor-render doctor-ocr
 
 # Remove __pycache__, *.pyc, caches, run.log (does not delete workspace/jobs).
 clean:
@@ -48,8 +48,14 @@ desktop-native:
 install-desktop:
 	python -m pip install -r engine/requirements-desktop.txt
 
+# Every key the UI asks for must resolve, in every language, through the real
+# i18n.js. The composite screen once shipped rendering raw key names because the
+# dictionaries were fine and only lookup() disagreed with them.
+check-i18n:
+	node scripts/check_i18n.mjs
+
 # Build the distributable via PyInstaller (writes dist/VLTool/).
-build-desktop:
+build-desktop: check-i18n
 	python scripts/fetch_build_binaries.py
 	python -m PyInstaller packaging/vltool.spec --noconfirm
 	python scripts/verify_desktop_build.py
