@@ -910,5 +910,14 @@
   "composite.key.strength": "Độ mạnh tách nền",
   "composite.key.strength.hint": "Thấp = an toàn, giữ được tóc và quần áo tối. Tăng nếu còn sót viền đen.",
   "composite.key.strength.risk": "⚠ Mức này có thể ăn mất tóc và quần áo màu tối",
-  "composite.encoder.faster": "⚡ Máy này chạy được {enc} — nhanh hơn nhiều so với libx264. Bấm để đổi."
+  "composite.encoder.faster": "⚡ Máy này chạy được {enc} — nhanh hơn nhiều so với libx264. Bấm để đổi.",
+  "composite.voices.empty": "Để trống nếu muốn dùng tiếng của video nền — độ dài video sẽ theo video nền.",
+  "composite.bgGain": "Tiếng của video nền",
+  "composite.bgGain.off": "tắt",
+  "composite.bgGain.hint.off": "Đang bỏ tiếng gốc của video nền. Kéo lên nếu muốn giữ.",
+  "composite.bgGain.hint.on": "Tiếng gốc của video nền được giữ lại và trộn cùng sound/nhạc nền.",
+  "composite.edgeClean": "Làm sạch viền",
+  "composite.edgeClean.on": "bật",
+  "composite.edgeClean.off": "tắt",
+  "composite.edgeClean.hint": "Co viền vào để cắt bỏ vệt đen còn sót quanh tóc và vai. Tăng nếu vẫn thấy viền."
 }

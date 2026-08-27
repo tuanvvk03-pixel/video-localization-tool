@@ -1,12 +1,12 @@
-import { U as we, i as N, l as o, T as Pe, t as l, q as Ae, G as Te, a as v, h as e, n as g, j as n, k as Re, f as yt, p as Me, w as Ce, x as Ee, g as i, b as Ne, s as Zt, c as w, e as Bt, u as f, o as J, r as De, V as Le, A as Be } from "./chunks/api-BzdV0qxR.js";
-import { o as Fe } from "./chunks/index-client-_2_e1uOQ.js";
-import { e as te, i as ee } from "./chunks/each-CMR4hPx-.js";
-import { p as Rt, r as Ve } from "./chunks/props-EyHmyK1O.js";
-import { s as We } from "./chunks/events-DP2bo4MW.js";
-import { s as re, B as ft } from "./chunks/Button-XuVfoDwU.js";
-import { S as Ft } from "./chunks/StatusBadge-UsGY6tqd.js";
-import { P as Je } from "./chunks/ProgressBar-D3SaZfaY.js";
-import { s as ze } from "./chunks/screen-BAcI_OdJ.js";
+import { U as we, i as N, l as o, T as Pe, t as l, q as Ae, D as Te, a as v, h as e, n as g, j as n, k as Re, f as yt, p as Me, w as Ce, x as Ee, g as i, b as Ne, s as Zt, c as w, e as Bt, u as f, o as J, r as De, V as Le, A as Be } from "./chunks/api-BHDh8h_x.js";
+import { o as Fe } from "./chunks/index-client-Cqwly9c_.js";
+import { e as te, i as ee } from "./chunks/each-I7QoLX3M.js";
+import { p as Rt, r as Ve } from "./chunks/props-BVy4g3aG.js";
+import { s as We } from "./chunks/events-CN_ICA2v.js";
+import { s as re, B as ft } from "./chunks/Button-DjamclL8.js";
+import { S as Ft } from "./chunks/StatusBadge-CLUFPWkK.js";
+import { P as Je } from "./chunks/ProgressBar-DHN1nyL3.js";
+import { s as ze } from "./chunks/screen-Bs7_6MHT.js";
 var Ie = /* @__PURE__ */ new Set([
   "$$slots",
   "$$events",
@@ -16,10 +16,10 @@ var Ie = /* @__PURE__ */ new Set([
   "bodyClass",
   "headerRight",
   "children"
-]), Ue = g('<div class="card-title"> </div>'), qe = g('<div class="card-sub"> </div>'), Oe = g('<div class="card-header"><div><!> <!></div> <!></div>'), Ge = g("<div><!> <div><!></div></div>");
+]), Ue = g('<div class="card-title"> </div>'), qe = g('<div class="card-sub"> </div>'), Oe = g('<div class="card-header"><div><!> <!></div> <!></div>'), Ke = g("<div><!> <div><!></div></div>");
 function Tt(Mt, M) {
   let b = Rt(M, "title", 3, ""), a = Rt(M, "sub", 3, ""), c = Rt(M, "bodyClass", 3, ""), C = Ve(M, Ie);
-  var gt = Ge();
+  var gt = Ke();
   we(gt, () => ({ class: "card", ...C }));
   var bt = e(gt);
   {
@@ -63,7 +63,7 @@ function Tt(Mt, M) {
   var kt = o(bt, 2), s = e(kt);
   re(s, () => M.children ?? Pe), l(() => Ae(kt, 1, Te(c() ? `card-body ${c()}` : "card-body"))), v(Mt, gt);
 }
-var Ke = g('<div class="error-banner" data-testid="render-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), He = g('<div class="card" data-testid="render-empty"><div class="empty-card"><div class="empty-icon">▶</div> <h3> </h3> <p> </p></div></div>'), Ye = g('<div class="card" data-testid="render-loading"><div class="empty-card"><div class="empty-icon">…</div> <h3> </h3> <p> </p></div></div>'), Qe = g('<div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div>'), Xe = g('<div class="info-banner"> </div>'), Ze = g('<div class="meta-empty"> </div>'), tr = g('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!></div></div>'), er = g('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!></div></div>'), ae = g("<!> <!>", 1), rr = g('<div class="small-muted"> </div>'), ar = g('<div class="artifact-list"><!></div> <div class="toolbar"><!> <!> <!></div> <!>', 1), sr = g('<video class="render-preview-video" controls="" preload="metadata"></video>', 2), ir = g('<div class="thumb render-thumb"></div>'), nr = g('<!> <div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div> <div class="toolbar" style="margin-top:16px"><!></div>', 1), or = g('<div class="section-block"><div style="font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div> <!> <div class="small-muted" style="margin-top:8px"> </div></div>'), dr = g('<div class="screen stack" data-testid="render-screen"><!> <!> <div class="grid-2"><div class="stack"><!></div> <div class="stack"><!> <!></div></div></div>');
+var Ge = g('<div class="error-banner" data-testid="render-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), He = g('<div class="card" data-testid="render-empty"><div class="empty-card"><div class="empty-icon">▶</div> <h3> </h3> <p> </p></div></div>'), Ye = g('<div class="card" data-testid="render-loading"><div class="empty-card"><div class="empty-icon">…</div> <h3> </h3> <p> </p></div></div>'), Qe = g('<div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div>'), Xe = g('<div class="info-banner"> </div>'), Ze = g('<div class="meta-empty"> </div>'), tr = g('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!> <!></div></div>'), er = g('<div class="artifact"><div><div class="artifact-name"> </div> <small> </small></div> <!> <div class="toolbar"><!></div></div>'), ae = g("<!> <!>", 1), rr = g('<div class="small-muted"> </div>'), ar = g('<div class="artifact-list"><!></div> <div class="toolbar"><!> <!> <!></div> <!>', 1), sr = g('<video class="render-preview-video" controls="" preload="metadata"></video>', 2), ir = g('<div class="thumb render-thumb"></div>'), nr = g('<!> <div class="kv"><div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div> <div class="item"><div class="k"> </div><div class="v"> </div></div></div> <div class="toolbar" style="margin-top:16px"><!></div>', 1), or = g('<div class="section-block"><div style="font-weight:800"> </div> <div class="small-muted" style="margin-top:6px"> </div> <!> <div class="small-muted" style="margin-top:8px"> </div></div>'), dr = g('<div class="screen stack" data-testid="render-screen"><!> <!> <div class="grid-2"><div class="stack"><!></div> <div class="stack"><!> <!></div></div></div>');
 function cr(Mt, M) {
   Me(M, !0);
   let b = Rt(M, "ctx", 7);
@@ -352,14 +352,14 @@ function cr(Mt, M) {
     const t = s.status?.voice_edited ? s.progress?.lifecycle || "queued" : "blocked", r = t === "blocked" ? a("status.needs_review") : a(`status.${t}`) || t;
     return { kind: t === "idle" ? "queued" : t, text: r };
   }
-  const Gt = f(() => !!s.status?.voice_edited), Kt = f(() => s.artifacts.filter((t) => t.rel_path && gt.includes(t.rel_path))), wt = f(() => s.artifacts.find((t) => t.rel_path === "artifacts/render/final.mp4" && t.exists) || null), pe = f(() => i(wt) ? Ut(i(wt).rel_path, Number(i(wt).modified_unix) || 0) : ""), Ht = f(() => Math.max(0, Math.min(100, Number(s.progress?.overall_percent) || 0))), Yt = f(me);
+  const Kt = f(() => !!s.status?.voice_edited), Gt = f(() => s.artifacts.filter((t) => t.rel_path && gt.includes(t.rel_path))), wt = f(() => s.artifacts.find((t) => t.rel_path === "artifacts/render/final.mp4" && t.exists) || null), pe = f(() => i(wt) ? Ut(i(wt).rel_path, Number(i(wt).modified_unix) || 0) : ""), Ht = f(() => Math.max(0, Math.min(100, Number(s.progress?.overall_percent) || 0))), Yt = f(me);
   Ee(() => {
     c(), Et();
   });
   var Qt = ae(), Xt = yt(Qt);
   {
     var ge = (t) => {
-      var r = Ke(), d = e(r), _ = e(d), m = o(d, 2), I = e(m);
+      var r = Ge(), d = e(r), _ = e(d), m = o(d, 2), I = e(m);
       l(() => {
         n(_, i(xt)), n(I, i(et));
       }), v(t, r);
@@ -402,10 +402,10 @@ function cr(Mt, M) {
               },
               bodyClass: "stack",
               children: (D, L) => {
-                var R = Qe(), O = e(R), G = e(O), K = e(G), H = o(G), at = e(H), Y = o(O, 2), st = e(Y), it = e(st), pt = o(st), p = e(pt), $ = o(Y, 2), x = e($), j = e(x), B = o(x), h = e(B), F = o($, 2), V = e(F), Q = e(V), X = o(V), vt = e(X), lt = o(F, 2), Z = e(lt), nt = e(Z), _t = o(Z), u = e(_t);
+                var R = Qe(), O = e(R), K = e(O), G = e(K), H = o(K), at = e(H), Y = o(O, 2), st = e(Y), it = e(st), pt = o(st), p = e(pt), $ = o(Y, 2), x = e($), j = e(x), B = o(x), h = e(B), F = o($, 2), V = e(F), Q = e(V), X = o(V), vt = e(X), lt = o(F, 2), Z = e(lt), nt = e(Z), _t = o(Z), u = e(_t);
                 l(
                   (P, y, S, W, tt, ut, Lt, $e, je, Se) => {
-                    n(K, P), n(at, y), n(it, S), n(p, W), n(j, tt), n(h, ut), n(Q, Lt), n(vt, $e), n(nt, je), n(u, Se);
+                    n(G, P), n(at, y), n(it, S), n(p, W), n(j, tt), n(h, ut), n(Q, Lt), n(vt, $e), n(nt, je), n(u, Se);
                   },
                   [
                     () => a("render.summary_source_language"),
@@ -466,12 +466,12 @@ function cr(Mt, M) {
           children: (ct, D) => {
             var L = ar(), R = yt(L), O = e(R);
             {
-              var G = (p) => {
+              var K = (p) => {
                 var $ = Ze(), x = e($);
                 l((j) => n(x, j), [() => a("render.artifacts_empty")]), v(p, $);
-              }, K = (p) => {
+              }, G = (p) => {
                 var $ = ae(), x = yt($);
-                te(x, 17, () => i(Kt), ee, (B, h) => {
+                te(x, 17, () => i(Gt), ee, (B, h) => {
                   const F = f(() => fe(i(h)));
                   var V = tr(), Q = e(V), X = e(Q), vt = e(X), lt = o(X, 2), Z = e(lt), nt = o(Q, 2);
                   Ft(nt, {
@@ -562,12 +562,12 @@ function cr(Mt, M) {
                 }), v(p, $);
               };
               N(O, (p) => {
-                !i(Kt).length && !s.extras.length ? p(G) : p(K, -1);
+                !i(Gt).length && !s.extras.length ? p(K) : p(G, -1);
               });
             }
             var H = o(R, 2), at = e(H);
             {
-              let p = f(() => !!s.busyAction || !i(Gt));
+              let p = f(() => !!s.busyAction || !i(Kt));
               ft(at, {
                 variant: "strong",
                 get disabled() {
@@ -606,7 +606,7 @@ function cr(Mt, M) {
                 l((j) => n(x, j), [() => a("render.locked_hint_export")]), v(p, $);
               };
               N(it, (p) => {
-                i(Gt) || p(pt);
+                i(Kt) || p(pt);
               });
             }
             v(ct, L);
@@ -638,7 +638,7 @@ function cr(Mt, M) {
                 i(wt) ? u(R) : u(O, -1);
               });
             }
-            var G = o(L, 2), K = e(G), H = e(K), at = e(H), Y = o(H), st = e(Y), it = o(K, 2), pt = e(it), p = e(pt), $ = o(pt), x = e($), j = o(it, 2), B = e(j), h = e(B), F = o(B), V = e(F), Q = o(j, 2), X = e(Q), vt = e(X), lt = o(X), Z = e(lt), nt = o(G, 2), _t = e(nt);
+            var K = o(L, 2), G = e(K), H = e(G), at = e(H), Y = o(H), st = e(Y), it = o(G, 2), pt = e(it), p = e(pt), $ = o(pt), x = e($), j = o(it, 2), B = e(j), h = e(B), F = o(B), V = e(F), Q = o(j, 2), X = e(Q), vt = e(X), lt = o(X), Z = e(lt), nt = o(K, 2), _t = e(nt);
             ft(_t, {
               variant: "primary",
               onclick: E,
@@ -677,17 +677,17 @@ function cr(Mt, M) {
             return i(T);
           },
           children: (q, ct) => {
-            var D = or(), L = e(D), R = e(L), O = o(L, 2), G = e(O), K = o(O, 2);
-            Je(K, {
+            var D = or(), L = e(D), R = e(L), O = o(L, 2), K = e(O), G = o(O, 2);
+            Je(G, {
               get percent() {
                 return i(Ht);
               },
               style: "margin-top:14px"
             });
-            var H = o(K, 2), at = e(H);
+            var H = o(G, 2), at = e(H);
             l(
               (Y, st, it) => {
-                n(R, Y), n(G, st), n(at, it);
+                n(R, Y), n(K, st), n(at, it);
               },
               [
                 () => s.progress?.current_stage_label || a("render.current_idle"),

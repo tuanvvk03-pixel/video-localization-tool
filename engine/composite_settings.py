@@ -63,6 +63,21 @@ KEY_COLOURS = {"black": "0x000000", "green": "0x00FF00"}
 DEFAULT_KEY_SIMILARITY = 0.02
 DEFAULT_KEY_BLEND = 0.01
 
+# Edge cleanup, applied to the alpha channel only after the key.
+#
+# A tight key and a clean silhouette pull in opposite directions and cannot both
+# come from a threshold. Near-black pixels are ambiguous by colour alone - matte
+# or dark clothing - so loosening the key to swallow the anti-aliased rim also
+# swallows a black top (measured: it vanished entirely, background showing
+# through the torso). Keeping the key tight preserves the top but leaves that rim
+# as a dark outline around hair and shoulders.
+#
+# The way out is spatial, not chromatic: classify with the tight key, then pull
+# the alpha edge inward past the rim and feather what remains. erosion/gblur are
+# restricted to the alpha plane so the colour is untouched.
+DEFAULT_KEY_CHOKE = 1        # erosion passes; 0 disables
+DEFAULT_KEY_FEATHER = 1.2    # gblur sigma on alpha; 0 disables
+
 DEFAULT_LOGO_SCALE = 0.15
 DEFAULT_LOGO_OPACITY = 1.0
 DEFAULT_LOGO_MARGIN_X = 0.03
@@ -70,6 +85,11 @@ DEFAULT_LOGO_MARGIN_Y = 0.03
 
 # Audio mix. Gains are in dB so "leave it alone" is 0.0 and the UI can show a
 # familiar fader; the ffmpeg volume filter takes them verbatim as "<n>dB".
+# The background video's own audio. Muted by default because the usual creative
+# is narrated, but a batch that has no voice-over at all wants the source audio
+# kept - so it is a level, not a switch.
+DEFAULT_BACKGROUND_GAIN_DB = -60.0
+
 DEFAULT_VOICE_GAIN_DB = 0.0
 # -14 dB puts the music at 1/5 the voice-over's amplitude, which is the ratio
 # that reads as "clearly there but never competing" on an ad creative. Measured,
@@ -235,6 +255,14 @@ def normalize_composite_settings(raw: Any) -> dict[str, Any]:
         data.get("overlay_key_blend"), lo=0.0, hi=1.0,
         default=DEFAULT_KEY_BLEND, field="overlay_key_blend",
     )
+    out["overlay_key_choke"] = _clamp_int(
+        data.get("overlay_key_choke"), lo=0, hi=4,
+        default=DEFAULT_KEY_CHOKE, field="overlay_key_choke",
+    )
+    out["overlay_key_feather"] = _clamp_float(
+        data.get("overlay_key_feather"), lo=0.0, hi=4.0,
+        default=DEFAULT_KEY_FEATHER, field="overlay_key_feather",
+    )
 
     # Logo overlay.
     out["logo_anchor"] = _anchor(
@@ -258,6 +286,10 @@ def normalize_composite_settings(raw: Any) -> dict[str, Any]:
     )
 
     # Audio mix.
+    out["background_gain_db"] = _clamp_float(
+        data.get("background_gain_db"), lo=MIN_GAIN_DB, hi=MAX_GAIN_DB,
+        default=DEFAULT_BACKGROUND_GAIN_DB, field="background_gain_db",
+    )
     out["voice_gain_db"] = _clamp_float(
         data.get("voice_gain_db"), lo=MIN_GAIN_DB, hi=MAX_GAIN_DB,
         default=DEFAULT_VOICE_GAIN_DB, field="voice_gain_db",
@@ -274,10 +306,8 @@ def normalize_composite_settings(raw: Any) -> dict[str, Any]:
         data.get("tail_padding_sec"), lo=0.0, hi=MAX_TAIL_PADDING_SEC,
         default=DEFAULT_TAIL_PADDING_SEC, field="tail_padding_sec",
     )
-    # Background video audio is always discarded — the brief says the source
-    # video is muted — but keep it switchable for the odd creative that wants it.
-    out["mute_background"] = bool(data.get("mute_background", True))
-    out["mute_overlay"] = bool(data.get("mute_overlay", True))
+    # Note: the presenter clip's audio is never used. It is a silent cut-out by
+    # construction, and mixing it in would double any voice baked into it.
 
     # Encode.
     group_by = str(data.get("group_by") or DEFAULT_GROUP_BY).strip()

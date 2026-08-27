@@ -1,6 +1,6 @@
-import { d as P, p as W, x as q, l as i, h as n, i as z, t as f, g as a, j as c, r as C, m as F, a as h, b as S, s as b, e as s, c as T, n as x } from "./chunks/api-BzdV0qxR.js";
-import { a as $ } from "./chunks/css-C5vgOrA3.js";
-import { s as A } from "./chunks/screen-BAcI_OdJ.js";
+import { d as P, p as W, x as q, l as i, h as n, i as z, t as f, g as a, j as c, r as C, m as F, a as h, b as S, s as b, e as s, c as T, n as x } from "./chunks/api-BHDh8h_x.js";
+import { a as $ } from "./chunks/css-IgzDhIH7.js";
+import { s as A } from "./chunks/screen-Bs7_6MHT.js";
 var B = x('<p class="muted svelte-1ha78o2"> </p>'), E = x('<section class="next-demo svelte-1ha78o2"><h2>Svelte foundation — live</h2> <p class="muted svelte-1ha78o2">This screen is compiled from <code>frontend/src/screens/Demo.svelte</code> and mounted by the legacy router via the <code>mount/unmount</code> bridge.</p> <div class="row svelte-1ha78o2"><button> </button> <span class="badge svelte-1ha78o2"> </span></div> <!></section>');
 const G = {
   hash: "svelte-1ha78o2",

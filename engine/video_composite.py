@@ -46,6 +46,10 @@ from engine.composite_settings import (
 # whole window with a worker held idle.
 DEFAULT_STALL_AFTER_SEC = 30.0
 
+# A gain at or below this counts as "off" and the source is left out of the mix
+# entirely, rather than mixed in at an inaudible level.
+MUTED_GAIN_DB = -59.9
+
 _AR = 48000  # audio sample rate for the mix
 _ACH = "stereo"
 _ANORM = f"aresample={_AR},aformat=sample_fmts=fltp:channel_layouts={_ACH}"
@@ -173,6 +177,13 @@ def probe_alpha_source(ffprobe: str, path: Path) -> tuple[bool, str | None]:
     return carries_alpha, decoder
 
 
+def _has_audio_stream(ffprobe: str, path: Path) -> bool:
+    body = _probe_json(
+        ffprobe, ["-select_streams", "a:0", "-show_entries", "stream=index"], path
+    )
+    return bool(body.get("streams"))
+
+
 def has_alpha(ffprobe: str, path: Path) -> bool:
     """True when the clip carries an alpha channel. See probe_alpha_source."""
     carries, _decoder = probe_alpha_source(ffprobe, path)
@@ -282,7 +293,7 @@ def _run_watched(
 def build_composite_command(
     *,
     background: Path,
-    voice: Path,
+    voice: Path | None,
     out_path: Path,
     settings: dict[str, Any],
     ffmpeg: str,
@@ -295,6 +306,7 @@ def build_composite_command(
     bgm: Path | None = None,
     overlay_decoder: str | None = None,
     key_colour: str | None = None,
+    background_has_audio: bool = False,
 ) -> list[str]:
     """Assemble the full ffmpeg argv for one composite.
 
@@ -329,9 +341,11 @@ def build_composite_command(
         input_args += ["-loop", "1", "-i", str(logo)]
         idx += 1
 
-    i_voice = idx
-    input_args += ["-i", str(voice)]
-    idx += 1
+    i_voice: int | None = None
+    if voice is not None:
+        i_voice = idx
+        input_args += ["-i", str(voice)]
+        idx += 1
 
     i_bgm: int | None = None
     if bgm is not None:
@@ -359,6 +373,17 @@ def build_composite_command(
             similarity = float(settings["overlay_key_similarity"])
             blend = float(settings["overlay_key_blend"])
             ov_chain += f",colorkey={key_colour}:{similarity:.4f}:{blend:.4f}"
+            # Pull the alpha edge in past the anti-aliased rim the tight key
+            # leaves behind, then soften what remains. Both are restricted to
+            # the alpha plane (threshold0..2=0, planes=8) so colour is untouched
+            # - loosening the key instead would delete dark clothing.
+            choke = int(settings.get("overlay_key_choke") or 0)
+            for _ in range(choke):
+                ov_chain += (",erosion=threshold0=0:threshold1=0"
+                             ":threshold2=0:threshold3=255")
+            feather = float(settings.get("overlay_key_feather") or 0.0)
+            if feather > 1e-6:
+                ov_chain += f",gblur=sigma={feather:.3f}:steps=1:planes=8"
         if ov_opacity < 1.0 - 1e-6:
             ov_chain += f",colorchannelmixer=aa={ov_opacity:.4f}"
         chains.append(f"[{i_ov}:v]{ov_chain}[ov]")
@@ -389,13 +414,27 @@ def build_composite_command(
     chains.append(f"[{cur}]{','.join(vtail)}[v]")
 
     # --- audio -------------------------------------------------------------
-    voice_gain = float(settings["voice_gain_db"])
-    tail_pad = float(settings.get("tail_padding_sec") or 0.0)
-    voice_chain = f"{_ANORM},volume={voice_gain:.4f}dB"
-    if tail_pad > 1e-6:
-        # Silence after the last word; amix's duration=first then spans it too.
-        voice_chain += f",apad=pad_dur={tail_pad:.6f}"
-    chains.append(f"[{i_voice}:a]{voice_chain}[avoice]")
+    # Three optional sources - the background video's own track, the voice-over,
+    # and the music bed - mixed at the levels the user dialled in. Any of them
+    # may be absent: a batch with no voice-over that keeps the source audio is
+    # just as valid as a narrated one.
+    parts: list[str] = []
+
+    bg_gain = float(settings["background_gain_db"])
+    if background_has_audio and bg_gain > MUTED_GAIN_DB:
+        chains.append(f"[{i_bg}:a]{_ANORM},volume={bg_gain:.4f}dB[abgv]")
+        parts.append("[abgv]")
+
+    if i_voice is not None:
+        voice_gain = float(settings["voice_gain_db"])
+        tail_pad = float(settings.get("tail_padding_sec") or 0.0)
+        voice_chain = f"{_ANORM},volume={voice_gain:.4f}dB"
+        if tail_pad > 1e-6:
+            # Silence after the last word, so amix's duration=first spans it.
+            voice_chain += f",apad=pad_dur={tail_pad:.6f}"
+        chains.append(f"[{i_voice}:a]{voice_chain}[avoice]")
+        # The voice leads so amix's duration=first keys off the master clock.
+        parts.insert(0, "[avoice]")
 
     if i_bgm is not None:
         bgm_gain = float(settings["bgm_gain_db"])
@@ -405,11 +444,19 @@ def build_composite_command(
             fade = min(fade, duration)
             bgm_chain += f",afade=t=out:st={max(0.0, duration - fade):.6f}:d={fade:.6f}"
         chains.append(f"[{i_bgm}:a]{bgm_chain}[abgm]")
-        # normalize=0 keeps the gains the user dialled in; the default would
-        # silently halve both tracks. (ffmpeg >= 4.4)
-        chains.append("[avoice][abgm]amix=inputs=2:duration=first:normalize=0[a]")
+        parts.append("[abgm]")
+
+    if not parts:
+        # Every source muted or absent. Still emit a track: a video with no audio
+        # stream is rejected or silently re-encoded by several ad platforms.
+        chains.append(f"anullsrc=r={_AR}:cl={_ACH},atrim=duration={duration:.6f}[a]")
+    elif len(parts) == 1:
+        chains.append(f"{parts[0]}anull[a]")
     else:
-        chains.append("[avoice]anull[a]")
+        # normalize=0 keeps the dialled-in gains; the default would silently
+        # divide every track by the number of inputs. (ffmpeg >= 4.4)
+        chains.append("".join(parts)
+                      + f"amix=inputs={len(parts)}:duration=first:normalize=0[a]")
 
     filter_complex = ";".join(chains)
 
@@ -439,7 +486,7 @@ def build_composite_command(
 def render_composite(
     *,
     background: str | Path,
-    voice: str | Path,
+    voice: str | Path | None,
     out_path: str | Path,
     ffmpeg: str,
     ffprobe: str,
@@ -457,7 +504,7 @@ def render_composite(
     cfg = normalize_composite_settings(settings or {})
 
     bg = Path(background)
-    vo = Path(voice)
+    vo = Path(voice) if voice else None
     out = Path(out_path)
     ov = Path(overlay) if overlay else None
     lg = Path(logo) if logo else None
@@ -470,11 +517,34 @@ def render_composite(
         if p is not None and not p.is_file():
             raise VideoCompositeError(f"{label} not found: {p}")
 
-    # The voice-over is the master clock.
-    voice_dur = probe_audio_duration(ffprobe, vo)
-    duration = voice_dur + float(cfg.get("tail_padding_sec") or 0.0)
+    bg_w, bg_h, bg_fps, bg_dur = probe_video(ffprobe, bg)
 
-    bg_w, bg_h, bg_fps, _bg_dur = probe_video(ffprobe, bg)
+    # The voice-over is the master clock when there is one. Without it the
+    # background's own length is the only honest answer: every other input is
+    # looped indefinitely, so anything else would either cut the background
+    # mid-way or repeat it for no reason.
+    if vo is not None:
+        voice_dur = probe_audio_duration(ffprobe, vo)
+        duration = voice_dur + float(cfg.get("tail_padding_sec") or 0.0)
+    else:
+        voice_dur = 0.0
+        duration = bg_dur + float(cfg.get("tail_padding_sec") or 0.0)
+        if duration <= 0.05:
+            raise VideoCompositeError(
+                f"No voice-over given and {bg.name} has no usable duration, so "
+                "there is nothing to set the video length from."
+            )
+
+    # Only probed when it could actually be heard, to save a subprocess per render.
+    background_has_audio = False
+    if float(cfg["background_gain_db"]) > MUTED_GAIN_DB:
+        background_has_audio = _has_audio_stream(ffprobe, bg)
+        if not background_has_audio:
+            warnings_bg = f"{bg.name} has no audio track, so its level has no effect."
+        else:
+            warnings_bg = ""
+    else:
+        warnings_bg = ""
     if "output_width" in cfg and "output_height" in cfg:
         target_w, target_h = int(cfg["output_width"]), int(cfg["output_height"])
     else:
@@ -482,6 +552,8 @@ def render_composite(
     fps = float(cfg.get("output_fps") or bg_fps)
 
     warnings: list[str] = []
+    if warnings_bg:
+        warnings.append(warnings_bg)
     overlay_decoder: str | None = None
     key_mode = str(cfg["overlay_key"])
     key_colour: str | None = None
@@ -514,7 +586,7 @@ def render_composite(
         background=bg, voice=vo, out_path=out, settings=cfg, ffmpeg=ffmpeg,
         target_w=target_w, target_h=target_h, fps=fps, duration=duration,
         overlay=ov, logo=lg, bgm=bg_music, overlay_decoder=overlay_decoder,
-        key_colour=key_colour,
+        key_colour=key_colour, background_has_audio=background_has_audio,
     )
 
     # Child output goes to temp FILES, never pipes. A batch runs several ffmpeg
@@ -553,6 +625,7 @@ def render_composite(
         "output_path": str(out.resolve()),
         "duration_sec": round(duration, 3),
         "voice_duration_sec": round(voice_dur, 3),
+        "duration_source": "voice-over" if vo is not None else "background",
         "width": target_w,
         "height": target_h,
         "fps": round(fps, 3),

@@ -51,12 +51,13 @@ class CompositeJob:
     index: int
     background: Path
     overlay: Path | None
-    voice: Path
+    voice: Path | None
     out_path: Path
 
     def label(self) -> str:
         ov = self.overlay.stem if self.overlay else "no-presenter"
-        return f"{self.background.stem[:18]} x {ov} x {self.voice.stem}"
+        vo = self.voice.stem if self.voice else "no-voice"
+        return f"{self.background.stem[:18]} x {ov} x {vo}"
 
 
 @dataclass
@@ -159,7 +160,7 @@ def resolve_max_workers(requested: int | None) -> int:
 def plan_batch(
     *,
     background: str | Path,
-    voices: str | Path | Iterable[str | Path],
+    voices: str | Path | Iterable[str | Path] | None,
     out_dir: str | Path,
     overlays: str | Path | Iterable[str | Path] | None = None,
     logo: str | Path | None = None,
@@ -186,7 +187,16 @@ def plan_batch(
         bgm, allowed_exts=ALLOWED_BGM_EXTS, label="Background music", required=False
     )
 
-    voice_files = _collect(voices, allowed_exts=ALLOWED_VOICE_EXTS, label="voice-over")
+    # No voice-over is a valid batch: the background's own audio can carry the
+    # video, and its length then sets the duration. One None stands in for the
+    # single "no voice" combination so the product below stays one shape.
+    voice_files: list[Path | None]
+    if voices in (None, "") or (isinstance(voices, (list, tuple)) and not voices):
+        voice_files = [None]
+    else:
+        voice_files = list(
+            _collect(voices, allowed_exts=ALLOWED_VOICE_EXTS, label="voice-over")
+        )
     overlay_files: list[Path | None]
     if overlays in (None, ""):
         overlay_files = [None]
@@ -221,7 +231,7 @@ def plan_batch(
                 # The component a folder is named after is dropped from the
                 # filename: "Arabic/0816-1.mp4" beats "Arabic/0816-1__Arabic.mp4".
                 folder = dest
-                if group_by == "voice":
+                if group_by == "voice" and vo is not None:
                     folder = dest / _safe_stem(vo.name, max_len=40)
                 elif group_by == "background":
                     folder = dest / _safe_stem(bg.name, max_len=40)
@@ -230,7 +240,8 @@ def plan_batch(
                     _safe_stem(bg.name, max_len=20)
                     if (multi_bg and group_by != "background") else "",
                     _safe_stem(ov.name, max_len=30) if ov else "",
-                    _safe_stem(vo.name, max_len=30) if group_by != "voice" else "",
+                    _safe_stem(vo.name, max_len=30)
+                    if (vo is not None and group_by != "voice") else "",
                 ) if p]
                 base = "__".join(stem_parts) or f"composite_{i + 1:03d}"
                 name = base

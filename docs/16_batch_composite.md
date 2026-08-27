@@ -57,9 +57,30 @@ workspace: a batch is described entirely by the asset paths you hand it.
    audio = voice-over  +  looped BGM
 ```
 
+## Everything except a background is optional
+
+Only the background video is required. Presenter clip, voice-over, logo and music
+can each be left out, and the batch adapts:
+
+| Left out | What happens |
+|---|---|
+| voice-over | the background's own length sets the duration, and its audio can carry the video (see below). Grouping by voice falls back to flat. |
+| presenter | background + logo only |
+| logo / music | simply not drawn / not mixed |
+
+The audio mix takes whatever exists - background track, voice-over, music - at
+the levels set for each. `background_gain_db` defaults to `-60` (left out
+entirely) because the usual creative is narrated, but it is a level rather than a
+switch: raise it to keep the source audio, which is the point of a batch that has
+no voice-over at all. If every source is off, a silent track is still generated -
+several ad platforms reject or silently re-encode a video with no audio stream.
+
 ## Duration policy
 
-**The voice-over is the master clock.** Its length decides the output length.
+**The voice-over is the master clock** when there is one. Its length decides the
+output length. Without a voice-over the background's own length is used: every
+other input loops indefinitely, so anything else would either cut the background
+mid-way or repeat it for no reason.
 
 Background and presenter clips are looped with `-stream_loop -1` and cut by the
 output `-t`, so a 5s background under a 12.5s voice-over simply repeats — the
@@ -87,6 +108,28 @@ usually exported flattened onto solid black. Both shapes are handled:
   failure mode.
 - `none` — trust the embedded alpha only.
 - `black` / `green` / `#RRGGBB` — key that colour.
+
+### Why the key is tight *and* the edge is cleaned separately
+
+A tight key and a clean silhouette cannot both come from a threshold, because a
+near-black pixel is ambiguous by colour alone - matte, or dark clothing. Measured
+both ways on the same clip:
+
+| | black top | dark hair rim |
+|---|---|---|
+| loose key (0.01 / 0.12) | **deleted** - background visible through the torso | clean |
+| tight key (0.02 / 0.01) | solid | **dark outline** around hair and shoulders |
+
+A premultiplied-alpha reconstruction was tried too (alpha from the max channel,
+then `unpremultiply`, which is mathematically correct for content composited over
+black) and failed the same way as the loose key: it makes genuinely dark parts of
+the subject semi-transparent.
+
+So the classification stays chromatic and tight, and the rim is removed
+*spatially* afterwards: `overlay_key_choke` erodes the alpha edge inward past the
+rim, `overlay_key_feather` softens what is left. Both are restricted to the alpha
+plane (`threshold0..2=0`, `planes=8`) so colour is never touched. Set either to 0
+to disable.
 
 `overlay_key_similarity` (default `0.02`) and `overlay_key_blend` (default
 `0.01`) are deliberately tight. colorkey keys a pixel when

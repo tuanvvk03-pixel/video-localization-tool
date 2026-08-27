@@ -1,11 +1,11 @@
-import { d as xl, p as dl, w as re, s as m, x as gl, i as h, g as r, l as t, h as e, t as x, j as a, D as ds, E as _l, m as $, e as c, y as Fe, a as p, b as ml, u as H, F as ul, c as V, o as wl, q as je, G as bl, n as d, A as fl, f as sr, k as hl, r as yl, v as kl } from "./chunks/api-BzdV0qxR.js";
-import { e as O, i as I } from "./chunks/each-CMR4hPx-.js";
-import { a as $l } from "./chunks/css-C5vgOrA3.js";
-import { b as P, a as zl } from "./chunks/input-BkFfJkk1.js";
-import { p as Dl } from "./chunks/props-EyHmyK1O.js";
-import { s as Sl } from "./chunks/screen-BAcI_OdJ.js";
-var Bl = d('<div class="cx-alert cx-alert--err svelte-wgspxs"><span class="cx-alert__code svelte-wgspxs"> </span> </div>'), Fl = d('<div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div>'), jl = d('<div class="svelte-wgspxs"><span class="svelte-wgspxs">GPU</span><b class="svelte-wgspxs"> </b></div>'), Ml = d('<div><span class="cx-dot svelte-wgspxs"></span> <code class="svelte-wgspxs"> </code> <small class="svelte-wgspxs"> </small></div>'), Wl = d('<div class="cx-specs svelte-wgspxs"><div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div> <div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div> <div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div> <!> <!></div> <div class="cx-enc svelte-wgspxs"></div>', 1), Tl = d('<button class="cx-btn cx-btn--primary svelte-wgspxs"> </button>'), Gl = d('<tr><td class="svelte-wgspxs"><code> </code></td><td class="svelte-wgspxs"> </td><td class="svelte-wgspxs"> </td><td class="svelte-wgspxs"> </td></tr>'), Al = d('<table class="cx-table svelte-wgspxs"><thead><tr><th class="svelte-wgspxs"> </th><th class="svelte-wgspxs"> </th><th class="svelte-wgspxs"> </th><th class="svelte-wgspxs"> </th></tr></thead><tbody></tbody></table>'), Cl = d('<span class="svelte-wgspxs"> </span>'), El = d('<div class="cx-reco svelte-wgspxs"><strong> </strong> <!></div>'), Nl = d('<section class="cx-card cx-machine svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"> </h2> <p class="svelte-wgspxs"> </p></div> <!> <div class="cx-row svelte-wgspxs"><button class="cx-btn svelte-wgspxs"> </button> <!></div> <!> <!></section>'), Ol = d('<button type="button"></button>'), Il = d('<div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0.005" max="0.08" step="0.005"/> <small> </small></div>'), tr = d("<option> </option>"), Pl = d('<button class="cx-tip svelte-wgspxs"> </button>'), Rl = d('<button class="cx-btn cx-btn--danger svelte-wgspxs"> </button>'), ql = d('<button class="cx-ghost svelte-wgspxs"> </button>'), Ul = d('<li class="svelte-wgspxs"><code class="svelte-wgspxs"> </code> <span class="svelte-wgspxs"> </span></li>'), Ll = d('<li class="muted svelte-wgspxs"> </li>'), Xl = d('<div class="cx-plan svelte-wgspxs"><p class="cx-plan__count svelte-wgspxs"> </p> <ul class="svelte-wgspxs"><!> <!></ul></div>'), Hl = d('<p class="cx-note svelte-wgspxs"> </p>'), Vl = d("<span> </span>"), Jl = d('<div class="cx-running svelte-wgspxs"> </div>'), Kl = d('<div class="cx-progress svelte-wgspxs"><div class="cx-progress__bar svelte-wgspxs"><div class="svelte-wgspxs"></div></div> <div class="cx-progress__meta svelte-wgspxs"><b class="svelte-wgspxs"> </b> <span> </span> <!> <span> </span></div> <!></div>'), Ql = d('<div class="cx-alert cx-alert--warn svelte-wgspxs"> </div>'), Yl = d('<div class="cx-alert cx-alert--err svelte-wgspxs"><b> </b> </div>'), Zl = d('<div class="cx svelte-wgspxs"><!> <header class="cx-head svelte-wgspxs"><div><h1 class="svelte-wgspxs"> </h1> <p class="svelte-wgspxs"> </p></div> <button class="cx-ghost svelte-wgspxs"> <!></button></header> <!> <div class="cx-grid svelte-wgspxs"><section class="cx-card svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"><span class="cx-step svelte-wgspxs">1</span> </h2> <p class="svelte-wgspxs"> </p></div> <div class="cx-field svelte-wgspxs"><label for="cx-bg" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-bg" type="text" placeholder="nen.mp4 / thư mục" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button> <button class="svelte-wgspxs"> </button></div> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label for="cx-ai" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-ai" type="text" placeholder="./AI" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button></div> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label for="cx-vo" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-vo" type="text" placeholder="./Sound" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button></div> <small class="cx-accent svelte-wgspxs"> </small></div> <div class="cx-two svelte-wgspxs"><div class="cx-field svelte-wgspxs"><label for="cx-logo" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-logo" type="text" placeholder="logo.png" class="svelte-wgspxs"/> <button class="svelte-wgspxs">…</button></div></div> <div class="cx-field svelte-wgspxs"><label for="cx-bgm" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-bgm" type="text" placeholder="nhac.mp3" class="svelte-wgspxs"/> <button class="svelte-wgspxs">…</button></div></div></div> <div class="cx-field svelte-wgspxs"><label for="cx-out" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-out" type="text" placeholder="./output" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button></div></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-group"> </label> <select id="cx-group" class="svelte-wgspxs"><option> </option><option> </option><option> </option></select> <small class="svelte-wgspxs"> </small></div></section> <section class="cx-card svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"><span class="cx-step svelte-wgspxs">2</span> </h2> <p class="svelte-wgspxs"> </p></div> <div class="cx-stage svelte-wgspxs"><div class="cx-frame svelte-wgspxs"><div class="cx-frame__bg svelte-wgspxs"> </div> <div class="cx-frame__ov svelte-wgspxs"><span>AI</span></div> <div class="cx-frame__logo svelte-wgspxs"><span>◆</span></div> <div class="cx-frame__size svelte-wgspxs"> </div></div> <div class="cx-controls svelte-wgspxs"><div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> </span> <div class="cx-anchors svelte-wgspxs"></div></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0.05" max="1" step="0.01"/></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0" max="0.2" step="0.005"/></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-key"> </label> <select id="cx-key" class="svelte-wgspxs"><option> </option><option> </option><option> </option><option> </option></select> <small class="svelte-wgspxs"> </small></div> <!></div></div> <details class="cx-more svelte-wgspxs"><summary class="svelte-wgspxs"> </summary> <div class="cx-two svelte-wgspxs"><div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-size"> </label> <select id="cx-size" class="svelte-wgspxs"><option>1080 × 1920 (9:16)</option><option>720 × 1280 (9:16)</option><option>1080 × 1080 (1:1)</option><option> </option></select> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-la"> </label> <select id="cx-la" class="svelte-wgspxs"></select></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0.02" max="0.5" step="0.01"/></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="-40" max="0" step="1"/> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-enc"> </label> <select id="cx-enc" class="svelte-wgspxs"></select> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="1" max="8" step="1"/></div></div></details></section></div> <section class="cx-card svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"><span class="cx-step svelte-wgspxs">3</span> </h2></div> <!> <div class="cx-row cx-row--run svelte-wgspxs"><label class="cx-check svelte-wgspxs"><input type="checkbox"/> </label> <div class="cx-spacer svelte-wgspxs"></div> <button class="cx-btn svelte-wgspxs"> </button> <button class="cx-btn cx-btn--primary svelte-wgspxs"> </button> <!> <!></div> <!> <!> <!> <!> <!></section></div>');
-const eo = {
+import { d as Al, p as El, w as ae, s as m, x as Ol, i as h, g as a, l as t, h as e, t as x, D as ca, j as r, q as me, E as gs, F as pa, m as y, e as n, y as je, a as p, b as Il, u as H, G as Pl, c as V, o as Rl, n as d, A as ql, f as xa, k as Ul, r as Ll, v as Xl } from "./chunks/api-BHDh8h_x.js";
+import { e as I, i as P } from "./chunks/each-I7QoLX3M.js";
+import { a as Hl } from "./chunks/css-IgzDhIH7.js";
+import { b as A, a as Vl } from "./chunks/input-COjJKdhZ.js";
+import { p as Jl } from "./chunks/props-BVy4g3aG.js";
+import { s as Kl } from "./chunks/screen-Bs7_6MHT.js";
+var Ql = d('<div class="cx-alert cx-alert--err svelte-wgspxs"><span class="cx-alert__code svelte-wgspxs"> </span> </div>'), Yl = d('<div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div>'), Zl = d('<div class="svelte-wgspxs"><span class="svelte-wgspxs">GPU</span><b class="svelte-wgspxs"> </b></div>'), eo = d('<div><span class="cx-dot svelte-wgspxs"></span> <code class="svelte-wgspxs"> </code> <small class="svelte-wgspxs"> </small></div>'), so = d('<div class="cx-specs svelte-wgspxs"><div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div> <div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div> <div class="svelte-wgspxs"><span class="svelte-wgspxs"> </span><b class="svelte-wgspxs"> </b></div> <!> <!></div> <div class="cx-enc svelte-wgspxs"></div>', 1), to = d('<button class="cx-btn cx-btn--primary svelte-wgspxs"> </button>'), ao = d('<tr><td class="svelte-wgspxs"><code> </code></td><td class="svelte-wgspxs"> </td><td class="svelte-wgspxs"> </td><td class="svelte-wgspxs"> </td></tr>'), ro = d('<table class="cx-table svelte-wgspxs"><thead><tr><th class="svelte-wgspxs"> </th><th class="svelte-wgspxs"> </th><th class="svelte-wgspxs"> </th><th class="svelte-wgspxs"> </th></tr></thead><tbody></tbody></table>'), lo = d('<span class="svelte-wgspxs"> </span>'), oo = d('<div class="cx-reco svelte-wgspxs"><strong> </strong> <!></div>'), io = d('<section class="cx-card cx-machine svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"> </h2> <p class="svelte-wgspxs"> </p></div> <!> <div class="cx-row svelte-wgspxs"><button class="cx-btn svelte-wgspxs"> </button> <!></div> <!> <!></section>'), vo = d('<button type="button"></button>'), no = d('<div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0.005" max="0.08" step="0.005"/> <small> </small></div>'), da = d("<option> </option>"), co = d('<button class="cx-tip svelte-wgspxs"> </button>'), po = d('<button class="cx-btn cx-btn--danger svelte-wgspxs"> </button>'), xo = d('<button class="cx-ghost svelte-wgspxs"> </button>'), go = d('<li class="svelte-wgspxs"><code class="svelte-wgspxs"> </code> <span class="svelte-wgspxs"> </span></li>'), _o = d('<li class="muted svelte-wgspxs"> </li>'), mo = d('<div class="cx-plan svelte-wgspxs"><p class="cx-plan__count svelte-wgspxs"> </p> <ul class="svelte-wgspxs"><!> <!></ul></div>'), uo = d('<p class="cx-note svelte-wgspxs"> </p>'), wo = d("<span> </span>"), bo = d('<div class="cx-running svelte-wgspxs"> </div>'), fo = d('<div class="cx-progress svelte-wgspxs"><div class="cx-progress__bar svelte-wgspxs"><div class="svelte-wgspxs"></div></div> <div class="cx-progress__meta svelte-wgspxs"><b class="svelte-wgspxs"> </b> <span> </span> <!> <span> </span></div> <!></div>'), ho = d('<div class="cx-alert cx-alert--warn svelte-wgspxs"> </div>'), yo = d('<div class="cx-alert cx-alert--err svelte-wgspxs"><b> </b> </div>'), ko = d('<div class="cx svelte-wgspxs"><!> <header class="cx-head svelte-wgspxs"><div><h1 class="svelte-wgspxs"> </h1> <p class="svelte-wgspxs"> </p></div> <button class="cx-ghost svelte-wgspxs"> <!></button></header> <!> <div class="cx-grid svelte-wgspxs"><section class="cx-card svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"><span class="cx-step svelte-wgspxs">1</span> </h2> <p class="svelte-wgspxs"> </p></div> <div class="cx-field svelte-wgspxs"><label for="cx-bg" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-bg" type="text" placeholder="nen.mp4 / thư mục" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button> <button class="svelte-wgspxs"> </button></div> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label for="cx-ai" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-ai" type="text" placeholder="./AI" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button></div> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label for="cx-vo" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-vo" type="text" placeholder="./Sound" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button></div> <small> </small></div> <div class="cx-two svelte-wgspxs"><div class="cx-field svelte-wgspxs"><label for="cx-logo" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-logo" type="text" placeholder="logo.png" class="svelte-wgspxs"/> <button class="svelte-wgspxs">…</button></div></div> <div class="cx-field svelte-wgspxs"><label for="cx-bgm" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-bgm" type="text" placeholder="nhac.mp3" class="svelte-wgspxs"/> <button class="svelte-wgspxs">…</button></div></div></div> <div class="cx-field svelte-wgspxs"><label for="cx-out" class="svelte-wgspxs"> </label> <div class="cx-input svelte-wgspxs"><input id="cx-out" type="text" placeholder="./output" class="svelte-wgspxs"/> <button class="svelte-wgspxs"> </button></div></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-group"> </label> <select id="cx-group" class="svelte-wgspxs"><option> </option><option> </option><option> </option></select> <small class="svelte-wgspxs"> </small></div></section> <section class="cx-card svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"><span class="cx-step svelte-wgspxs">2</span> </h2> <p class="svelte-wgspxs"> </p></div> <div class="cx-stage svelte-wgspxs"><div class="cx-frame svelte-wgspxs"><div class="cx-frame__bg svelte-wgspxs"> </div> <div class="cx-frame__ov svelte-wgspxs"><span>AI</span></div> <div class="cx-frame__logo svelte-wgspxs"><span>◆</span></div> <div class="cx-frame__size svelte-wgspxs"> </div></div> <div class="cx-controls svelte-wgspxs"><div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> </span> <div class="cx-anchors svelte-wgspxs"></div></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0.05" max="1" step="0.01"/></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0" max="0.2" step="0.005"/></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-key"> </label> <select id="cx-key" class="svelte-wgspxs"><option> </option><option> </option><option> </option><option> </option></select> <small class="svelte-wgspxs"> </small></div> <!></div></div> <details class="cx-more svelte-wgspxs"><summary class="svelte-wgspxs"> </summary> <div class="cx-two svelte-wgspxs"><div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-size"> </label> <select id="cx-size" class="svelte-wgspxs"><option>1080 × 1920 (9:16)</option><option>720 × 1280 (9:16)</option><option>1080 × 1080 (1:1)</option><option> </option></select> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-la"> </label> <select id="cx-la" class="svelte-wgspxs"></select></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0.02" max="0.5" step="0.01"/></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="-60" max="0" step="1"/> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="0" max="3" step="1"/> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="-40" max="0" step="1"/> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><label class="cx-lbl svelte-wgspxs" for="cx-enc"> </label> <select id="cx-enc" class="svelte-wgspxs"></select> <small class="svelte-wgspxs"> </small></div> <div class="cx-field svelte-wgspxs"><span class="cx-lbl svelte-wgspxs"> <b class="svelte-wgspxs"> </b></span> <input type="range" min="1" max="8" step="1"/></div></div></details></section></div> <section class="cx-card svelte-wgspxs"><div class="cx-card__hd svelte-wgspxs"><h2 class="svelte-wgspxs"><span class="cx-step svelte-wgspxs">3</span> </h2></div> <!> <div class="cx-row cx-row--run svelte-wgspxs"><label class="cx-check svelte-wgspxs"><input type="checkbox"/> </label> <div class="cx-spacer svelte-wgspxs"></div> <button class="cx-btn svelte-wgspxs"> </button> <button class="cx-btn cx-btn--primary svelte-wgspxs"> </button> <!> <!></div> <!> <!> <!> <!> <!></section></div>');
+const $o = {
   hash: "svelte-wgspxs",
   code: `.cx.svelte-wgspxs {display:flex;flex-direction:column;gap:1rem;padding-bottom:2rem;}.cx-head.svelte-wgspxs {display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;}.cx-head.svelte-wgspxs h1:where(.svelte-wgspxs) {margin:0;font-size:1.35rem;color:var(--text-1);}.cx-head.svelte-wgspxs p:where(.svelte-wgspxs) {margin:.25rem 0 0;color:var(--text-3);font-size:.9rem;}.cx-grid.svelte-wgspxs {display:grid;grid-template-columns:repeat(auto-fit, minmax(23rem, 1fr));gap:1rem;}.cx-card.svelte-wgspxs {background:var(--bg-1);border:1px solid var(--line-soft);border-radius:var(--radius-lg);padding:1.1rem;display:flex;flex-direction:column;gap:.9rem;box-shadow:var(--shadow-md);}.cx-card__hd.svelte-wgspxs h2:where(.svelte-wgspxs) {margin:0;font-size:1rem;color:var(--text-1);display:flex;align-items:center;gap:.55rem;}.cx-card__hd.svelte-wgspxs p:where(.svelte-wgspxs) {margin:.3rem 0 0;color:var(--text-3);font-size:.85rem;}.cx-step.svelte-wgspxs {width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg, var(--brand-4), var(--brand-5));color:#1a1206;font-size:.8rem;font-weight:700;}.cx-field.svelte-wgspxs {display:flex;flex-direction:column;gap:.35rem;}.cx-field.svelte-wgspxs label:where(.svelte-wgspxs), .cx-lbl.svelte-wgspxs {font-size:.82rem;color:var(--text-2);display:flex;justify-content:space-between;}.cx-lbl.svelte-wgspxs b:where(.svelte-wgspxs) {color:var(--brand-5);font-variant-numeric:tabular-nums;}.cx-field.svelte-wgspxs small:where(.svelte-wgspxs) {color:var(--text-3);font-size:.76rem;line-height:1.35;}.cx-accent.svelte-wgspxs {color:var(--brand-5) !important;}.cx-warn.svelte-wgspxs {color:var(--warning) !important;}.cx-tip.svelte-wgspxs {text-align:left;width:100%;cursor:pointer;background:rgba(254,168,55,.10);border:1px solid rgba(254,168,55,.35);border-radius:var(--radius-sm);padding:.6rem .8rem;color:var(--text-1);font-size:.84rem;}.cx-tip.svelte-wgspxs:hover {background:rgba(254,168,55,.18);}.cx-input.svelte-wgspxs {display:flex;gap:.4rem;}.cx-input.svelte-wgspxs input:where(.svelte-wgspxs) {flex:1;min-width:0;}.cx-input.svelte-wgspxs input:where(.svelte-wgspxs), select.svelte-wgspxs {background:var(--bg-0);border:1px solid var(--line);color:var(--text-1);border-radius:var(--radius-sm);padding:.5rem .65rem;font-size:.85rem;}.cx-input.svelte-wgspxs button:where(.svelte-wgspxs) {background:var(--bg-3);border:1px solid var(--line);color:var(--text-2);border-radius:var(--radius-sm);padding:.5rem .7rem;font-size:.8rem;cursor:pointer;white-space:nowrap;}.cx-input.svelte-wgspxs button:where(.svelte-wgspxs):hover {background:var(--bg-2);color:var(--text-1);}.cx-two.svelte-wgspxs {display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}\r
 \r
@@ -18,15 +18,15 @@ const eo = {
   @media (max-width: 720px) {.cx-stage.svelte-wgspxs {grid-template-columns:1fr;}.cx-two.svelte-wgspxs {grid-template-columns:1fr;}\r
   }`
 };
-function so(gs, _s) {
-  dl(_s, !0), $l(gs, eo);
-  let Me = Dl(_s, "ctx", 7);
-  const o = (s, i) => (Me()?.t ?? ((v) => v))(s, i), ms = [
+function zo(_s, ms) {
+  El(ms, !0), Hl(_s, $o);
+  let Ge = Jl(ms, "ctx", 7);
+  const o = (s, i) => (Ge()?.t ?? ((v) => v))(s, i), us = [
     ["top-left", "top-center", "top-right"],
     ["center-left", "center", "center-right"],
     ["bottom-left", "bottom-center", "bottom-right"]
   ];
-  function ar() {
+  function _a() {
     return {
       background: "",
       overlaysDir: "",
@@ -52,32 +52,35 @@ function so(gs, _s) {
         logo_margin_y: 0.03,
         voice_gain_db: 0,
         bgm_gain_db: -14,
+        background_gain_db: -60,
+        overlay_key_choke: 1,
+        overlay_key_feather: 1.2,
         tail_padding_sec: 0,
         video_encoder: "libx264",
         group_by: "voice"
       }
     };
   }
-  let l = re(Me()?.compositeState || ar());
-  Me() && (Me().compositeState = l);
-  let me = m(re([])), q = m(0), Ue = m(re([])), J = m(""), We = m(re([])), ne = m(0), ae = m(0), le = m(""), Le = m(re([])), Xe = m(re([])), Te = m(""), us = m("UI"), He = m(0), ue = null, S = m(null), we = m(re({})), be = m(re([])), W = m(null), oe = m(""), Ge = m(0), fe = null, Ae = m(null), Ve = m(!1);
-  const ws = H(() => r(ae) > 0 ? Math.round(r(ne) / r(ae) * 100) : 0), bs = H(() => !!(l.background.trim() && l.voicesDir.trim() && l.outDir.trim()) && !r(J)), he = H(() => r(le) === "running"), Je = H(() => Object.entries(r(we)).filter(([, s]) => s === "ok").map(([s]) => s)), Ke = H(() => l.settings.video_encoder === "libx264" && r(Je).find((s) => s !== "libx264") || ""), fs = H(() => Math.pow(10, -Number(l.settings.bgm_gain_db) / 20)), hs = H(() => {
-    if (!r(He) || !r(he)) return "";
-    const s = Math.round((Date.now() - r(He)) / 1e3);
+  let l = ae(Ge()?.compositeState || _a());
+  Ge() && (Ge().compositeState = l);
+  let ue = m(ae([])), q = m(0), Ue = m(ae([])), J = m(""), Me = m(ae([])), ce = m(0), re = m(0), le = m(""), Le = m(ae([])), Xe = m(ae([])), We = m(""), ws = m("UI"), He = m(0), we = null, S = m(null), be = m(ae({})), fe = m(ae([])), M = m(null), oe = m(""), Ce = m(0), he = null, Te = m(null), Ve = m(!1);
+  const bs = H(() => a(re) > 0 ? Math.round(a(ce) / a(re) * 100) : 0), fs = H(() => !!(l.background.trim() && l.outDir.trim()) && !a(J)), ye = H(() => a(le) === "running"), Je = H(() => Object.entries(a(be)).filter(([, s]) => s === "ok").map(([s]) => s)), Ke = H(() => l.settings.video_encoder === "libx264" && a(Je).find((s) => s !== "libx264") || ""), hs = H(() => Math.pow(10, -Number(l.settings.bgm_gain_db) / 20)), ys = H(() => {
+    if (!a(He) || !a(ye)) return "";
+    const s = Math.round((Date.now() - a(He)) / 1e3);
     return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
   });
   function K(s) {
-    const i = s instanceof fl ? s : null;
-    c(us, i?.shortCode || "UI", !0), c(
-      Te,
+    const i = s instanceof ql ? s : null;
+    n(ws, i?.shortCode || "UI", !0), n(
+      We,
       i ? i.summary || i.message : s?.message || o("error.generic"),
       !0
     );
   }
   const Qe = () => {
-    c(Te, "");
+    n(We, "");
   };
-  function ys() {
+  function ks() {
     const [s, i] = String(l.outputSize || "").split("x"), v = { ...l.settings };
     return s && i ? (v.output_width = Number(s), v.output_height = Number(i)) : (delete v.output_width, delete v.output_height), {
       background: l.background.trim(),
@@ -91,10 +94,10 @@ function so(gs, _s) {
     };
   }
   async function Ye(s, i) {
-    const v = await ul({ filters: i });
+    const v = await Pl({ filters: i });
     v?.ok && v.path && (l[s] = String(v.path));
   }
-  async function Ce(s) {
+  async function Ne(s) {
     try {
       const i = await V("/api/pick-folder", {});
       i?.path && (l[s] = String(i.path));
@@ -102,86 +105,41 @@ function so(gs, _s) {
       K(i);
     }
   }
-  const lr = (s) => String(s || "").split(/[\\/]/).filter(Boolean).pop() || "";
-  async function or() {
+  const ma = (s) => String(s || "").split(/[\\/]/).filter(Boolean).pop() || "";
+  async function ua() {
     try {
       const s = await V("/api/composite/machine", { out_dir: l.outDir.trim() || null });
-      c(S, s.machine, !0), c(we, s.encoders || {}, !0), (!l.maxWorkers || l.maxWorkers < 1) && (l.maxWorkers = s.machine?.suggested_workers || 2);
+      n(S, s.machine, !0), n(be, s.encoders || {}, !0), (!l.maxWorkers || l.maxWorkers < 1) && (l.maxWorkers = s.machine?.suggested_workers || 2);
     } catch (s) {
       K(s);
     }
   }
-  async function ir() {
-    Qe(), c(be, [], !0), c(W, null), c(Ae, null);
+  async function wa() {
+    Qe(), n(fe, [], !0), n(M, null), n(Te, null);
     try {
       const s = await V("/api/composite/benchmark/start", {
-        assets_dir: l.overlaysDir.trim() ? vr(l.overlaysDir) : "",
+        assets_dir: l.overlaysDir.trim() ? ba(l.overlaysDir) : "",
         all_encoders: !0
       });
-      c(Ge, s.planned || 0, !0), c(oe, "running"), ks();
+      n(Ce, s.planned || 0, !0), n(oe, "running"), $s();
     } catch (s) {
-      K(s), c(oe, "");
+      K(s), n(oe, "");
     }
   }
-  function vr(s) {
+  function ba(s) {
     const i = String(s).split(/[\\/]/).filter(Boolean);
     i.pop();
     const v = i.join(String(s).includes("\\") ? "\\" : "/");
     return String(s).startsWith("/") ? "/" + v : v;
   }
-  function ks() {
-    fe && clearTimeout(fe), fe = setTimeout(
-      async () => {
-        try {
-          const s = await V("/api/composite/benchmark/progress", { video_count: r(q) || 0, seconds_each: 24 });
-          if (c(be, s.trials || [], !0), c(Ge, s.planned || r(Ge), !0), c(oe, s.state || "", !0), c(S, s.machine || r(S), !0), c(we, s.encoders || r(we), !0), s.best && (c(W, s.best, !0), c(Ae, s.eta || null, !0)), ["succeeded", "failed", "cancelled"].includes(r(oe))) return;
-        } catch (s) {
-          K(s), c(oe, "");
-          return;
-        }
-        ks();
-      },
-      1500
-    );
-  }
-  function cr() {
-    r(W) && (l.maxWorkers = r(W).workers, l.settings.video_encoder = r(W).encoder);
-  }
-  async function nr() {
-    Qe(), c(J, "plan");
-    try {
-      const s = await V("/api/composite/plan", ys());
-      c(me, s.outputs || [], !0), c(q, s.total || 0, !0), c(Ue, s.skipped || [], !0);
-    } catch (s) {
-      K(s), c(me, [], !0), c(q, 0);
-    } finally {
-      c(J, "");
-    }
-  }
-  async function pr() {
-    Qe(), c(J, "run"), c(ne, 0), c(Le, [], !0), c(Xe, [], !0), c(We, [], !0), c(He, Date.now(), !0);
-    try {
-      const s = await V("/api/composite/start", { ...ys(), max_workers: l.maxWorkers });
-      if (c(ae, s.total || 0, !0), !s.queued) {
-        c(J, ""), c(le, "idle");
-        return;
-      }
-      c(le, "running"), $s();
-    } catch (s) {
-      K(s), c(J, "");
-    }
-  }
   function $s() {
-    ue && clearTimeout(ue), ue = setTimeout(
+    he && clearTimeout(he), he = setTimeout(
       async () => {
         try {
-          const s = await V("/api/composite/progress", { out_dir: l.outDir.trim() });
-          if (c(le, s.state || "", !0), c(ne, s.completed || 0, !0), c(ae, s.total || r(ae), !0), c(We, s.running || [], !0), c(Le, s.failed || [], !0), s.result && c(Xe, s.result.warnings || [], !0), ["succeeded", "failed", "cancelled"].includes(r(le))) {
-            c(J, ""), c(We, [], !0);
-            return;
-          }
+          const s = await V("/api/composite/benchmark/progress", { video_count: a(q) || 0, seconds_each: 24 });
+          if (n(fe, s.trials || [], !0), n(Ce, s.planned || a(Ce), !0), n(oe, s.state || "", !0), n(S, s.machine || a(S), !0), n(be, s.encoders || a(be), !0), s.best && (n(M, s.best, !0), n(Te, s.eta || null, !0)), ["succeeded", "failed", "cancelled"].includes(a(oe))) return;
         } catch (s) {
-          K(s), c(J, "");
+          K(s), n(oe, "");
           return;
         }
         $s();
@@ -189,141 +147,186 @@ function so(gs, _s) {
       1500
     );
   }
-  async function xr() {
+  function fa() {
+    a(M) && (l.maxWorkers = a(M).workers, l.settings.video_encoder = a(M).encoder);
+  }
+  async function ha() {
+    Qe(), n(J, "plan");
+    try {
+      const s = await V("/api/composite/plan", ks());
+      n(ue, s.outputs || [], !0), n(q, s.total || 0, !0), n(Ue, s.skipped || [], !0);
+    } catch (s) {
+      K(s), n(ue, [], !0), n(q, 0);
+    } finally {
+      n(J, "");
+    }
+  }
+  async function ya() {
+    Qe(), n(J, "run"), n(ce, 0), n(Le, [], !0), n(Xe, [], !0), n(Me, [], !0), n(He, Date.now(), !0);
+    try {
+      const s = await V("/api/composite/start", { ...ks(), max_workers: l.maxWorkers });
+      if (n(re, s.total || 0, !0), !s.queued) {
+        n(J, ""), n(le, "idle");
+        return;
+      }
+      n(le, "running"), zs();
+    } catch (s) {
+      K(s), n(J, "");
+    }
+  }
+  function zs() {
+    we && clearTimeout(we), we = setTimeout(
+      async () => {
+        try {
+          const s = await V("/api/composite/progress", { out_dir: l.outDir.trim() });
+          if (n(le, s.state || "", !0), n(ce, s.completed || 0, !0), n(re, s.total || a(re), !0), n(Me, s.running || [], !0), n(Le, s.failed || [], !0), s.result && n(Xe, s.result.warnings || [], !0), ["succeeded", "failed", "cancelled"].includes(a(le))) {
+            n(J, ""), n(Me, [], !0);
+            return;
+          }
+        } catch (s) {
+          K(s), n(J, "");
+          return;
+        }
+        zs();
+      },
+      1500
+    );
+  }
+  async function ka() {
     try {
       await V("/api/composite/cancel", { out_dir: l.outDir.trim() });
     } catch (s) {
       K(s);
     }
   }
-  async function dr() {
+  async function $a() {
     try {
       await V("/api/reveal", { path: l.outDir.trim() });
     } catch {
     }
   }
-  gl(() => (or(), () => {
-    ue && clearTimeout(ue), fe && clearTimeout(fe);
+  Ol(() => (ua(), () => {
+    we && clearTimeout(we), he && clearTimeout(he);
   }));
-  function zs(s, i, v, n, g) {
-    const u = i * 100, y = u * g, [b, f] = s === "center" ? ["center", "center"] : s.split("-"), _ = f === "left" ? `left:${v * 100}%` : f === "right" ? `right:${v * 100}%` : "left:50%;transform:translateX(-50%)", k = b === "top" ? `top:${n * 100}%` : b === "bottom" ? `bottom:${n * 100}%` : "top:50%";
-    return `width:${u}%;height:${y}%;${_};${k};${s === "center" ? "transform:translate(-50%,-50%);" : ""}`;
+  function Ds(s, i, v, c, g) {
+    const u = i * 100, k = u * g, [b, f] = s === "center" ? ["center", "center"] : s.split("-"), _ = f === "left" ? `left:${v * 100}%` : f === "right" ? `right:${v * 100}%` : "left:50%;transform:translateX(-50%)", $ = b === "top" ? `top:${c * 100}%` : b === "bottom" ? `bottom:${c * 100}%` : "top:50%";
+    return `width:${u}%;height:${k}%;${_};${$};${s === "center" ? "transform:translate(-50%,-50%);" : ""}`;
   }
-  var Ds = Zl(), Ss = e(Ds);
+  var Ss = ko(), Bs = e(Ss);
   {
-    var gr = (s) => {
-      var i = Bl(), v = e(i), n = e(v), g = t(v, 1, !0);
+    var za = (s) => {
+      var i = Ql(), v = e(i), c = e(v), g = t(v, 1, !0);
       x(() => {
-        a(n, r(us)), a(g, r(Te));
+        r(c, a(ws)), r(g, a(We));
       }), p(s, i);
     };
-    h(Ss, (s) => {
-      r(Te) && s(gr);
+    h(Bs, (s) => {
+      a(We) && s(za);
     });
   }
-  var Bs = t(Ss, 2), Fs = e(Bs), js = e(Fs), _r = e(js), mr = t(js, 2), ur = e(mr), Ms = t(Fs, 2), Ws = e(Ms), wr = t(Ws);
+  var Fs = t(Bs, 2), js = e(Fs), Gs = e(js), Da = e(Gs), Sa = t(Gs, 2), Ba = e(Sa), Ms = t(js, 2), Ws = e(Ms), Fa = t(Ws);
   {
-    var br = (s) => {
-      var i = wl();
-      x(() => a(i, `· ${l.settings.video_encoder ?? ""}`)), p(s, i);
+    var ja = (s) => {
+      var i = Rl();
+      x(() => r(i, `· ${l.settings.video_encoder ?? ""}`)), p(s, i);
     };
-    h(wr, (s) => {
-      l.settings.video_encoder !== "libx264" && s(br);
+    h(Fa, (s) => {
+      l.settings.video_encoder !== "libx264" && s(ja);
     });
   }
-  var Ts = t(Bs, 2);
+  var Cs = t(Fs, 2);
   {
-    var fr = (s) => {
-      var i = Nl(), v = e(i), n = e(v), g = e(n), u = t(n, 2), y = e(u), b = t(v, 2);
+    var Ga = (s) => {
+      var i = io(), v = e(i), c = e(v), g = e(c), u = t(c, 2), k = e(u), b = t(v, 2);
       {
         var f = (w) => {
-          var z = Wl(), B = sr(z), R = e(B), U = e(R), ce = e(U), A = t(U), Z = e(A), L = t(R, 2), ee = e(L), ke = e(ee), $e = t(ee), ze = e($e), se = t(L, 2), D = e(se), X = e(D), te = t(D), pe = e(te), xe = t(se, 2);
+          var z = so(), B = xa(z), R = e(B), U = e(R), ne = e(U), T = t(U), Z = e(T), L = t(R, 2), ee = e(L), $e = e(ee), ze = t(ee), De = e(ze), se = t(L, 2), D = e(se), X = e(D), te = t(D), pe = e(te), xe = t(se, 2);
           {
-            var De = (F) => {
-              var C = Fl(), j = e(C), E = e(j), M = t(j), N = e(M);
+            var Se = (F) => {
+              var N = Yl(), j = e(N), E = e(j), G = t(j), O = e(G);
               x(
-                (ge, _e, Be) => {
-                  a(E, ge), a(N, `${_e ?? ""} GB ${Be ?? ""}`);
+                (ge, _e, Fe) => {
+                  r(E, ge), r(O, `${_e ?? ""} GB ${Fe ?? ""}`);
                 },
                 [
                   () => o("composite.spec.disk"),
-                  () => r(S).disk_free_gb.toFixed(0),
+                  () => a(S).disk_free_gb.toFixed(0),
                   () => o("composite.free")
                 ]
-              ), p(F, C);
+              ), p(F, N);
             };
             h(xe, (F) => {
-              r(S).disk_free_gb && F(De);
+              a(S).disk_free_gb && F(Se);
             });
           }
           var de = t(xe, 2);
-          O(de, 17, () => r(S).gpus || [], I, (F, C) => {
-            var j = jl(), E = t(e(j)), M = e(E);
-            x(() => a(M, r(C))), p(F, j);
+          I(de, 17, () => a(S).gpus || [], P, (F, N) => {
+            var j = Zl(), E = t(e(j)), G = e(E);
+            x(() => r(G, a(N))), p(F, j);
           });
-          var Se = t(B, 2);
-          O(Se, 21, () => Object.entries(r(we)), I, (F, C) => {
-            var j = H(() => kl(r(C), 2));
-            let E = () => r(j)[0], M = () => r(j)[1];
-            var N = Ml();
+          var Be = t(B, 2);
+          I(Be, 21, () => Object.entries(a(be)), P, (F, N) => {
+            var j = H(() => Xl(a(N), 2));
+            let E = () => a(j)[0], G = () => a(j)[1];
+            var O = eo();
             let ge;
-            var _e = t(e(N), 2), Be = e(_e), ns = t(_e, 2), ps = e(ns);
+            var _e = t(e(O), 2), Fe = e(_e), ps = t(_e, 2), xs = e(ps);
             x(
-              (xs) => {
-                ge = je(N, 1, "cx-enc__row svelte-wgspxs", null, ge, { ok: M() === "ok" }), a(Be, E()), a(ps, xs);
+              (ds) => {
+                ge = me(O, 1, "cx-enc__row svelte-wgspxs", null, ge, { ok: G() === "ok" }), r(Fe, E()), r(xs, ds);
               },
-              [() => M() === "ok" ? o("composite.enc.ok") : M()]
-            ), p(F, N);
+              [() => G() === "ok" ? o("composite.enc.ok") : G()]
+            ), p(F, O);
           }), x(
-            (F, C, j, E, M, N) => {
-              a(ce, F), a(Z, r(S).cpu?.name || "—"), a(ke, C), a(ze, `${r(S).cpu?.physical_cores ?? "?" ?? ""} / ${r(S).cpu?.logical_cores ?? "?" ?? ""}`), a(X, j), a(pe, `${E ?? ""} GB (${M ?? ""} ${N ?? ""})`);
+            (F, N, j, E, G, O) => {
+              r(ne, F), r(Z, a(S).cpu?.name || "—"), r($e, N), r(De, `${a(S).cpu?.physical_cores ?? "?" ?? ""} / ${a(S).cpu?.logical_cores ?? "?" ?? ""}`), r(X, j), r(pe, `${E ?? ""} GB (${G ?? ""} ${O ?? ""})`);
             },
             [
               () => o("composite.spec.cpu"),
               () => o("composite.spec.cores"),
               () => o("composite.spec.ram"),
-              () => r(S).memory?.total_gb?.toFixed(1),
-              () => r(S).memory?.free_gb?.toFixed(1),
+              () => a(S).memory?.total_gb?.toFixed(1),
+              () => a(S).memory?.free_gb?.toFixed(1),
               () => o("composite.free")
             ]
           ), p(w, z);
         };
         h(b, (w) => {
-          r(S) && w(f);
+          a(S) && w(f);
         });
       }
-      var _ = t(b, 2), k = e(_), T = e(k), ie = t(k, 2);
+      var _ = t(b, 2), $ = e(_), W = e($), ie = t($, 2);
       {
         var ve = (w) => {
-          var z = Tl(), B = e(z);
-          x((R) => a(B, R), [() => o("composite.bench.apply")]), $("click", z, cr), p(w, z);
+          var z = to(), B = e(z);
+          x((R) => r(B, R), [() => o("composite.bench.apply")]), y("click", z, fa), p(w, z);
         };
         h(ie, (w) => {
-          r(W) && w(ve);
+          a(M) && w(ve);
         });
       }
-      var G = t(_, 2);
+      var C = t(_, 2);
       {
         var Q = (w) => {
-          var z = Al(), B = e(z), R = e(B), U = e(R), ce = e(U), A = t(U), Z = e(A), L = t(A), ee = e(L), ke = t(L), $e = e(ke), ze = t(B);
-          O(ze, 21, () => r(be), I, (se, D) => {
-            var X = Gl();
+          var z = ro(), B = e(z), R = e(B), U = e(R), ne = e(U), T = t(U), Z = e(T), L = t(T), ee = e(L), $e = t(L), ze = e($e), De = t(B);
+          I(De, 21, () => a(fe), P, (se, D) => {
+            var X = ao();
             let te;
-            var pe = e(X), xe = e(pe), De = e(xe), de = t(pe), Se = e(de), F = t(de), C = e(F), j = t(F), E = e(j);
+            var pe = e(X), xe = e(pe), Se = e(xe), de = t(pe), Be = e(de), F = t(de), N = e(F), j = t(F), E = e(j);
             x(
-              (M, N) => {
-                te = je(X, 1, "svelte-wgspxs", null, te, {
-                  best: r(W) && r(D).encoder === r(W).encoder && r(D).workers === r(W).workers
-                }), a(De, r(D).encoder), a(Se, r(D).workers), a(C, M), a(E, N);
+              (G, O) => {
+                te = me(X, 1, "svelte-wgspxs", null, te, {
+                  best: a(M) && a(D).encoder === a(M).encoder && a(D).workers === a(M).workers
+                }), r(Se, a(D).encoder), r(Be, a(D).workers), r(N, G), r(E, O);
               },
               [
-                () => r(D).sec_per_video ? `${r(D).sec_per_video.toFixed(1)}s` : "—",
-                () => r(D).realtime_factor ? `${r(D).realtime_factor.toFixed(1)}x` : "—"
+                () => a(D).sec_per_video ? `${a(D).sec_per_video.toFixed(1)}s` : "—",
+                () => a(D).realtime_factor ? `${a(D).realtime_factor.toFixed(1)}x` : "—"
               ]
             ), p(se, X);
           }), x(
             (se, D, X, te) => {
-              a(ce, se), a(Z, D), a(ee, X), a($e, te);
+              r(ne, se), r(Z, D), r(ee, X), r(ze, te);
             },
             [
               () => o("composite.bench.encoder"),
@@ -333,234 +336,234 @@ function so(gs, _s) {
             ]
           ), p(w, z);
         };
-        h(G, (w) => {
-          r(be).length && w(Q);
+        h(C, (w) => {
+          a(fe).length && w(Q);
         });
       }
-      var Y = t(G, 2);
+      var Y = t(C, 2);
       {
-        var ye = (w) => {
-          var z = El(), B = e(z), R = e(B), U = t(B, 2);
+        var ke = (w) => {
+          var z = oo(), B = e(z), R = e(B), U = t(B, 2);
           {
-            var ce = (A) => {
-              var Z = Cl(), L = e(Z);
-              x((ee) => a(L, ee), [
+            var ne = (T) => {
+              var Z = lo(), L = e(Z);
+              x((ee) => r(L, ee), [
                 () => o("composite.bench.eta", {
-                  n: r(q),
-                  mins: Math.round(r(Ae).total_minutes)
+                  n: a(q),
+                  mins: Math.round(a(Te).total_minutes)
                 })
-              ]), p(A, Z);
+              ]), p(T, Z);
             };
-            h(U, (A) => {
-              r(Ae) && r(q) && A(ce);
+            h(U, (T) => {
+              a(Te) && a(q) && T(ne);
             });
           }
-          x((A) => a(R, A), [
-            () => o("composite.bench.best", { enc: r(W).encoder, n: r(W).workers })
+          x((T) => r(R, T), [
+            () => o("composite.bench.best", { enc: a(M).encoder, n: a(M).workers })
           ]), p(w, z);
         };
         h(Y, (w) => {
-          r(W) && w(ye);
+          a(M) && w(ke);
         });
       }
       x(
         (w, z, B) => {
-          a(g, w), a(y, z), k.disabled = r(oe) === "running", a(T, B);
+          r(g, w), r(k, z), $.disabled = a(oe) === "running", r(W, B);
         },
         [
           () => o("composite.machine.title"),
           () => o("composite.machine.sub"),
-          () => r(oe) === "running" ? o("composite.bench.running", { n: r(be).length, total: r(Ge) }) : o("composite.bench.run")
+          () => a(oe) === "running" ? o("composite.bench.running", { n: a(fe).length, total: a(Ce) }) : o("composite.bench.run")
         ]
-      ), $("click", k, ir), p(s, i);
+      ), y("click", $, wa), p(s, i);
     };
-    h(Ts, (s) => {
-      r(Ve) && s(fr);
+    h(Cs, (s) => {
+      a(Ve) && s(Ga);
     });
   }
-  var Gs = t(Ts, 2), As = e(Gs), Cs = e(As), Es = e(Cs), hr = t(e(Es), 1, !0), yr = t(Es, 2), kr = e(yr), Ns = t(Cs, 2), Os = e(Ns), $r = e(Os), Is = t(Os, 2), Ps = e(Is), Ze = t(Ps, 2), zr = e(Ze), Rs = t(Ze, 2), Dr = e(Rs), Sr = t(Is, 2), Br = e(Sr), qs = t(Ns, 2), Us = e(qs), Fr = e(Us), Ls = t(Us, 2), Xs = e(Ls), Hs = t(Xs, 2), jr = e(Hs), Mr = t(Ls, 2), Wr = e(Mr), Vs = t(qs, 2), Js = e(Vs), Tr = e(Js), Ks = t(Js, 2), Qs = e(Ks), Ys = t(Qs, 2), Gr = e(Ys), Ar = t(Ks, 2), Cr = e(Ar), Zs = t(Vs, 2), et = e(Zs), st = e(et), Er = e(st), Nr = t(st, 2), tt = e(Nr), Or = t(tt, 2), Ir = t(et, 2), rt = e(Ir), Pr = e(rt), Rr = t(rt, 2), at = e(Rr), qr = t(at, 2), lt = t(Zs, 2), ot = e(lt), Ur = e(ot), Lr = t(ot, 2), it = e(Lr), vt = t(it, 2), Xr = e(vt), Hr = t(lt, 2), ct = e(Hr), Vr = e(ct), es = t(ct, 2), Ee = e(es), Jr = e(Ee);
-  Ee.value = Ee.__value = "voice";
-  var Ne = t(Ee), Kr = e(Ne);
-  Ne.value = Ne.__value = "background";
-  var ss = t(Ne), Qr = e(ss);
+  var Ts = t(Cs, 2), Ns = e(Ts), As = e(Ns), Es = e(As), Ma = t(e(Es), 1, !0), Wa = t(Es, 2), Ca = e(Wa), Os = t(As, 2), Is = e(Os), Ta = e(Is), Ps = t(Is, 2), Rs = e(Ps), Ze = t(Rs, 2), Na = e(Ze), qs = t(Ze, 2), Aa = e(qs), Ea = t(Ps, 2), Oa = e(Ea), Us = t(Os, 2), Ls = e(Us), Ia = e(Ls), Xs = t(Ls, 2), Hs = e(Xs), Vs = t(Hs, 2), Pa = e(Vs), Ra = t(Xs, 2), qa = e(Ra), Js = t(Us, 2), Ks = e(Js), Ua = e(Ks), Qs = t(Ks, 2), Ys = e(Qs), Zs = t(Ys, 2), La = e(Zs), et = t(Qs, 2), Xa = e(et), st = t(Js, 2), tt = e(st), at = e(tt), Ha = e(at), Va = t(at, 2), rt = e(Va), Ja = t(rt, 2), Ka = t(tt, 2), lt = e(Ka), Qa = e(lt), Ya = t(lt, 2), ot = e(Ya), Za = t(ot, 2), it = t(st, 2), vt = e(it), er = e(vt), sr = t(vt, 2), nt = e(sr), ct = t(nt, 2), tr = e(ct), ar = t(it, 2), pt = e(ar), rr = e(pt), es = t(pt, 2), Ae = e(es), lr = e(Ae);
+  Ae.value = Ae.__value = "voice";
+  var Ee = t(Ae), or = e(Ee);
+  Ee.value = Ee.__value = "background";
+  var ss = t(Ee), ir = e(ss);
   ss.value = ss.__value = "none";
-  var Yr = t(es, 2), Zr = e(Yr), ea = t(As, 2), nt = e(ea), pt = e(nt), sa = t(e(pt), 1, !0), ta = t(pt, 2), ra = e(ta), xt = t(nt, 2), dt = e(xt), gt = e(dt), aa = e(gt), _t = t(gt, 2), mt = t(_t, 2), la = t(mt, 2), oa = e(la), ia = t(dt, 2), ut = e(ia), wt = e(ut), va = e(wt), ca = t(wt, 2);
-  O(ca, 21, () => ms, I, (s, i) => {
-    var v = hl(), n = sr(v);
-    O(n, 17, () => r(i), I, (g, u) => {
-      var y = Ol();
+  var vr = t(es, 2), nr = e(vr), cr = t(Ns, 2), xt = e(cr), dt = e(xt), pr = t(e(dt), 1, !0), xr = t(dt, 2), dr = e(xr), gt = t(xt, 2), _t = e(gt), mt = e(_t), gr = e(mt), ut = t(mt, 2), wt = t(ut, 2), _r = t(wt, 2), mr = e(_r), ur = t(_t, 2), bt = e(ur), ft = e(bt), wr = e(ft), br = t(ft, 2);
+  I(br, 21, () => us, P, (s, i) => {
+    var v = Ul(), c = xa(v);
+    I(c, 17, () => a(i), P, (g, u) => {
+      var k = vo();
       let b;
       x(() => {
-        b = je(y, 1, "cx-anchor svelte-wgspxs", null, b, { on: l.settings.overlay_anchor === r(u) }), yl(y, "aria-label", r(u));
-      }), $("click", y, () => {
-        l.settings.overlay_anchor = r(u);
-      }), p(g, y);
+        b = me(k, 1, "cx-anchor svelte-wgspxs", null, b, { on: l.settings.overlay_anchor === a(u) }), Ll(k, "aria-label", a(u));
+      }), y("click", k, () => {
+        l.settings.overlay_anchor = a(u);
+      }), p(g, k);
     }), p(s, v);
   });
-  var bt = t(ut, 2), ft = e(bt), ht = e(ft), na = t(ht), pa = e(na), xa = t(ft, 2), yt = t(bt, 2), kt = e(yt), $t = e(kt), da = t($t), ga = e(da), zt = t(kt, 2), Dt = t(yt, 2), St = e(Dt), _a = e(St), ts = t(St, 2), Oe = e(ts), ma = e(Oe);
+  var ht = t(bt, 2), yt = e(ht), kt = e(yt), fr = t(kt), hr = e(fr), yr = t(yt, 2), $t = t(ht, 2), zt = e($t), Dt = e(zt), kr = t(Dt), $r = e(kr), St = t(zt, 2), Bt = t($t, 2), Ft = e(Bt), zr = e(Ft), ts = t(Ft, 2), Oe = e(ts), Dr = e(Oe);
   Oe.value = Oe.__value = "auto";
-  var Ie = t(Oe), ua = e(Ie);
+  var Ie = t(Oe), Sr = e(Ie);
   Ie.value = Ie.__value = "none";
-  var Pe = t(Ie), wa = e(Pe);
+  var Pe = t(Ie), Br = e(Pe);
   Pe.value = Pe.__value = "black";
-  var rs = t(Pe), ba = e(rs);
-  rs.value = rs.__value = "green";
-  var fa = t(ts, 2), ha = e(fa), ya = t(Dt, 2);
+  var as = t(Pe), Fr = e(as);
+  as.value = as.__value = "green";
+  var jr = t(ts, 2), Gr = e(jr), Mr = t(Bt, 2);
   {
-    var ka = (s) => {
-      var i = Il(), v = e(i), n = e(v), g = t(n), u = e(g), y = t(v, 2), b = t(y, 2), f = e(b);
+    var Wr = (s) => {
+      var i = no(), v = e(i), c = e(v), g = t(c), u = e(g), k = t(v, 2), b = t(k, 2), f = e(b);
       x(
-        (_, k, T) => {
-          a(n, `${_ ?? ""} `), a(u, k), je(b, 1, bl(l.settings.overlay_key_similarity > 0.05 ? "cx-warn" : ""), "svelte-wgspxs"), a(f, T);
+        (_, $, W) => {
+          r(c, `${_ ?? ""} `), r(u, $), me(b, 1, ca(l.settings.overlay_key_similarity > 0.05 ? "cx-warn" : ""), "svelte-wgspxs"), r(f, W);
         },
         [
           () => o("composite.key.strength"),
           () => l.settings.overlay_key_similarity.toFixed(3),
           () => l.settings.overlay_key_similarity > 0.05 ? o("composite.key.strength.risk") : o("composite.key.strength.hint")
         ]
-      ), P(y, () => l.settings.overlay_key_similarity, (_) => l.settings.overlay_key_similarity = _), p(s, i);
+      ), A(k, () => l.settings.overlay_key_similarity, (_) => l.settings.overlay_key_similarity = _), p(s, i);
     };
-    h(ya, (s) => {
-      l.settings.overlay_key !== "none" && s(ka);
+    h(Mr, (s) => {
+      l.settings.overlay_key !== "none" && s(Wr);
     });
   }
-  var $a = t(xt, 2), Bt = e($a), za = e(Bt), Da = t(Bt, 2), Ft = e(Da), jt = e(Ft), Sa = e(jt), as = t(jt, 2), ls = e(as);
+  var Cr = t(gt, 2), jt = e(Cr), Tr = e(jt), Nr = t(jt, 2), Gt = e(Nr), Mt = e(Gt), Ar = e(Mt), rs = t(Mt, 2), ls = e(rs);
   ls.value = ls.__value = "1080x1920";
   var os = t(ls);
   os.value = os.__value = "720x1280";
   var is = t(os);
   is.value = is.__value = "1080x1080";
-  var vs = t(is), Ba = e(vs);
+  var vs = t(is), Er = e(vs);
   vs.value = vs.__value = "";
-  var Fa = t(as, 2), ja = e(Fa), Mt = t(Ft, 2), Wt = e(Mt), Ma = e(Wt), Tt = t(Wt, 2);
-  O(Tt, 21, () => ms.flat(), I, (s, i) => {
-    var v = tr(), n = e(v), g = {};
+  var Or = t(rs, 2), Ir = e(Or), Wt = t(Gt, 2), Ct = e(Wt), Pr = e(Ct), Tt = t(Ct, 2);
+  I(Tt, 21, () => us.flat(), P, (s, i) => {
+    var v = da(), c = e(v), g = {};
     x(() => {
-      a(n, r(i)), g !== (g = r(i)) && (v.value = (v.__value = r(i)) ?? "");
+      r(c, a(i)), g !== (g = a(i)) && (v.value = (v.__value = a(i)) ?? "");
     }), p(s, v);
   });
-  var Gt = t(Mt, 2), At = e(Gt), Ct = e(At), Wa = t(Ct), Ta = e(Wa), Ga = t(At, 2), Et = t(Gt, 2), Nt = e(Et), Ot = e(Nt), Aa = t(Ot), Ca = e(Aa), It = t(Nt, 2), Ea = t(It, 2), Na = e(Ea), Pt = t(Et, 2), Rt = e(Pt), Oa = e(Rt), cs = t(Rt, 2);
-  O(cs, 21, () => r(Je).length ? r(Je) : ["libx264"], I, (s, i) => {
-    var v = tr(), n = e(v), g = {};
+  var Nt = t(Wt, 2), At = e(Nt), Et = e(At), Rr = t(Et), qr = e(Rr), Ur = t(At, 2), Ot = t(Nt, 2), It = e(Ot), Pt = e(It), Lr = t(Pt), Xr = e(Lr), Rt = t(It, 2), Hr = t(Rt, 2), Vr = e(Hr), qt = t(Ot, 2), Ut = e(qt), Lt = e(Ut), Jr = t(Lt), Kr = e(Jr), ns = t(Ut, 2), Qr = t(ns, 2), Yr = e(Qr), Xt = t(qt, 2), Ht = e(Xt), Vt = e(Ht), Zr = t(Vt), el = e(Zr), Jt = t(Ht, 2), sl = t(Jt, 2), tl = e(sl), Kt = t(Xt, 2), Qt = e(Kt), al = e(Qt), cs = t(Qt, 2);
+  I(cs, 21, () => a(Je).length ? a(Je) : ["libx264"], P, (s, i) => {
+    var v = da(), c = e(v), g = {};
     x(() => {
-      a(n, r(i)), g !== (g = r(i)) && (v.value = (v.__value = r(i)) ?? "");
+      r(c, a(i)), g !== (g = a(i)) && (v.value = (v.__value = a(i)) ?? "");
     }), p(s, v);
   });
-  var Ia = t(cs, 2), Pa = e(Ia), Ra = t(Pt, 2), qt = e(Ra), Ut = e(qt), qa = t(Ut), Ua = e(qa), La = t(qt, 2), Xa = t(Gs, 2), Lt = e(Xa), Ha = e(Lt), Va = t(e(Ha), 1, !0), Xt = t(Lt, 2);
+  var rl = t(cs, 2), ll = e(rl), ol = t(Kt, 2), Yt = e(ol), Zt = e(Yt), il = t(Zt), vl = e(il), nl = t(Yt, 2), cl = t(Ts, 2), ea = e(cl), pl = e(ea), xl = t(e(pl), 1, !0), sa = t(ea, 2);
   {
-    var Ja = (s) => {
-      var i = Pl(), v = e(i);
-      x((n) => a(v, n), [
-        () => o("composite.encoder.faster", { enc: r(Ke) })
-      ]), $("click", i, () => {
-        l.settings.video_encoder = r(Ke);
+    var dl = (s) => {
+      var i = co(), v = e(i);
+      x((c) => r(v, c), [
+        () => o("composite.encoder.faster", { enc: a(Ke) })
+      ]), y("click", i, () => {
+        l.settings.video_encoder = a(Ke);
       }), p(s, i);
     };
-    h(Xt, (s) => {
-      r(Ke) && s(Ja);
+    h(sa, (s) => {
+      a(Ke) && s(dl);
     });
   }
-  var Ht = t(Xt, 2), Vt = e(Ht), Jt = e(Vt), Ka = t(Jt), Re = t(Vt, 4), Qa = e(Re), qe = t(Re, 2), Ya = e(qe), Kt = t(qe, 2);
+  var ta = t(sa, 2), aa = e(ta), ra = e(aa), gl = t(ra), Re = t(aa, 4), _l = e(Re), qe = t(Re, 2), ml = e(qe), la = t(qe, 2);
   {
-    var Za = (s) => {
-      var i = Rl(), v = e(i);
-      x((n) => a(v, n), [() => o("common.cancel")]), $("click", i, xr), p(s, i);
+    var ul = (s) => {
+      var i = po(), v = e(i);
+      x((c) => r(v, c), [() => o("common.cancel")]), y("click", i, ka), p(s, i);
     };
-    h(Kt, (s) => {
-      r(he) && s(Za);
+    h(la, (s) => {
+      a(ye) && s(ul);
     });
   }
-  var el = t(Kt, 2);
+  var wl = t(la, 2);
   {
-    var sl = (s) => {
-      var i = ql(), v = e(i);
-      x((n) => a(v, n), [() => o("composite.reveal")]), $("click", i, dr), p(s, i);
-    }, tl = H(() => l.outDir.trim());
-    h(el, (s) => {
-      r(tl) && s(sl);
+    var bl = (s) => {
+      var i = xo(), v = e(i);
+      x((c) => r(v, c), [() => o("composite.reveal")]), y("click", i, $a), p(s, i);
+    }, fl = H(() => l.outDir.trim());
+    h(wl, (s) => {
+      a(fl) && s(bl);
     });
   }
-  var Qt = t(Ht, 2);
+  var oa = t(ta, 2);
   {
-    var rl = (s) => {
-      var i = Xl(), v = e(i), n = e(v), g = t(v, 2), u = e(g);
-      O(u, 17, () => r(me).slice(0, 8), I, (f, _) => {
-        var k = Ul(), T = e(k), ie = e(T), ve = t(T, 2), G = e(ve);
+    var hl = (s) => {
+      var i = mo(), v = e(i), c = e(v), g = t(v, 2), u = e(g);
+      I(u, 17, () => a(ue).slice(0, 8), P, (f, _) => {
+        var $ = go(), W = e($), ie = e(W), ve = t(W, 2), C = e(ve);
         x(() => {
-          a(ie, r(_).folder ? `${r(_).folder}/${r(_).name}` : r(_).name), a(G, `${r(_).presenter ?? "—" ?? ""} × ${r(_).voice ?? ""}`);
-        }), p(f, k);
+          r(ie, a(_).folder ? `${a(_).folder}/${a(_).name}` : a(_).name), r(C, `${a(_).presenter ?? "—" ?? ""} × ${a(_).voice ?? ""}`);
+        }), p(f, $);
       });
-      var y = t(u, 2);
+      var k = t(u, 2);
       {
         var b = (f) => {
-          var _ = Ll(), k = e(_);
-          x(() => a(k, `… +${r(me).length - 8}`)), p(f, _);
+          var _ = _o(), $ = e(_);
+          x(() => r($, `… +${a(ue).length - 8}`)), p(f, _);
         };
-        h(y, (f) => {
-          r(me).length > 8 && f(b);
+        h(k, (f) => {
+          a(ue).length > 8 && f(b);
         });
       }
-      x((f) => a(n, f), [() => o("composite.planned", { n: r(q) })]), p(s, i);
+      x((f) => r(c, f), [() => o("composite.planned", { n: a(q) })]), p(s, i);
     };
-    h(Qt, (s) => {
-      r(q) > 0 && !r(he) && r(ne) === 0 && s(rl);
+    h(oa, (s) => {
+      a(q) > 0 && !a(ye) && a(ce) === 0 && s(hl);
     });
   }
-  var Yt = t(Qt, 2);
+  var ia = t(oa, 2);
   {
-    var al = (s) => {
-      var i = Hl(), v = e(i);
-      x((n) => a(v, n), [() => o("composite.skipped", { n: r(Ue).length })]), p(s, i);
+    var yl = (s) => {
+      var i = uo(), v = e(i);
+      x((c) => r(v, c), [() => o("composite.skipped", { n: a(Ue).length })]), p(s, i);
     };
-    h(Yt, (s) => {
-      r(Ue).length && s(al);
+    h(ia, (s) => {
+      a(Ue).length && s(yl);
     });
   }
-  var Zt = t(Yt, 2);
+  var va = t(ia, 2);
   {
-    var ll = (s) => {
-      var i = Kl(), v = e(i), n = e(v), g = t(v, 2), u = e(g), y = e(u), b = t(u, 2), f = e(b), _ = t(b, 2);
+    var kl = (s) => {
+      var i = fo(), v = e(i), c = e(v), g = t(v, 2), u = e(g), k = e(u), b = t(u, 2), f = e(b), _ = t(b, 2);
       {
-        var k = (G) => {
-          var Q = Vl(), Y = e(Q);
-          x(() => a(Y, r(hs))), p(G, Q);
+        var $ = (C) => {
+          var Q = wo(), Y = e(Q);
+          x(() => r(Y, a(ys))), p(C, Q);
         };
-        h(_, (G) => {
-          r(hs) && G(k);
+        h(_, (C) => {
+          a(ys) && C($);
         });
       }
-      var T = t(_, 2), ie = e(T), ve = t(g, 2);
-      O(ve, 17, () => r(We), I, (G, Q) => {
-        var Y = Jl(), ye = e(Y);
-        x(() => a(ye, r(Q))), p(G, Y);
+      var W = t(_, 2), ie = e(W), ve = t(g, 2);
+      I(ve, 17, () => a(Me), P, (C, Q) => {
+        var Y = bo(), ke = e(Y);
+        x(() => r(ke, a(Q))), p(C, Y);
       }), x(() => {
-        ds(n, `width:${r(ws) ?? ""}%`), a(y, `${r(ne) ?? ""} / ${r(ae) ?? ""}`), a(f, `${r(ws) ?? ""}%`), je(T, 1, `cx-state cx-state--${r(le) ?? ""}`, "svelte-wgspxs"), a(ie, r(le));
+        gs(c, `width:${a(bs) ?? ""}%`), r(k, `${a(ce) ?? ""} / ${a(re) ?? ""}`), r(f, `${a(bs) ?? ""}%`), me(W, 1, `cx-state cx-state--${a(le) ?? ""}`, "svelte-wgspxs"), r(ie, a(le));
       }), p(s, i);
     };
-    h(Zt, (s) => {
-      r(ae) > 0 && (r(he) || r(ne) > 0) && s(ll);
+    h(va, (s) => {
+      a(re) > 0 && (a(ye) || a(ce) > 0) && s(kl);
     });
   }
-  var er = t(Zt, 2);
-  O(er, 17, () => r(Xe), I, (s, i) => {
-    var v = Ql(), n = e(v);
-    x(() => a(n, r(i))), p(s, v);
+  var na = t(va, 2);
+  I(na, 17, () => a(Xe), P, (s, i) => {
+    var v = ho(), c = e(v);
+    x(() => r(c, a(i))), p(s, v);
   });
-  var ol = t(er, 2);
-  O(ol, 17, () => r(Le), I, (s, i) => {
-    var v = Yl(), n = e(v), g = e(n), u = t(n, 1, !0);
+  var $l = t(na, 2);
+  I($l, 17, () => a(Le), P, (s, i) => {
+    var v = yo(), c = e(v), g = e(c), u = t(c, 1, !0);
     x(() => {
-      a(g, r(i).label), a(u, r(i).error);
+      r(g, a(i).label), r(u, a(i).error);
     }), p(s, v);
   }), x(
-    (s, i, v, n, g, u, y, b, f, _, k, T, ie, ve, G, Q, Y, ye, w, z, B, R, U, ce, A, Z, L, ee, ke, $e, ze, se, D, X, te, pe, xe, De, de, Se, F, C, j, E, M, N, ge, _e, Be, ns, ps, xs, il, vl, cl, nl, pl) => {
-      a(_r, s), a(ur, i), a(Ws, `${v ?? ""}
-      · ${l.maxWorkers ?? ""} ${n ?? ""} `), a(hr, g), a(kr, u), a($r, y), a(zr, b), a(Dr, f), a(Br, _), a(Fr, k), a(jr, T), a(Wr, ie), a(Tr, ve), a(Gr, G), a(Cr, Q), a(Er, Y), a(Pr, ye), a(Ur, w), a(Xr, z), a(Vr, B), a(Jr, R), a(Kr, U), a(Qr, ce), a(Zr, A), a(sa, Z), a(ra, L), a(aa, ee), ds(_t, ke), ds(mt, $e), a(oa, l.outputSize || "auto"), a(va, ze), a(ht, `${se ?? ""} `), a(pa, `${D ?? ""}%`), a($t, `${X ?? ""} `), a(ga, `${te ?? ""}%`), _l(zt, l.settings.overlay_margin_x), a(_a, pe), a(ma, xe), a(ua, De), a(wa, de), a(ba, Se), a(ha, F), a(za, C), a(Sa, j), a(Ba, E), a(ja, M), a(Ma, N), a(Ct, `${ge ?? ""} `), a(Ta, `${_e ?? ""}%`), a(Ot, `${Be ?? ""} `), a(Ca, `${l.settings.bgm_gain_db ?? ""} dB`), a(Na, ns), a(Oa, ps), a(Pa, xs), a(Ut, `${il ?? ""} `), a(Ua, l.maxWorkers), a(Va, vl), a(Ka, ` ${cl ?? ""}`), Re.disabled = !r(bs), a(Qa, nl), qe.disabled = !r(bs) || r(q) === 0 || r(he), a(Ya, pl);
+    (s, i, v, c, g, u, k, b, f, _, $, W, ie, ve, C, Q, Y, ke, w, z, B, R, U, ne, T, Z, L, ee, $e, ze, De, se, D, X, te, pe, xe, Se, de, Be, F, N, j, E, G, O, ge, _e, Fe, ps, xs, ds, zl, Dl, Sl, Bl, Fl, jl, Gl, Ml, Wl, Cl, Tl, Nl) => {
+      r(Da, s), r(Ba, i), r(Ws, `${v ?? ""}
+      · ${l.maxWorkers ?? ""} ${c ?? ""} `), r(Ma, g), r(Ca, u), r(Ta, k), r(Na, b), r(Aa, f), r(Oa, _), r(Ia, $), r(Pa, W), r(qa, ie), r(Ua, ve), r(La, C), me(et, 1, Q, "svelte-wgspxs"), r(Xa, Y), r(Ha, ke), r(Qa, w), r(er, z), r(tr, B), r(rr, R), r(lr, U), r(or, ne), r(ir, T), r(nr, Z), r(pr, L), r(dr, ee), r(gr, $e), gs(ut, ze), gs(wt, De), r(mr, l.outputSize || "auto"), r(wr, se), r(kt, `${D ?? ""} `), r(hr, `${X ?? ""}%`), r(Dt, `${te ?? ""} `), r($r, `${pe ?? ""}%`), pa(St, l.settings.overlay_margin_x), r(zr, xe), r(Dr, Se), r(Sr, de), r(Br, Be), r(Fr, F), r(Gr, N), r(Tr, j), r(Ar, E), r(Er, G), r(Ir, O), r(Pr, ge), r(Et, `${_e ?? ""} `), r(qr, `${Fe ?? ""}%`), r(Pt, `${ps ?? ""} `), r(Xr, xs), r(Vr, ds), r(Lt, `${zl ?? ""} `), r(Kr, Dl), pa(ns, l.settings.overlay_key_choke), r(Yr, Sl), r(Vt, `${Bl ?? ""} `), r(el, `${l.settings.bgm_gain_db ?? ""} dB`), r(tl, Fl), r(al, jl), r(ll, Gl), r(Zt, `${Ml ?? ""} `), r(vl, l.maxWorkers), r(xl, Wl), r(gl, ` ${Cl ?? ""}`), Re.disabled = !a(fs), r(_l, Tl), qe.disabled = !a(fs) || a(q) === 0 || a(ye), r(ml, Nl);
     },
     [
       () => o("composite.title"),
       () => o("composite.subtitle"),
-      () => r(S)?.cpu?.logical_cores ? `${r(S).cpu.logical_cores} ${o("composite.threads")}` : o("composite.machine"),
+      () => a(S)?.cpu?.logical_cores ? `${a(S).cpu.logical_cores} ${o("composite.threads")}` : o("composite.machine"),
       () => o("composite.parallel"),
       () => o("composite.assets.title"),
       () => o("composite.assets.sub"),
@@ -573,7 +576,8 @@ function so(gs, _s) {
       () => o("composite.overlays.hint"),
       () => o("composite.voices"),
       () => o("common.folder"),
-      () => o("composite.voices.hint"),
+      () => ca(l.voicesDir.trim() ? "cx-accent" : ""),
+      () => l.voicesDir.trim() ? o("composite.voices.hint") : o("composite.voices.empty"),
       () => o("composite.logo"),
       () => o("composite.bgm"),
       () => o("composite.outDir"),
@@ -585,9 +589,9 @@ function so(gs, _s) {
       () => o("composite.groupBy.hint"),
       () => o("composite.layout.title"),
       () => o("composite.layout.sub"),
-      () => lr(l.background) || o("composite.preview.bg"),
-      () => zs(l.settings.overlay_anchor, l.settings.overlay_scale, l.settings.overlay_margin_x, l.settings.overlay_margin_y, 1),
-      () => zs(l.settings.logo_anchor, l.settings.logo_scale, l.settings.logo_margin_x, l.settings.logo_margin_y, 0.5625),
+      () => ma(l.background) || o("composite.preview.bg"),
+      () => Ds(l.settings.overlay_anchor, l.settings.overlay_scale, l.settings.overlay_margin_x, l.settings.overlay_margin_y, 1),
+      () => Ds(l.settings.logo_anchor, l.settings.logo_scale, l.settings.logo_margin_x, l.settings.logo_margin_y, 0.5625),
       () => o("composite.overlay.anchor"),
       () => o("composite.overlay.scale"),
       () => Math.round(l.settings.overlay_scale * 100),
@@ -606,27 +610,36 @@ function so(gs, _s) {
       () => o("composite.logo.anchor"),
       () => o("composite.logo.scale"),
       () => Math.round(l.settings.logo_scale * 100),
+      () => o("composite.bgGain"),
+      () => l.settings.background_gain_db <= -60 ? o("composite.bgGain.off") : l.settings.background_gain_db + " dB",
+      () => l.settings.background_gain_db <= -60 ? o("composite.bgGain.hint.off") : o("composite.bgGain.hint.on"),
+      () => o("composite.edgeClean"),
+      () => l.settings.overlay_key_choke === 0 && l.settings.overlay_key_feather === 0 ? o("composite.edgeClean.off") : o("composite.edgeClean.on"),
+      () => o("composite.edgeClean.hint"),
       () => o("composite.bgmGain"),
-      () => r(fs) >= 1 ? o("composite.bgmGain.ratio", { n: r(fs).toFixed(1) }) : o("composite.bgmGain.louder"),
+      () => a(hs) >= 1 ? o("composite.bgmGain.ratio", { n: a(hs).toFixed(1) }) : o("composite.bgmGain.louder"),
       () => o("composite.encoder"),
       () => o("composite.encoder.hint"),
       () => o("composite.workers"),
       () => o("composite.run.title"),
       () => o("composite.overwrite"),
       () => o("composite.plan"),
-      () => o("composite.start", { n: r(q) })
+      () => o("composite.start", { n: a(q) })
     ]
-  ), $("click", Ms, () => {
-    c(Ve, !r(Ve));
-  }), P(Ps, () => l.background, (s) => l.background = s), $("click", Ze, () => Ye("background", ["mp4", "mov", "mkv", "webm", "m4v"])), $("click", Rs, () => Ce("background")), P(Xs, () => l.overlaysDir, (s) => l.overlaysDir = s), $("click", Hs, () => Ce("overlaysDir")), P(Qs, () => l.voicesDir, (s) => l.voicesDir = s), $("click", Ys, () => Ce("voicesDir")), P(tt, () => l.logo, (s) => l.logo = s), $("click", Or, () => Ye("logo", ["png", "webp", "jpg", "jpeg"])), P(at, () => l.bgm, (s) => l.bgm = s), $("click", qr, () => Ye("bgm", ["mp3", "wav", "m4a", "aac"])), P(it, () => l.outDir, (s) => l.outDir = s), $("click", vt, () => Ce("outDir")), Fe(es, () => l.settings.group_by, (s) => l.settings.group_by = s), P(xa, () => l.settings.overlay_scale, (s) => l.settings.overlay_scale = s), $("input", zt, (s) => {
+  ), y("click", Ms, () => {
+    n(Ve, !a(Ve));
+  }), A(Rs, () => l.background, (s) => l.background = s), y("click", Ze, () => Ye("background", ["mp4", "mov", "mkv", "webm", "m4v"])), y("click", qs, () => Ne("background")), A(Hs, () => l.overlaysDir, (s) => l.overlaysDir = s), y("click", Vs, () => Ne("overlaysDir")), A(Ys, () => l.voicesDir, (s) => l.voicesDir = s), y("click", Zs, () => Ne("voicesDir")), A(rt, () => l.logo, (s) => l.logo = s), y("click", Ja, () => Ye("logo", ["png", "webp", "jpg", "jpeg"])), A(ot, () => l.bgm, (s) => l.bgm = s), y("click", Za, () => Ye("bgm", ["mp3", "wav", "m4a", "aac"])), A(nt, () => l.outDir, (s) => l.outDir = s), y("click", ct, () => Ne("outDir")), je(es, () => l.settings.group_by, (s) => l.settings.group_by = s), A(yr, () => l.settings.overlay_scale, (s) => l.settings.overlay_scale = s), y("input", St, (s) => {
     const i = Number(s.target.value);
     l.settings.overlay_margin_x = i, l.settings.overlay_margin_y = i;
-  }), Fe(ts, () => l.settings.overlay_key, (s) => l.settings.overlay_key = s), Fe(as, () => l.outputSize, (s) => l.outputSize = s), Fe(Tt, () => l.settings.logo_anchor, (s) => l.settings.logo_anchor = s), P(Ga, () => l.settings.logo_scale, (s) => l.settings.logo_scale = s), P(It, () => l.settings.bgm_gain_db, (s) => l.settings.bgm_gain_db = s), Fe(cs, () => l.settings.video_encoder, (s) => l.settings.video_encoder = s), P(La, () => l.maxWorkers, (s) => l.maxWorkers = s), zl(Jt, () => l.overwrite, (s) => l.overwrite = s), $("click", Re, nr), $("click", qe, pr), p(gs, Ds), ml();
+  }), je(ts, () => l.settings.overlay_key, (s) => l.settings.overlay_key = s), je(rs, () => l.outputSize, (s) => l.outputSize = s), je(Tt, () => l.settings.logo_anchor, (s) => l.settings.logo_anchor = s), A(Ur, () => l.settings.logo_scale, (s) => l.settings.logo_scale = s), A(Rt, () => l.settings.background_gain_db, (s) => l.settings.background_gain_db = s), y("input", ns, (s) => {
+    const i = Number(s.target.value);
+    l.settings.overlay_key_choke = i, l.settings.overlay_key_feather = i === 0 ? 0 : 1.2;
+  }), A(Jt, () => l.settings.bgm_gain_db, (s) => l.settings.bgm_gain_db = s), je(cs, () => l.settings.video_encoder, (s) => l.settings.video_encoder = s), A(nl, () => l.maxWorkers, (s) => l.maxWorkers = s), Vl(ra, () => l.overwrite, (s) => l.overwrite = s), y("click", Re, ha), y("click", qe, ya), p(_s, Ss), Il();
 }
-xl(["click", "input"]);
-const rr = Sl(so), vo = rr.mount, co = rr.unmount;
+Al(["click", "input"]);
+const ga = Kl(zo), Mo = ga.mount, Wo = ga.unmount;
 export {
-  vo as mount,
-  co as unmount
+  Mo as mount,
+  Wo as unmount
 };
 //# sourceMappingURL=composite.js.map

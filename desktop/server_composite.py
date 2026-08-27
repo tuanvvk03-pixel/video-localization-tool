@@ -129,13 +129,13 @@ def handle_composite_defaults(_body: dict[str, Any]) -> tuple[int, dict[str, Any
 
 
 def _build_plan(body: dict[str, Any]):
-    missing = _require(body, "background", "voices", "out_dir")
+    missing = _require(body, "background", "out_dir")
     if missing:
         return None, _err("missing_field", f"Missing required field: {missing}")
     try:
         plan = plan_batch(
             background=str(body["background"]),
-            voices=_as_list(body["voices"]),
+            voices=_as_list(body.get("voices")) or None,
             overlays=_as_list(body.get("overlays")) or None,
             logo=str(body.get("logo") or "") or None,
             bgm=str(body.get("bgm") or "") or None,
@@ -163,7 +163,7 @@ def handle_composite_plan(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
              "folder": (j.out_path.parent.name
                         if j.out_path.parent != plan.out_dir else ""),
              "presenter": j.overlay.name if j.overlay else None,
-             "voice": j.voice.name}
+             "voice": j.voice.name if j.voice else None}
             for j in plan.jobs
         ],
         "skipped": plan.skipped,

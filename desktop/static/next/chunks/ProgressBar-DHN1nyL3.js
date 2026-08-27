@@ -1,5 +1,5 @@
-import { U as c, t as l, D as v, g as n, a as f, u as m, h as _, n as g } from "./api-BzdV0qxR.js";
-import { p as t, r as h } from "./props-EyHmyK1O.js";
+import { U as c, t as l, E as v, g as n, a as f, u as m, h as _, n as g } from "./api-BHDh8h_x.js";
+import { p as t, r as h } from "./props-BVy4g3aG.js";
 var u = /* @__PURE__ */ new Set(["$$slots", "$$events", "$$legacy", "percent", "wide"]), w = g('<div><div class="fill"></div></div>');
 function b(r, e) {
   let a = t(e, "percent", 3, 0), i = t(e, "wide", 3, !1), d = h(e, u);
@@ -15,4 +15,4 @@ function b(r, e) {
 export {
   b as P
 };
-//# sourceMappingURL=ProgressBar-D3SaZfaY.js.map
+//# sourceMappingURL=ProgressBar-DHN1nyL3.js.map

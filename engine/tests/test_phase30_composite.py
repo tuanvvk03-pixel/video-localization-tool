@@ -50,11 +50,14 @@ class TestCompositeSettings(unittest.TestCase):
         for key in (
             "aspect_ratio", "overlay_anchor", "overlay_scale", "overlay_opacity",
             "overlay_margin_x", "overlay_margin_y", "logo_anchor", "logo_scale",
-            "voice_gain_db", "bgm_gain_db", "crf", "preset",
+            "voice_gain_db", "bgm_gain_db", "background_gain_db",
+            "overlay_key_choke", "overlay_key_feather", "crf", "preset",
         ):
             self.assertIn(key, s, f"missing default: {key}")
         self.assertEqual(s["aspect_ratio"], "9:16")
-        self.assertTrue(s["mute_background"])
+        # The background's audio is a level now, not a switch, and off by default.
+        self.assertEqual(s["background_gain_db"], -60.0)
+        self.assertNotIn("mute_background", s)
 
     def test_rejects_out_of_range(self):
         with self.assertRaises(CompositeSettingsError):
@@ -466,6 +469,18 @@ class TestPlanBatch(unittest.TestCase):
             self.assertEqual(plan.skipped, [])
             self.assertEqual(plan.incomplete, [str(truncated)])
 
+    def test_batch_without_any_voice_over(self):
+        with TemporaryDirectory() as d:
+            root, bg, _logo, _bgm, ov_dir, _vo = self._fixture(d)
+            plan = composite_batch.plan_batch(
+                background=bg, overlays=ov_dir, voices=None, out_dir=root / "out",
+            )
+            self.assertEqual(len(plan.jobs), 2)   # 2 presenters, no voice axis
+            self.assertTrue(all(j.voice is None for j in plan.jobs))
+            # Grouping by voice is meaningless without one, so it stays flat.
+            self.assertTrue(all(j.out_path.parent.name == "out" for j in plan.jobs))
+            self.assertIn("no-voice", plan.jobs[0].label())
+
     def test_presenter_is_optional(self):
         with TemporaryDirectory() as d:
             root, bg, _logo, _bgm, _ov, vo_dir = self._fixture(d)
@@ -531,6 +546,67 @@ class TestPlanBatch(unittest.TestCase):
                     out_dir=root / "out",
                 )
             self.assertIn("above the", str(ctx.exception))
+
+
+class TestFlexibleAssets(unittest.TestCase):
+    """Sound, logo and music are all optional, and the background's own audio is
+    a level rather than a switch - a batch that keeps the source audio and has no
+    voice-over at all is a normal thing to want."""
+
+    def _cmd(self, **kw):
+        d = dict(background=Path("bg.mp4"), voice=Path("vo.m4a"),
+                 out_path=Path("out.mp4"), ffmpeg="ffmpeg",
+                 settings=normalize_composite_settings(kw.pop("settings", {})),
+                 target_w=1080, target_h=1920, fps=30.0, duration=20.0)
+        d.update(kw)
+        return build_composite_command(**d)
+
+    def _graph(self, cmd):
+        return cmd[cmd.index("-filter_complex") + 1]
+
+    def test_background_audio_is_off_by_default(self):
+        graph = self._graph(self._cmd(background_has_audio=True))
+        self.assertNotIn("[abgv]", graph)
+
+    def test_background_audio_mixes_in_when_turned_up(self):
+        graph = self._graph(self._cmd(background_has_audio=True,
+                                      settings={"background_gain_db": -6.0}))
+        self.assertIn("volume=-6.0000dB", graph)
+        self.assertIn("amix=inputs=2", graph)
+
+    def test_no_voice_over_still_produces_an_audio_track(self):
+        # Several ad platforms reject or silently re-encode a video with no
+        # audio stream at all, so silence is generated rather than omitted.
+        graph = self._graph(self._cmd(voice=None))
+        self.assertIn("anullsrc", graph)
+        self.assertNotIn("[avoice]", graph)
+
+    def test_no_voice_over_but_background_audio_kept(self):
+        graph = self._graph(self._cmd(voice=None, background_has_audio=True,
+                                      settings={"background_gain_db": 0.0}))
+        self.assertIn("[abgv]", graph)
+        self.assertNotIn("anullsrc", graph)
+        self.assertNotIn("amix", graph)   # only one source: no mixing needed
+
+    def test_voice_leads_the_mix_so_duration_first_means_the_voice(self):
+        graph = self._graph(self._cmd(background_has_audio=True, bgm=Path("m.mp3"),
+                                      settings={"background_gain_db": -20.0}))
+        self.assertIn("[avoice][abgv][abgm]amix=inputs=3:duration=first", graph)
+
+    def test_key_edge_is_choked_and_feathered(self):
+        # The tight key keeps dark clothing but leaves a dark rim; the rim is
+        # removed spatially, on the alpha plane only, so colour is untouched.
+        graph = self._graph(self._cmd(overlay=Path("ai.mp4"), key_colour="0x000000"))
+        self.assertIn("erosion=threshold0=0:threshold1=0:threshold2=0:threshold3=255",
+                      graph)
+        self.assertIn("gblur=sigma=1.200:steps=1:planes=8", graph)
+
+    def test_edge_cleanup_can_be_switched_off(self):
+        graph = self._graph(self._cmd(
+            overlay=Path("ai.mp4"), key_colour="0x000000",
+            settings={"overlay_key_choke": 0, "overlay_key_feather": 0}))
+        self.assertNotIn("erosion", graph)
+        self.assertNotIn("gblur", graph)
 
 
 class TestStallWatchdog(unittest.TestCase):

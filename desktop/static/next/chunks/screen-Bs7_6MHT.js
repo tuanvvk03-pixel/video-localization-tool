@@ -1,4 +1,4 @@
-import { B as e, C as u } from "./api-BzdV0qxR.js";
+import { B as e, C as u } from "./api-BHDh8h_x.js";
 function p(r) {
   let n = null;
   return {
@@ -13,4 +13,4 @@ function p(r) {
 export {
   p as s
 };
-//# sourceMappingURL=screen-BAcI_OdJ.js.map
+//# sourceMappingURL=screen-Bs7_6MHT.js.map

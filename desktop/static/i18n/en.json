@@ -910,5 +910,14 @@
   "composite.key.strength": "Key strength",
   "composite.key.strength.hint": "Low is safe - keeps dark hair and clothing. Raise it only if black matte is left over.",
   "composite.key.strength.risk": "⚠ This high can eat dark hair and clothing",
-  "composite.encoder.faster": "⚡ This machine can use {enc} — much faster than libx264. Click to switch."
+  "composite.encoder.faster": "⚡ This machine can use {enc} — much faster than libx264. Click to switch.",
+  "composite.voices.empty": "Leave empty to keep the background video's own audio - its length then sets the duration.",
+  "composite.bgGain": "Background video audio",
+  "composite.bgGain.off": "off",
+  "composite.bgGain.hint.off": "The background's own audio is dropped. Raise this to keep it.",
+  "composite.bgGain.hint.on": "The background's own audio is kept and mixed with the voice-over and music.",
+  "composite.edgeClean": "Edge cleanup",
+  "composite.edgeClean.on": "on",
+  "composite.edgeClean.off": "off",
+  "composite.edgeClean.hint": "Pulls the cut-out edge inward to remove the dark rim around hair and shoulders. Raise it if a rim is still visible."
 }

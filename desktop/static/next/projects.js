@@ -1,26 +1,26 @@
-import { d as Ma, p as Ta, s as F, w as Nt, x as Ka, c as j, e as _, i as T, g as t, l as i, R as yt, t as c, j as o, S as $t, m as C, a as v, b as Qa, h as r, f as le, o as P, r as ne, E as pt, z as Ga, n as q, u as x, A as Ha, F as vr, Q as Ja } from "./chunks/api-BzdV0qxR.js";
-import { o as Wa } from "./chunks/index-client-_2_e1uOQ.js";
-import { e as de, i as cr } from "./chunks/each-CMR4hPx-.js";
-import { b as pr } from "./chunks/input-BkFfJkk1.js";
+import { d as Ma, p as Ta, s as F, w as Et, x as Ga, c as j, e as _, i as T, g as t, l as i, R as yt, t as c, j as o, S as $t, m as C, a as v, b as Ka, h as r, f as le, o as P, r as ne, F as pt, z as Qa, n as q, u as x, A as Ha, G as vr, Q as Ja } from "./chunks/api-BHDh8h_x.js";
+import { o as Wa } from "./chunks/index-client-Cqwly9c_.js";
+import { e as de, i as cr } from "./chunks/each-I7QoLX3M.js";
+import { b as pr } from "./chunks/input-COjJKdhZ.js";
 import { n as Y, a as Xa } from "./chunks/helpers-IwLKX_Lo.js";
-import { B as z } from "./chunks/Button-XuVfoDwU.js";
-import { S as Ya } from "./chunks/StatusBadge-UsGY6tqd.js";
-import { s as Za } from "./chunks/screen-BAcI_OdJ.js";
+import { B as z } from "./chunks/Button-DjamclL8.js";
+import { S as Ya } from "./chunks/StatusBadge-CLUFPWkK.js";
+import { s as Za } from "./chunks/screen-Bs7_6MHT.js";
 var ti = q('<div class="error-banner"><div class="error-code">UI</div><div class="error-message"> </div></div>'), ei = q('<div class="info-banner"> </div>'), ur = q("<option> </option>"), ri = q('<div class="toolbar"><input class="input" style="max-width:320px" type="text"/> <!></div> <div class="small-muted"> </div>', 1), ai = q('<div class="small-muted"> </div> <div class="toolbar"><!> <!> <!> <!></div> <div class="small-muted"> </div> <div class="toolbar"><select class="input" style="max-width:240px"><option> </option><!></select> <!> <!></div> <div class="toolbar"><input class="input" style="max-width:240px" type="text"/> <!></div> <div class="small-muted"> </div>', 1), ii = q('<div class="field"><label> </label> <select class="input"><option> </option><option> </option><option> </option><option> </option></select></div>'), oi = q('<div class="empty-card"><div class="empty-icon">＋</div><h3> </h3><p> </p></div>'), gr = q('<div class="small-muted"> </div>'), si = q('<a target="_blank" rel="noopener"> </a>'), li = q('<tr><td><div class="row-title"> </div><div class="small-muted"> </div></td><td><!> <!></td><td><!></td></tr>'), ni = q('<table class="review-table"><thead><tr><th> </th><th> </th><th> </th></tr></thead><tbody></tbody></table>'), di = q('<div class="card"><div class="card-header"><div><div class="card-title"> </div><div class="card-sub"> </div></div></div> <div class="card-body stack"><div class="field-grid"><div class="field"><label> </label> <select class="input"><option> </option><option> </option><option> </option></select></div> <div class="field"><label> </label> <input class="input" type="number" min="0" max="600" step="0.5"/></div> <div class="field"><label> </label> <input class="input" type="number" min="0" max="600" step="0.5"/></div> <!></div> <div class="clip-row"><div class="clip-col"><div class="row-title"> </div> <div class="small-muted"> </div> <div class="toolbar"><!> <!></div></div> <div class="clip-col"><div class="row-title"> </div> <div class="small-muted"> </div> <div class="toolbar"><!> <!></div></div> <div class="clip-col"><div class="row-title"> </div> <div class="small-muted"> </div> <div class="toolbar"><!> <!></div></div></div> <div class="stack" style="gap:6px;margin-top:8px"><div class="card-title"> </div><div class="card-sub"> </div></div> <label class="checkbox-row"><input type="checkbox"/> </label> <div class="field-grid"><div class="field"><label> </label> <input class="input" type="range" min="0.8" max="1.2" step="0.01"/></div> <div class="field"><label> </label> <input class="input" type="range" min="1" max="1.3" step="0.01"/></div> <div class="field"><label> </label> <input class="input" type="range" min="-0.2" max="0.2" step="0.01"/></div> <div class="field"><label> </label> <input class="input" type="range" min="0.7" max="1.3" step="0.01"/></div> <div class="field"><label> </label> <input class="input" type="range" min="0.5" max="1.5" step="0.01"/></div></div> <div class="toolbar"><!></div></div></div> <div class="card"><div class="card-header"><div><div class="card-title"> </div> <div class="card-sub"> </div></div></div> <div class="card-body"><!></div></div>', 1), _i = q('<div class="screen stack" data-testid="projects-screen"><!> <!> <div class="card"><div class="card-header"><div><div class="card-title"> </div><div class="card-sub"> </div></div></div> <div class="card-body stack"><div class="field-grid"><div class="field"><label> </label> <select class="input"><option>edge_tts</option><option>azure_tts</option></select></div> <div class="field"><label> </label> <select class="input"><option> </option><!></select></div> <div class="field"><label> </label> <select class="input"><option> </option><option> </option><option> </option></select></div></div> <!></div></div> <!></div>');
 function vi(fr, _e) {
   Ta(_e, !0);
   const a = (e, s) => (_e.ctx?.t ?? ((n) => n))(e, s);
-  let Mt = F(""), u = F(""), V = F(Nt([])), jt = F(Nt({})), ve = F(Nt([])), A = F(Nt({
+  let Mt = F(""), u = F(""), V = F(Et([])), jt = F(Et({})), ve = F(Et([])), A = F(Et({
     tts_provider: "edge_tts",
     tts_voice: "",
     mix_mode: "replace_original_speech"
-  })), Tt = F(""), ut = F(!1), K = F(""), zt = F(""), Q = F(null), ce = F(Nt([])), D = F(""), Ft = F(""), Z = null;
+  })), Tt = F(""), ut = F(!1), G = F(""), zt = F(""), K = F(null), ce = F(Et([])), D = F(""), Ft = F(""), Z = null;
   Wa(() => {
     Z && clearInterval(Z);
-  }), Ka(() => {
-    yr(), Kt();
+  }), Ga(() => {
+    yr(), Gt();
   });
-  async function Kt() {
+  async function Gt() {
     try {
       const e = await j("/api/presets/list", {});
       _(ce, Array.isArray(e.presets) ? e.presets : [], !0);
@@ -31,14 +31,14 @@ function vi(fr, _e) {
     const e = t(Ft).trim();
     if (!e) throw new Error(a("projects.preset_name_required"));
     if (!t(u)) throw new Error(a("projects.create_first"));
-    await j("/api/presets/save", { name: e, project_root: t(u) }), _(Ft, ""), _(K, a("projects.preset_saved"), !0), await Kt();
+    await j("/api/presets/save", { name: e, project_root: t(u) }), _(Ft, ""), _(G, a("projects.preset_saved"), !0), await Gt();
   }), br = () => I("preset_apply", async () => {
     !t(D) || !t(u) || (await j("/api/presets/apply", {
       preset_id: t(D),
       project_root: t(u)
-    }), _(K, a("projects.preset_applied"), !0), await wt());
+    }), _(G, a("projects.preset_applied"), !0), await wt());
   }), xr = () => I("preset_delete", async () => {
-    !t(D) || !window.confirm(a("projects.preset_confirm_delete")) || (await j("/api/presets/delete", { preset_id: t(D) }), _(D, ""), await Kt());
+    !t(D) || !window.confirm(a("projects.preset_confirm_delete")) || (await j("/api/presets/delete", { preset_id: t(D) }), _(D, ""), await Gt());
   });
   async function yr() {
     try {
@@ -52,7 +52,7 @@ function vi(fr, _e) {
     }
   }
   async function I(e, s) {
-    _(zt, ""), _(Tt, e, !0), _(K, "");
+    _(zt, ""), _(Tt, e, !0), _(G, "");
     try {
       await s();
     } catch (n) {
@@ -61,7 +61,7 @@ function vi(fr, _e) {
       _(Tt, "");
     }
   }
-  const E = () => !!t(Tt) || t(ut), $r = () => I("create", async () => {
+  const N = () => !!t(Tt) || t(ut), $r = () => I("create", async () => {
     const e = t(Mt).trim();
     if (!e) throw new Error(a("projects.name_required"));
     const s = await j("/api/init-project", {
@@ -73,7 +73,7 @@ function vi(fr, _e) {
         translate_backend: "block_v2"
       }
     });
-    _(u, String(s.project_root || ""), !0), _(K, a("projects.created"), !0), await wt();
+    _(u, String(s.project_root || ""), !0), _(G, a("projects.created"), !0), await wt();
   }), jr = () => I("add", async () => {
     if (!t(u)) throw new Error(a("projects.create_first"));
     const e = await Ja({
@@ -84,13 +84,13 @@ function vi(fr, _e) {
     if (!s.length) throw new Error(e?.error || a("projects.pick_unavailable"));
     let n = 0;
     const w = [];
-    for (const N of s)
+    for (const E of s)
       try {
-        await j("/api/add-video-to-project", { project_root: t(u), video: N }), n++;
+        await j("/api/add-video-to-project", { project_root: t(u), video: E }), n++;
       } catch {
-        w.push(N.split(/[\\/]/).pop() || N);
+        w.push(E.split(/[\\/]/).pop() || E);
       }
-    _(K, a("projects.added", { count: n }) + (w.length ? ` (${a("projects.add_failed", { count: w.length })})` : "")), await wt();
+    _(G, a("projects.added", { count: n }) + (w.length ? ` (${a("projects.add_failed", { count: w.length })})` : "")), await wt();
   });
   async function wt() {
     if (!t(u)) return;
@@ -112,12 +112,12 @@ function vi(fr, _e) {
     if (t(u))
       try {
         const e = await j("/api/render-settings/status", { job_workspace: t(u) });
-        _(Q, Y(e.render || {}), !0);
+        _(K, Y(e.render || {}), !0);
       } catch {
       }
   }
-  function Qt() {
-    const e = t(Q) || Y({}), s = {
+  function Kt() {
+    const e = t(K) || Y({}), s = {
       aspect_ratio: e.aspect_ratio,
       background_path: e.background_path,
       background_original_filename: e.background_original_filename,
@@ -139,58 +139,58 @@ function vi(fr, _e) {
       outro_original_filename: e.outro_original_filename
     }), Xa(s, e), s;
   }
-  function G(e) {
-    _(Q, Y({ ...t(Q) || {}, ...e }), !0);
+  function Q(e) {
+    _(K, Y({ ...t(K) || {}, ...e }), !0);
   }
   const kr = () => I("brand_save", async () => {
-    const e = await j("/api/render-settings/save", { job_workspace: t(u), render: Qt() });
-    _(Q, Y(e.render), !0), _(K, a("projects.brand_saved"), !0);
+    const e = await j("/api/render-settings/save", { job_workspace: t(u), render: Kt() });
+    _(K, Y(e.render), !0), _(G, a("projects.brand_saved"), !0);
   }), Pr = () => I("brand_logo", async () => {
     const e = await vr({
       filters: ["Image files (*.png;*.jpg;*.jpeg;*.webp)", "All files (*.*)"]
     });
     if (e?.cancelled) return;
     if (!e?.ok || !e.path) throw new Error(e?.error || a("projects.pick_unavailable"));
-    await j("/api/render-settings/save", { job_workspace: t(u), render: Qt() });
+    await j("/api/render-settings/save", { job_workspace: t(u), render: Kt() });
     const s = await j("/api/render-logo/upload", { job_workspace: t(u), image_path: e.path });
-    _(Q, Y(s.render), !0);
+    _(K, Y(s.render), !0);
   }), Ar = () => I("brand_logo_rm", async () => {
     const e = await j("/api/render-logo/remove", { job_workspace: t(u) });
-    _(Q, Y(e.render), !0);
+    _(K, Y(e.render), !0);
   }), pe = (e) => I(`brand_${e}`, async () => {
     const s = await vr({
       filters: ["Video files (*.mp4;*.mov;*.mkv;*.webm)", "All files (*.*)"]
     });
     if (s?.cancelled) return;
     if (!s?.ok || !s.path) throw new Error(s?.error || a("projects.pick_unavailable"));
-    await j("/api/render-settings/save", { job_workspace: t(u), render: Qt() });
+    await j("/api/render-settings/save", { job_workspace: t(u), render: Kt() });
     const n = await j(`/api/render-${e}/upload`, { job_workspace: t(u), clip_path: s.path });
-    _(Q, Y(n.render), !0);
+    _(K, Y(n.render), !0);
   }), ue = (e) => I(`brand_${e}_rm`, async () => {
     const s = await j(`/api/render-${e}/remove`, { job_workspace: t(u) });
-    _(Q, Y(s.render), !0);
+    _(K, Y(s.render), !0);
   }), Br = () => I("run", async () => {
     if (!t(u) || !t(V).length) throw new Error(a("projects.no_videos"));
     _(ut, !0);
     try {
-      await j("/api/run-project", { project_root: t(u), async: !0 }), Er();
+      await j("/api/run-project", { project_root: t(u), async: !0 }), Nr();
     } catch (e) {
       throw _(ut, !1), e;
     }
   }), Sr = () => I("export", async () => {
     if (!t(u)) return;
     const e = await j("/api/export-project", { project_root: t(u) });
-    _(K, a("projects.exported", { count: (e.exported || []).length, dir: e.export_dir }), !0);
+    _(G, a("projects.exported", { count: (e.exported || []).length, dir: e.export_dir }), !0);
     try {
       await j("/api/reveal", { path: e.export_dir });
     } catch {
     }
   });
-  function Er() {
+  function Nr() {
     Z && clearInterval(Z), Z = setInterval(
       async () => {
         try {
-          await wt(), t(V).length && t(V).every((e) => Nr(t(jt)[e.video_id])) && (_(ut, !1), Z && (clearInterval(Z), Z = null), _(K, a("projects.done"), !0));
+          await wt(), t(V).length && t(V).every((e) => Er(t(jt)[e.video_id])) && (_(ut, !1), Z && (clearInterval(Z), Z = null), _(G, a("projects.done"), !0));
         } catch {
         }
       },
@@ -200,7 +200,7 @@ function vi(fr, _e) {
   function st(e) {
     return String(e?.current_stage || e?.status || "queued");
   }
-  function Nr(e) {
+  function Er(e) {
     const s = st(e);
     return s.includes("rendered") || s.includes("failed");
   }
@@ -216,7 +216,7 @@ function vi(fr, _e) {
       v: String(Date.now())
     }).toString()}` : "";
   }
-  const ge = x(() => t(V).filter((e) => st(t(jt)[e.video_id]).includes("rendered")).length), Cr = x(() => t(V).filter((e) => st(t(jt)[e.video_id]).includes("failed")).length), d = x(() => t(Q) || Y({})), Gt = (e) => (e || "").split(/[\\/]/).pop();
+  const ge = x(() => t(V).filter((e) => st(t(jt)[e.video_id]).includes("rendered")).length), Cr = x(() => t(V).filter((e) => st(t(jt)[e.video_id]).includes("failed")).length), d = x(() => t(K) || Y({})), Qt = (e) => (e || "").split(/[\\/]/).pop();
   var me = _i(), fe = r(me);
   {
     var Ir = (e) => {
@@ -231,10 +231,10 @@ function vi(fr, _e) {
   {
     var Lr = (e) => {
       var s = ei(), n = r(s);
-      c(() => o(n, t(K))), v(e, s);
+      c(() => o(n, t(G))), v(e, s);
     };
     T(he, (e) => {
-      t(K) && e(Lr);
+      t(G) && e(Lr);
     });
   }
   var be = i(he, 2), xe = r(be), qr = r(xe), ye = r(qr), Or = r(ye), Rr = i(ye), Vr = r(Rr), Dr = i(xe, 2), $e = r(Dr), je = r($e), we = r(je), Ur = r(we), lt = i(we, 2), Ht = r(lt);
@@ -245,30 +245,30 @@ function vi(fr, _e) {
   yt(lt);
   var Ae = i(je, 2), Be = r(Ae), Mr = r(Be), nt = i(Be, 2), Ct = r(nt), Tr = r(Ct);
   Ct.value = Ct.__value = "";
-  var Kr = i(Ct);
-  de(Kr, 17, () => t(ve), cr, (e, s) => {
-    var n = ur(), w = r(n), N = {};
+  var Gr = i(Ct);
+  de(Gr, 17, () => t(ve), cr, (e, s) => {
+    var n = ur(), w = r(n), E = {};
     c(() => {
-      o(w, t(s).short_name || t(s).label || t(s).voice_id), N !== (N = t(s).voice_id) && (n.value = (n.__value = t(s).voice_id) ?? "");
+      o(w, t(s).short_name || t(s).label || t(s).voice_id), E !== (E = t(s).voice_id) && (n.value = (n.__value = t(s).voice_id) ?? "");
     }), v(e, n);
   });
   var Se;
   yt(nt);
-  var Qr = i(Ae, 2), Ee = r(Qr), Gr = r(Ee), dt = i(Ee, 2), It = r(dt), Hr = r(It);
+  var Kr = i(Ae, 2), Ne = r(Kr), Qr = r(Ne), dt = i(Ne, 2), It = r(dt), Hr = r(It);
   It.value = It.__value = "replace_original_speech";
   var Lt = i(It), Jr = r(Lt);
   Lt.value = Lt.__value = "duck_original_speech";
   var Jt = i(Lt), Wr = r(Jt);
   Jt.value = Jt.__value = "keep_music_replace_voice";
-  var Ne;
+  var Ee;
   yt(dt);
   var Xr = i($e, 2);
   {
     var Yr = (e) => {
-      var s = ri(), n = le(s), w = r(n), N = i(w, 2);
+      var s = ri(), n = le(s), w = r(n), E = i(w, 2);
       {
-        let O = x(E);
-        z(N, {
+        let O = x(N);
+        z(E, {
           variant: "primary",
           get disabled() {
             return t(O);
@@ -292,9 +292,9 @@ function vi(fr, _e) {
         ]
       ), pr(w, () => t(Mt), (O) => _(Mt, O)), v(e, s);
     }, Zr = (e) => {
-      var s = ai(), n = le(s), w = r(n), N = i(n, 2), W = r(N);
+      var s = ai(), n = le(s), w = r(n), E = i(n, 2), W = r(E);
       {
-        let f = x(E);
+        let f = x(N);
         z(W, {
           variant: "secondary",
           get disabled() {
@@ -310,7 +310,7 @@ function vi(fr, _e) {
       }
       var tt = i(W, 2);
       {
-        let f = x(() => E() || !t(V).length);
+        let f = x(() => N() || !t(V).length);
         z(tt, {
           variant: "strong",
           get disabled() {
@@ -328,7 +328,7 @@ function vi(fr, _e) {
       }
       var O = i(tt, 2);
       {
-        let f = x(() => E() || t(ge) === 0);
+        let f = x(() => N() || t(ge) === 0);
         z(O, {
           get disabled() {
             return t(f);
@@ -343,7 +343,7 @@ function vi(fr, _e) {
       }
       var X = i(O, 2);
       {
-        let f = x(E);
+        let f = x(N);
         z(X, {
           get disabled() {
             return t(f);
@@ -356,7 +356,7 @@ function vi(fr, _e) {
           $$slots: { default: !0 }
         });
       }
-      var kt = i(N, 2), _t = r(kt), vt = i(kt, 2), H = r(vt), gt = r(H), et = r(gt);
+      var kt = i(E, 2), _t = r(kt), vt = i(kt, 2), H = r(vt), gt = r(H), et = r(gt);
       gt.value = gt.__value = "";
       var mt = i(gt);
       de(mt, 17, () => t(ce), cr, (f, h) => {
@@ -369,7 +369,7 @@ function vi(fr, _e) {
       yt(H);
       var ct = i(H, 2);
       {
-        let f = x(() => E() || !t(D));
+        let f = x(() => N() || !t(D));
         z(ct, {
           get disabled() {
             return t(f);
@@ -384,7 +384,7 @@ function vi(fr, _e) {
       }
       var Wt = i(ct, 2);
       {
-        let f = x(() => E() || !t(D));
+        let f = x(() => N() || !t(D));
         z(Wt, {
           get disabled() {
             return t(f);
@@ -399,7 +399,7 @@ function vi(fr, _e) {
       }
       var ft = i(vt, 2), Pt = r(ft), Ot = i(Pt, 2);
       {
-        let f = x(E);
+        let f = x(N);
         z(Ot, {
           get disabled() {
             return t(f);
@@ -433,7 +433,7 @@ function vi(fr, _e) {
   var ta = i(be, 2);
   {
     var ea = (e) => {
-      var s = di(), n = le(s), w = r(n), N = r(w), W = r(N), tt = r(W), O = i(W), X = r(O), kt = i(w, 2), _t = r(kt), vt = r(_t), H = r(vt), gt = r(H), et = i(H, 2), mt = r(et), qt = r(mt);
+      var s = di(), n = le(s), w = r(n), E = r(w), W = r(E), tt = r(W), O = i(W), X = r(O), kt = i(w, 2), _t = r(kt), vt = r(_t), H = r(vt), gt = r(H), et = i(H, 2), mt = r(et), qt = r(mt);
       mt.value = mt.__value = "16:9";
       var ct = i(mt), Wt = r(ct);
       ct.value = ct.__value = "9:16";
@@ -454,8 +454,8 @@ function vi(fr, _e) {
           U.value = U.__value = "bottom-right";
           var R;
           yt(p), c(
-            (it, ht, bt, St, Et) => {
-              o(b, it), o(rt, ht), o(At, bt), o(Bt, St), o(M, Et), R !== (R = t(d).logo_position) && (p.value = (p.__value = t(d).logo_position) ?? "", $t(p, t(d).logo_position));
+            (it, ht, bt, St, Nt) => {
+              o(b, it), o(rt, ht), o(At, bt), o(Bt, St), o(M, Nt), R !== (R = t(d).logo_position) && (p.value = (p.__value = t(d).logo_position) ?? "", $t(p, t(d).logo_position));
             },
             [
               () => a("settings.render_layout.logo_position"),
@@ -464,7 +464,7 @@ function vi(fr, _e) {
               () => a("settings.render_layout.pos_bottom_left"),
               () => a("settings.render_layout.pos_bottom_right")
             ]
-          ), C("change", p, (it) => G({ logo_position: it.target.value })), v(l, m);
+          ), C("change", p, (it) => Q({ logo_position: it.target.value })), v(l, m);
         };
         T(ra, (l) => {
           t(d).logo_path && l(aa);
@@ -472,7 +472,7 @@ function vi(fr, _e) {
       }
       var Fe = i(_t, 2), Ce = r(Fe), Ie = r(Ce), ia = r(Ie), Le = i(Ie, 2), oa = r(Le), sa = i(Le, 2), qe = r(sa);
       {
-        let l = x(E);
+        let l = x(N);
         z(qe, {
           variant: "secondary",
           get disabled() {
@@ -490,7 +490,7 @@ function vi(fr, _e) {
       {
         var na = (l) => {
           {
-            let m = x(E);
+            let m = x(N);
             z(l, {
               get disabled() {
                 return t(m);
@@ -510,7 +510,7 @@ function vi(fr, _e) {
       }
       var Oe = i(Ce, 2), Re = r(Oe), da = r(Re), Ve = i(Re, 2), _a = r(Ve), va = i(Ve, 2), De = r(va);
       {
-        let l = x(E);
+        let l = x(N);
         z(De, {
           variant: "secondary",
           get disabled() {
@@ -528,7 +528,7 @@ function vi(fr, _e) {
       {
         var pa = (l) => {
           {
-            let m = x(E);
+            let m = x(N);
             z(l, {
               get disabled() {
                 return t(m);
@@ -548,7 +548,7 @@ function vi(fr, _e) {
       }
       var ua = i(Oe, 2), Ue = r(ua), ga = r(Ue), Me = i(Ue, 2), ma = r(Me), fa = i(Me, 2), Te = r(fa);
       {
-        let l = x(E);
+        let l = x(N);
         z(Te, {
           variant: "secondary",
           get disabled() {
@@ -566,7 +566,7 @@ function vi(fr, _e) {
       {
         var ba = (l) => {
           {
-            let m = x(E);
+            let m = x(N);
             z(l, {
               get disabled() {
                 return t(m);
@@ -584,10 +584,10 @@ function vi(fr, _e) {
           t(d).outro_clip_path && l(ba);
         });
       }
-      var Ke = i(Fe, 2), Qe = r(Ke), xa = r(Qe), ya = i(Qe), $a = r(ya), Ge = i(Ke, 2), Xt = r(Ge), ja = i(Xt, 1, !0), He = i(Ge, 2), Je = r(He), We = r(Je), wa = r(We), Xe = i(We, 2), Ye = i(Je, 2), Ze = r(Ye), ka = r(Ze), tr = i(Ze, 2), er = i(Ye, 2), rr = r(er), Pa = r(rr), ar = i(rr, 2), ir = i(er, 2), or = r(ir), Aa = r(or), sr = i(or, 2), Ba = i(ir, 2), lr = r(Ba), Sa = r(lr), nr = i(lr, 2), Ea = i(He, 2), Na = r(Ea);
+      var Ge = i(Fe, 2), Ke = r(Ge), xa = r(Ke), ya = i(Ke), $a = r(ya), Qe = i(Ge, 2), Xt = r(Qe), ja = i(Xt, 1, !0), He = i(Qe, 2), Je = r(He), We = r(Je), wa = r(We), Xe = i(We, 2), Ye = i(Je, 2), Ze = r(Ye), ka = r(Ze), tr = i(Ze, 2), er = i(Ye, 2), rr = r(er), Pa = r(rr), ar = i(rr, 2), ir = i(er, 2), or = r(ir), Aa = r(or), sr = i(or, 2), Ba = i(ir, 2), lr = r(Ba), Sa = r(lr), nr = i(lr, 2), Na = i(He, 2), Ea = r(Na);
       {
-        let l = x(E);
-        z(Na, {
+        let l = x(N);
+        z(Ea, {
           variant: "primary",
           get disabled() {
             return t(l);
@@ -617,7 +617,7 @@ function vi(fr, _e) {
           var m = ni(), $ = r(m), b = r($), p = r(b), S = r(p), rt = i(p), J = r(rt), At = i(rt), at = r(At), Bt = i($);
           de(Bt, 21, () => t(V), (U) => U.video_id, (U, M) => {
             const R = x(() => t(jt)[t(M).video_id]);
-            var it = li(), ht = r(it), bt = r(ht), St = r(bt), Et = i(bt), Yt = r(Et), Dt = i(ht), Ut = r(Dt);
+            var it = li(), ht = r(it), bt = r(ht), St = r(bt), Nt = i(bt), Yt = r(Nt), Dt = i(ht), Ut = r(Dt);
             {
               let k = x(() => zr(t(R)));
               Ya(Ut, {
@@ -684,8 +684,8 @@ function vi(fr, _e) {
         });
       }
       c(
-        (l, m, $, b, p, S, rt, J, At, at, Bt, U, M, R, it, ht, bt, St, Et, Yt, Dt, Ut, Zt, te, ee, re, ae, ie, oe) => {
-          o(tt, l), o(X, m), o(gt, $), o(qt, b), o(Wt, p), o(Pt, S), Ot !== (Ot = t(d).aspect_ratio) && (et.value = (et.__value = t(d).aspect_ratio) ?? "", $t(et, t(d).aspect_ratio)), o(f, `${rt ?? ""} (${t(d).head_trim_sec ?? ""}s)`), pt(h, t(d).head_trim_sec), o(y, `${J ?? ""} (${t(d).tail_trim_sec ?? ""}s)`), pt(ze, t(d).tail_trim_sec), o(ia, At), o(oa, at), o(da, Bt), o(_a, U), o(ga, M), o(ma, R), o(xa, it), o($a, ht), Ga(Xt, t(d).transform_hflip), o(ja, bt), o(wa, `${St ?? ""} (${Et ?? ""}x)`), pt(Xe, t(d).transform_speed), o(ka, `${Yt ?? ""} (${Dt ?? ""}%)`), pt(tr, t(d).transform_zoom), o(Pa, `${Ut ?? ""} (${Zt ?? ""})`), pt(ar, t(d).transform_brightness), o(Aa, `${te ?? ""} (${ee ?? ""})`), pt(sr, t(d).transform_contrast), o(Sa, `${re ?? ""} (${ae ?? ""})`), pt(nr, t(d).transform_saturation), o(Ca, ie), o(La, oe);
+        (l, m, $, b, p, S, rt, J, At, at, Bt, U, M, R, it, ht, bt, St, Nt, Yt, Dt, Ut, Zt, te, ee, re, ae, ie, oe) => {
+          o(tt, l), o(X, m), o(gt, $), o(qt, b), o(Wt, p), o(Pt, S), Ot !== (Ot = t(d).aspect_ratio) && (et.value = (et.__value = t(d).aspect_ratio) ?? "", $t(et, t(d).aspect_ratio)), o(f, `${rt ?? ""} (${t(d).head_trim_sec ?? ""}s)`), pt(h, t(d).head_trim_sec), o(y, `${J ?? ""} (${t(d).tail_trim_sec ?? ""}s)`), pt(ze, t(d).tail_trim_sec), o(ia, At), o(oa, at), o(da, Bt), o(_a, U), o(ga, M), o(ma, R), o(xa, it), o($a, ht), Qa(Xt, t(d).transform_hflip), o(ja, bt), o(wa, `${St ?? ""} (${Nt ?? ""}x)`), pt(Xe, t(d).transform_speed), o(ka, `${Yt ?? ""} (${Dt ?? ""}%)`), pt(tr, t(d).transform_zoom), o(Pa, `${Ut ?? ""} (${Zt ?? ""})`), pt(ar, t(d).transform_brightness), o(Aa, `${te ?? ""} (${ee ?? ""})`), pt(sr, t(d).transform_contrast), o(Sa, `${re ?? ""} (${ae ?? ""})`), pt(nr, t(d).transform_saturation), o(Ca, ie), o(La, oe);
         },
         [
           () => a("projects.brand_title"),
@@ -697,11 +697,11 @@ function vi(fr, _e) {
           () => a("settings.render_layout.head_trim"),
           () => a("settings.render_layout.tail_trim"),
           () => a("settings.render_layout.logo_title"),
-          () => t(d).logo_path ? Gt(t(d).logo_original_filename || t(d).logo_path) : a("settings.render_layout.no_logo"),
+          () => t(d).logo_path ? Qt(t(d).logo_original_filename || t(d).logo_path) : a("settings.render_layout.no_logo"),
           () => a("settings.render_layout.intro_clip"),
-          () => t(d).intro_clip_path ? Gt(t(d).intro_original_filename || t(d).intro_clip_path) : a("settings.render_layout.no_clip"),
+          () => t(d).intro_clip_path ? Qt(t(d).intro_original_filename || t(d).intro_clip_path) : a("settings.render_layout.no_clip"),
           () => a("settings.render_layout.outro_clip"),
-          () => t(d).outro_clip_path ? Gt(t(d).outro_original_filename || t(d).outro_clip_path) : a("settings.render_layout.no_clip"),
+          () => t(d).outro_clip_path ? Qt(t(d).outro_original_filename || t(d).outro_clip_path) : a("settings.render_layout.no_clip"),
           () => a("settings.render_layout.tx_title"),
           () => a("settings.render_layout.tx_sub"),
           () => a("settings.render_layout.tx_hflip"),
@@ -722,15 +722,15 @@ function vi(fr, _e) {
             total: t(V).length
           })
         ]
-      ), C("change", et, (l) => G({ aspect_ratio: l.target.value })), C("change", h, (l) => G({ head_trim_sec: Number(l.target.value) })), C("change", ze, (l) => G({ tail_trim_sec: Number(l.target.value) })), C("change", Xt, (l) => G({ transform_hflip: l.target.checked })), C("input", Xe, (l) => G({ transform_speed: Number(l.target.value) })), C("input", tr, (l) => G({ transform_zoom: Number(l.target.value) })), C("input", ar, (l) => G({ transform_brightness: Number(l.target.value) })), C("input", sr, (l) => G({ transform_contrast: Number(l.target.value) })), C("input", nr, (l) => G({ transform_saturation: Number(l.target.value) })), v(e, s);
+      ), C("change", et, (l) => Q({ aspect_ratio: l.target.value })), C("change", h, (l) => Q({ head_trim_sec: Number(l.target.value) })), C("change", ze, (l) => Q({ tail_trim_sec: Number(l.target.value) })), C("change", Xt, (l) => Q({ transform_hflip: l.target.checked })), C("input", Xe, (l) => Q({ transform_speed: Number(l.target.value) })), C("input", tr, (l) => Q({ transform_zoom: Number(l.target.value) })), C("input", ar, (l) => Q({ transform_brightness: Number(l.target.value) })), C("input", sr, (l) => Q({ transform_contrast: Number(l.target.value) })), C("input", nr, (l) => Q({ transform_saturation: Number(l.target.value) })), v(e, s);
     };
     T(ta, (e) => {
       t(u) && e(ea);
     });
   }
   c(
-    (e, s, n, w, N, W, tt, O, X) => {
-      o(Or, e), o(Vr, s), o(Ur, n), lt.disabled = !!t(u), Pe !== (Pe = t(A).tts_provider) && (lt.value = (lt.__value = t(A).tts_provider) ?? "", $t(lt, t(A).tts_provider)), o(Mr, w), nt.disabled = !!t(u), o(Tr, N), Se !== (Se = t(A).tts_voice) && (nt.value = (nt.__value = t(A).tts_voice) ?? "", $t(nt, t(A).tts_voice)), o(Gr, W), dt.disabled = !!t(u), o(Hr, tt), o(Jr, O), o(Wr, X), Ne !== (Ne = t(A).mix_mode) && (dt.value = (dt.__value = t(A).mix_mode) ?? "", $t(dt, t(A).mix_mode));
+    (e, s, n, w, E, W, tt, O, X) => {
+      o(Or, e), o(Vr, s), o(Ur, n), lt.disabled = !!t(u), Pe !== (Pe = t(A).tts_provider) && (lt.value = (lt.__value = t(A).tts_provider) ?? "", $t(lt, t(A).tts_provider)), o(Mr, w), nt.disabled = !!t(u), o(Tr, E), Se !== (Se = t(A).tts_voice) && (nt.value = (nt.__value = t(A).tts_voice) ?? "", $t(nt, t(A).tts_voice)), o(Qr, W), dt.disabled = !!t(u), o(Hr, tt), o(Jr, O), o(Wr, X), Ee !== (Ee = t(A).mix_mode) && (dt.value = (dt.__value = t(A).mix_mode) ?? "", $t(dt, t(A).mix_mode));
     },
     [
       () => a("projects.title"),
@@ -743,7 +743,7 @@ function vi(fr, _e) {
       () => a("settings.tts.mix_duck"),
       () => a("settings.tts.mix_keep_music")
     ]
-  ), C("change", lt, (e) => t(A).tts_provider = e.target.value), C("change", nt, (e) => t(A).tts_voice = e.target.value), C("change", dt, (e) => t(A).mix_mode = e.target.value), v(fr, me), Qa();
+  ), C("change", lt, (e) => t(A).tts_provider = e.target.value), C("change", nt, (e) => t(A).tts_voice = e.target.value), C("change", dt, (e) => t(A).mix_mode = e.target.value), v(fr, me), Ka();
 }
 Ma(["change", "input"]);
 const mr = Za(vi), xi = mr.mount, yi = mr.unmount;

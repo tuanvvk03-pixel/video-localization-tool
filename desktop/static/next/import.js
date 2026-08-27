@@ -1,10 +1,10 @@
-import { d as pr, p as ur, w as _r, f as Kt, i as E, g as v, l as c, o as st, t as y, j as h, a as x, q as gt, P as Y, m as B, y as mr, b as fr, s as lt, Q as hr, F as gr, c as I, u as N, h as s, r as et, n as z, e as M, A as bt, D as br, R as xt, S as kt, E as Qt, T as xr, v as Xt } from "./chunks/api-BzdV0qxR.js";
-import { e as ct, i as dt } from "./chunks/each-CMR4hPx-.js";
-import { b as kr } from "./chunks/input-BkFfJkk1.js";
-import { b as wr } from "./chunks/this-CsDDkeob.js";
-import { p as yr } from "./chunks/props-EyHmyK1O.js";
-import { B as vt } from "./chunks/Button-XuVfoDwU.js";
-import { s as jr } from "./chunks/screen-BAcI_OdJ.js";
+import { d as pr, p as ur, w as _r, f as Kt, i as E, g as v, l as c, o as st, t as y, j as h, a as x, q as gt, P as Y, m as B, y as mr, b as fr, s as lt, Q as hr, G as gr, c as I, u as N, h as s, r as et, n as z, e as M, A as bt, E as br, R as xt, S as kt, F as Qt, T as xr, v as Xt } from "./chunks/api-BHDh8h_x.js";
+import { e as ct, i as dt } from "./chunks/each-I7QoLX3M.js";
+import { b as kr } from "./chunks/input-COjJKdhZ.js";
+import { b as wr } from "./chunks/this-oqjR0pGB.js";
+import { p as yr } from "./chunks/props-BVy4g3aG.js";
+import { B as vt } from "./chunks/Button-DjamclL8.js";
+import { s as jr } from "./chunks/screen-Bs7_6MHT.js";
 const Sr = /[^A-Za-z0-9._-]+/g, $r = [
   "tts_provider",
   "tts_voice",
@@ -128,7 +128,7 @@ function qr(_, l) {
   const i = (t, e) => (n()?.t ?? ((r) => r))(t, e);
   let a = _r(n()?.importState || Fr());
   n() && (n().importState = a);
-  let F = lt(""), V = lt("UI"), A = 0, G = lt(void 0), rt = lt(!1);
+  let F = lt(""), V = lt("UI"), A = 0, J = lt(void 0), rt = lt(!1);
   function K() {
     if (!a.selectedFiles.length) return null;
     const t = Math.min(Math.max(a.activeIndex | 0, 0), a.selectedFiles.length - 1);
@@ -192,7 +192,7 @@ function qr(_, l) {
     }
   }
   async function ve() {
-    const t = v(G)?.files ? Array.from(v(G).files) : [];
+    const t = v(J)?.files ? Array.from(v(J).files) : [];
     t.length && await jt(t);
   }
   async function jt(t) {
@@ -525,11 +525,11 @@ function qr(_, l) {
     });
   }
   var Se = c(zt, 2), Pt = s(Se), It = s(Pt), $e = s(It), Et = c(It, 2), Fe = s(Et), Nt = c(Et, 2), W = s(Nt), _t = s(W);
-  wr(_t, (t) => M(G, t), () => v(G));
+  wr(_t, (t) => M(J, t), () => v(J));
   var Tt = c(_t, 4), ze = s(Tt), Rt = c(Tt, 2), Pe = s(Rt), Ie = c(Rt, 2);
   vt(Ie, {
     variant: "primary",
-    onclick: () => de(v(G)),
+    onclick: () => de(v(J)),
     children: (t, e) => {
       var r = st();
       y((o) => h(r, o), [() => i("import.choose_file")]), x(t, r);
@@ -545,7 +545,7 @@ function qr(_, l) {
         {
           var w = (b) => {
             var P = oe(), R = s(P);
-            y((H) => h(R, `(${H ?? ""})`), [() => re(v(u).size)]), x(b, P);
+            y((G) => h(R, `(${G ?? ""})`), [() => re(v(u).size)]), x(b, P);
           };
           E(S, (b) => {
             v(u).size > 0 && b(w);
@@ -555,7 +555,7 @@ function qr(_, l) {
         {
           var q = (b) => {
             var P = oe(), R = s(P);
-            y((H) => h(R, H), [() => ee(v(u).duration)]), x(b, P);
+            y((G) => h(R, G), [() => ee(v(u).duration)]), x(b, P);
           };
           E(C, (b) => {
             v(u).duration != null && b(q);
@@ -630,7 +630,7 @@ function qr(_, l) {
       a.preview && t(Oe);
     });
   }
-  var Ot = c(Dt, 2), Mt = s(Ot), Ut = s(Mt), Me = s(Ut), Ue = c(Ut, 2), Ve = s(Ue), We = c(Mt, 2), Vt = s(We), qe = s(Vt), He = s(qe), ft = c(Vt, 2);
+  var Ot = c(Dt, 2), Mt = s(Ot), Ut = s(Mt), Me = s(Ut), Ue = c(Ut, 2), Ve = s(Ue), We = c(Mt, 2), Vt = s(We), qe = s(Vt), Ge = s(qe), ft = c(Vt, 2);
   ct(ft, 21, () => v($t), dt, (t, e) => {
     var r = N(() => Xt(v(e), 2));
     let o = () => v(r)[0], m = () => v(r)[1];
@@ -639,8 +639,8 @@ function qr(_, l) {
       h(u, m()), d !== (d = o()) && (f.value = (f.__value = o()) ?? "");
     }), x(t, f);
   });
-  var Je = c(ft, 2);
-  ct(Je, 21, () => v($t), dt, (t, e) => {
+  var He = c(ft, 2);
+  ct(He, 21, () => v($t), dt, (t, e) => {
     var r = N(() => Xt(v(e), 3));
     let o = () => v(r)[0], m = () => v(r)[1], f = () => v(r)[2];
     var u = Mr(), d = s(u), p = s(d), g = c(d, 2);
@@ -648,7 +648,7 @@ function qr(_, l) {
       gt(u, 1, `import-option-item ${a.ttsProvider === o() ? "active" : ""}`), et(u, "data-value", o()), h(p, m());
     }), x(t, u);
   });
-  var Ge = c(Ot, 2);
+  var Je = c(Ot, 2);
   {
     var Ke = (t) => {
       const e = N(K);
@@ -669,20 +669,20 @@ function qr(_, l) {
           P.value = P.__value = "block_v2";
           var R = c(P);
           R.value = R.__value = "legacy";
-          var H;
+          var G;
           xt(T);
-          var qt = c(it, 2), Ht = s(qt), er = s(Ht), J = c(Ht, 2), at = s(J), rr = s(at);
+          var qt = c(it, 2), Gt = s(qt), er = s(Gt), H = c(Gt, 2), at = s(H), rr = s(at);
           at.value = at.__value = "__inherit__";
           var ot = c(at), ir = s(ot);
           ot.value = ot.__value = "audio_only";
           var ht = c(ot), ar = s(ht);
           ht.value = ht.__value = "external_srt";
-          var Jt;
-          xt(J);
-          var or = c(qt, 2), Gt = s(or), nr = s(Gt), nt = c(Gt, 2);
+          var Ht;
+          xt(H);
+          var or = c(qt, 2), Jt = s(or), nr = s(Jt), nt = c(Jt, 2);
           y(
             ($, sr, lr, cr, dr, vr) => {
-              q !== (q = v(e).override.tts_provider || "__inherit__") && (k.value = (k.__value = v(e).override.tts_provider || "__inherit__") ?? "", kt(k, v(e).override.tts_provider || "__inherit__")), Qt(O, v(e).override.tts_voice || ""), H !== (H = v(e).override.translate_backend || "__inherit__") && (T.value = (T.__value = v(e).override.translate_backend || "__inherit__") ?? "", kt(T, v(e).override.translate_backend || "__inherit__")), h(er, $), h(rr, sr), h(ir, lr), h(ar, cr), Jt !== (Jt = v(e).override.subtitle_extractor || "__inherit__") && (J.value = (J.__value = v(e).override.subtitle_extractor || "__inherit__") ?? "", kt(J, v(e).override.subtitle_extractor || "__inherit__")), h(nr, dr), et(nt, "placeholder", vr), Qt(nt, v(e).override.external_srt_path || "");
+              q !== (q = v(e).override.tts_provider || "__inherit__") && (k.value = (k.__value = v(e).override.tts_provider || "__inherit__") ?? "", kt(k, v(e).override.tts_provider || "__inherit__")), Qt(O, v(e).override.tts_voice || ""), G !== (G = v(e).override.translate_backend || "__inherit__") && (T.value = (T.__value = v(e).override.translate_backend || "__inherit__") ?? "", kt(T, v(e).override.translate_backend || "__inherit__")), h(er, $), h(rr, sr), h(ir, lr), h(ar, cr), Ht !== (Ht = v(e).override.subtitle_extractor || "__inherit__") && (H.value = (H.__value = v(e).override.subtitle_extractor || "__inherit__") ?? "", kt(H, v(e).override.subtitle_extractor || "__inherit__")), h(nr, dr), et(nt, "placeholder", vr), Qt(nt, v(e).override.external_srt_path || "");
             },
             [
               () => i("import.per_video_subtitle_mode"),
@@ -692,7 +692,7 @@ function qr(_, l) {
               () => i("import.per_video_external_srt"),
               () => i("import.per_video_external_srt_placeholder")
             ]
-          ), B("change", k, ($) => L({ tts_provider: $.currentTarget.value })), B("change", O, ($) => L({ tts_voice: $.currentTarget.value })), Y("blur", O, ($) => L({ tts_voice: $.currentTarget.value })), B("change", T, ($) => L({ translate_backend: $.currentTarget.value })), B("change", J, ($) => L({ subtitle_extractor: $.currentTarget.value })), B("change", nt, ($) => L({ external_srt_path: $.currentTarget.value })), Y("blur", nt, ($) => L({ external_srt_path: $.currentTarget.value })), x(d, p);
+          ), B("change", k, ($) => L({ tts_provider: $.currentTarget.value })), B("change", O, ($) => L({ tts_voice: $.currentTarget.value })), Y("blur", O, ($) => L({ tts_voice: $.currentTarget.value })), B("change", T, ($) => L({ translate_backend: $.currentTarget.value })), B("change", H, ($) => L({ subtitle_extractor: $.currentTarget.value })), B("change", nt, ($) => L({ external_srt_path: $.currentTarget.value })), Y("blur", nt, ($) => L({ external_srt_path: $.currentTarget.value })), x(d, p);
         };
         E(f, (d) => {
           v(e) && d(u);
@@ -700,7 +700,7 @@ function qr(_, l) {
       }
       y(() => h(m, v(e) ? `Đang chỉnh: ${v(e).name || `video ${a.activeIndex + 1}`}. Để trống nếu muốn dùng chung cấu hình project.` : "Chọn một video ở danh sách trên để gán cấu hình riêng.")), x(t, r);
     }, Qe = N(() => Q());
-    E(Ge, (t) => {
+    E(Je, (t) => {
       v(Qe) && t(Ke);
     });
   }
@@ -746,7 +746,7 @@ function qr(_, l) {
   }
   y(
     (t, e, r, o, m, f, u, d, p, g) => {
-      h($e, t), h(Fe, e), gt(W, 1, `dropzone ${v(rt) ? "active" : ""}`), h(ze, r), h(Pe, o), h(Ae, m), h(Le, `${f ?? ""} →`), mt.open = !!a.preview, h(Ce, u), h(Me, d), h(Ve, p), h(He, g);
+      h($e, t), h(Fe, e), gt(W, 1, `dropzone ${v(rt) ? "active" : ""}`), h(ze, r), h(Pe, o), h(Ae, m), h(Le, `${f ?? ""} →`), mt.open = !!a.preview, h(Ce, u), h(Me, d), h(Ve, p), h(Ge, g);
     },
     [
       () => i("import.input_title"),

@@ -35,8 +35,10 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--background", required=True,
                    help="Background video, or a folder of them (muted, looped to the "
                         "voice-over length). Several backgrounds cross into the product.")
-    p.add_argument("--voices", required=True,
-                   help="Voice-over file or a folder of them. Sets each output's duration.")
+    p.add_argument("--voices", default="",
+                   help="Voice-over file or a folder of them; sets each output's "
+                        "duration. Omit it to keep the background's own audio - "
+                        "the background's length then sets the duration.")
     p.add_argument("--out-dir", required=True, help="Where finished .mp4 files land.")
     p.add_argument("--overlays", default="",
                    help="Alpha presenter clip (.webm/.mov) or a folder of them.")
@@ -60,6 +62,14 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--logo-scale", type=float, default=None)
     p.add_argument("--voice-gain-db", type=float, default=None)
     p.add_argument("--bgm-gain-db", type=float, default=None)
+    p.add_argument("--background-gain-db", type=float, default=None,
+                   help="Level for the background video's own audio, in dB. "
+                        "-60 (default) leaves it out; 0 keeps it as recorded.")
+    p.add_argument("--key-choke", type=int, default=None,
+                   help="Erosion passes pulling the key's alpha edge inward "
+                        "(0-4). Removes the dark rim a tight key leaves.")
+    p.add_argument("--key-feather", type=float, default=None,
+                   help="Blur sigma softening the key's alpha edge (0-4).")
     p.add_argument("--tail-padding-sec", type=float, default=None)
 
     p.add_argument("--group-by", default="", choices=["", "none", "voice", "background"],
@@ -108,6 +118,9 @@ def _settings_from_args(ns: argparse.Namespace) -> dict[str, Any]:
         "bgm_gain_db": ns.bgm_gain_db,
         "tail_padding_sec": ns.tail_padding_sec,
         "video_encoder": ns.video_encoder or None,
+        "background_gain_db": ns.background_gain_db,
+        "overlay_key_choke": ns.key_choke,
+        "overlay_key_feather": ns.key_feather,
         "group_by": ns.group_by or None,
     }
     if ns.overlay_margin is not None:
@@ -132,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         settings = _settings_from_args(ns)
         plan = plan_batch(
             background=ns.background,
-            voices=ns.voices,
+            voices=ns.voices or None,
             out_dir=ns.out_dir,
             overlays=ns.overlays or None,
             logo=ns.logo or None,

@@ -43,7 +43,8 @@
         overlay_key_similarity: 0.02, overlay_key_blend: 0.01,
         logo_anchor: "top-right", logo_scale: 0.12,
         logo_margin_x: 0.03, logo_margin_y: 0.03,
-        voice_gain_db: 0, bgm_gain_db: -14, tail_padding_sec: 0,
+        voice_gain_db: 0, bgm_gain_db: -14, background_gain_db: -60,
+        overlay_key_choke: 1, overlay_key_feather: 1.2, tail_padding_sec: 0,
         video_encoder: "libx264", group_by: "voice",
       },
     };
@@ -81,7 +82,7 @@
 
   const percent = $derived(total > 0 ? Math.round((completed / total) * 100) : 0);
   const canPlan = $derived(
-    Boolean(s.background.trim() && s.voicesDir.trim() && s.outDir.trim()) && !busy,
+    Boolean(s.background.trim() && s.outDir.trim()) && !busy,
   );
   const isRunning = $derived(jobState === "running");
   const workingEncoders = $derived(
@@ -412,7 +413,9 @@
           <input id="cx-vo" type="text" bind:value={s.voicesDir} placeholder="./Sound" />
           <button onclick={() => pickFolder("voicesDir")}>{t("common.folder")}</button>
         </div>
-        <small class="cx-accent">{t("composite.voices.hint")}</small>
+        <small class={s.voicesDir.trim() ? "cx-accent" : ""}>
+          {s.voicesDir.trim() ? t("composite.voices.hint") : t("composite.voices.empty")}
+        </small>
       </div>
 
       <div class="cx-two">
@@ -555,6 +558,30 @@
           <div class="cx-field">
             <span class="cx-lbl">{t("composite.logo.scale")} <b>{Math.round(s.settings.logo_scale * 100)}%</b></span>
             <input type="range" min="0.02" max="0.5" step="0.01" bind:value={s.settings.logo_scale} />
+          </div>
+          <div class="cx-field">
+            <span class="cx-lbl">{t("composite.bgGain")}
+              <b>{s.settings.background_gain_db <= -60
+                    ? t("composite.bgGain.off")
+                    : s.settings.background_gain_db + " dB"}</b></span>
+            <input type="range" min="-60" max="0" step="1"
+                   bind:value={s.settings.background_gain_db} />
+            <small>{s.settings.background_gain_db <= -60
+                      ? t("composite.bgGain.hint.off")
+                      : t("composite.bgGain.hint.on")}</small>
+          </div>
+          <div class="cx-field">
+            <span class="cx-lbl">{t("composite.edgeClean")}
+              <b>{s.settings.overlay_key_choke === 0 && s.settings.overlay_key_feather === 0
+                    ? t("composite.edgeClean.off") : t("composite.edgeClean.on")}</b></span>
+            <input type="range" min="0" max="3" step="1"
+                   value={s.settings.overlay_key_choke}
+                   oninput={(e) => {
+                     const v = Number((e.target as HTMLInputElement).value);
+                     s.settings.overlay_key_choke = v;
+                     s.settings.overlay_key_feather = v === 0 ? 0 : 1.2;
+                   }} />
+            <small>{t("composite.edgeClean.hint")}</small>
           </div>
           <div class="cx-field">
             <span class="cx-lbl">{t("composite.bgmGain")}
