@@ -76,3 +76,5 @@ frontend/.playwright/
 # alternate paths --distpath/--workpath get pointed at, and a bundle is ~1 GB.
 release*/
 build_tmp/
+# Hand-made zips of a build, for copying to another machine.
+VLTool*.zip

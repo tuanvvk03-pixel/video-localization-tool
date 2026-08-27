@@ -65,6 +65,18 @@ export async function loadLang(lang) {
 
 function lookup(key) {
   if (!key) return undefined;
+  // Two spellings are accepted for the same key. The original dictionaries nest
+  // ("settings" -> "tts" -> "voice"), but a flat "composite.overlay.key" entry is
+  // easier to add and to diff, and both now resolve.
+  //
+  // The flat form is checked first, and deliberately so: a nested walk can also
+  // *partially* succeed. "composite.background" is a label while
+  // "composite.background.hint" is its hint, and nesting cannot hold both - the
+  // parent has to become an object, which silently destroys the label. Looking
+  // the whole dotted string up first lets a leaf and its children coexist.
+  const flat = dict ? dict[String(key)] : undefined;
+  if (flat != null && typeof flat !== "object") return flat;
+
   const parts = String(key).split(".");
   let cursor = dict;
   for (const p of parts) {
