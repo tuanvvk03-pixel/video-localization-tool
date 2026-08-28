@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from engine.composite_settings import encoder_quality_args
-from engine.reel_settings import normalize_reel_settings
+from engine.reel_settings import MAX_LOUDNESS_MATCH_DB, normalize_reel_settings
 from engine.reel_timeline import (
     OUTRO,
     PRESENTER,
@@ -50,6 +50,7 @@ from engine.reel_timeline import (
     Timeline,
     broll_key,
     detect_pauses,
+    measure_loudness,
     plan_timeline,
     validate_timeline,
 )
@@ -133,6 +134,8 @@ def build_reel_command(
     zoom = float(settings["broll_zoom"])
     total = timeline.total_sec
 
+    scale = float(settings.get("broll_scale") or 1.0)
+
     cmd: list[str] = [ffmpeg, "-nostdin", "-hide_banner", "-y"]
     filters: list[str] = []
     labels: list[str] = []
@@ -163,15 +166,35 @@ def build_reel_command(
             pre = "setpts=PTS-STARTPTS,"
 
         frames = max(2, int(round(seg.material * fps)))
-        if seg.role == "broll" and zoom > 1.0 + 1e-6:
-            geom = _zoom_chain(w, h, fps, zoom, frames)
-        else:
-            geom = _cover_chain(w, h)
-
+        is_broll = seg.role in ("broll", "store")
+        inset = is_broll and scale < 1.0 - 1e-6
         out_label = f"s{n}"
-        filters.append(
-            f"[{idx}:v]{pre}fps={fps:g},{geom},setsar=1,format=yuv420p[{out_label}]"
-        )
+
+        if inset:
+            # Shrink the recording inside the frame and fill the surround with a
+            # blurred, darkened copy of itself. A solid colour would have to be
+            # guessed and would fight whatever the app's own theme is; the blur
+            # is always in key with the shot, which is why every phone-in-frame
+            # ad layout uses it.
+            fw, fh = int(w * scale) // 2 * 2, int(h * scale) // 2 * 2
+            fg = (_zoom_chain(fw, fh, fps, zoom, frames)
+                  if zoom > 1.0 + 1e-6 else _cover_chain(fw, fh))
+            filters.append(f"[{idx}:v]{pre}fps={fps:g},split=2[bg{n}][fg{n}]")
+            filters.append(
+                f"[bg{n}]{_cover_chain(w, h)},gblur=sigma=22:steps=2,"
+                f"eq=brightness=-0.10:saturation=0.85,setsar=1[bgb{n}]"
+            )
+            filters.append(f"[fg{n}]{fg},setsar=1[fgs{n}]")
+            filters.append(
+                f"[bgb{n}][fgs{n}]overlay=(W-w)/2:(H-h)/2,"
+                f"format=yuv420p[{out_label}]"
+            )
+        else:
+            geom = (_zoom_chain(w, h, fps, zoom, frames)
+                    if is_broll and zoom > 1.0 + 1e-6 else _cover_chain(w, h))
+            filters.append(
+                f"[{idx}:v]{pre}fps={fps:g},{geom},setsar=1,format=yuv420p[{out_label}]"
+            )
         labels.append(out_label)
         idx += 1
 
@@ -325,8 +348,14 @@ def prepare_reel(
     settings: dict[str, Any] | None = None,
     seed: int = 0,
     pauses: list[float] | None = None,
+    loudness: dict[str, float | None] | None = None,
 ) -> PreparedReel:
-    """Probe the assets and plan the cut. No rendering, no output file."""
+    """Probe the assets and plan the cut. No rendering, no output file.
+
+    ``pauses`` and ``loudness`` are per-asset measurements the caller may supply.
+    A batch shares one narration across every presenter, so measuring them once
+    there is the difference between two ffmpeg passes and a hundred.
+    """
     cfg = normalize_reel_settings(settings or {})
 
     pres = Path(presenter) if presenter else None
@@ -414,6 +443,26 @@ def prepare_reel(
         presenter_audio = pres
         warnings.append(f"Using {pres.name}'s own audio as the narration.")
 
+    # Match the outro's loudness to the narration's, so the ad does not jump in
+    # volume when the music takes over. LUFS, not RMS: speech has gaps between
+    # words and music does not, which makes RMS overstate the music by about
+    # twice the perceptual difference.
+    if cfg["outro_match_loudness"] and vo is not None and og and outro_has_audio:
+        given = loudness or {}
+        voice_lufs = (given["voice"] if "voice" in given
+                      else measure_loudness(ffmpeg, vo))
+        outro_lufs = (given["outro"] if "outro" in given
+                      else measure_loudness(ffmpeg, og))
+        if voice_lufs is not None and outro_lufs is not None:
+            delta = max(-MAX_LOUDNESS_MATCH_DB,
+                        min(MAX_LOUDNESS_MATCH_DB, voice_lufs - outro_lufs))
+            if abs(delta) > 0.2:
+                cfg = {**cfg, "outro_gain_db": float(cfg["outro_gain_db"]) + delta}
+                warnings.append(
+                    f"Outro trimmed {delta:+.1f} dB to match {vo.name} "
+                    f"({voice_lufs:.1f} vs {outro_lufs:.1f} LUFS)."
+                )
+
     return PreparedReel(
         timeline=timeline, settings=cfg, sources=sources, durations=durations,
         voice=vo, bgm=music, outro_has_audio=outro_has_audio,
@@ -435,6 +484,7 @@ def render_reel(
     settings: dict[str, Any] | None = None,
     seed: int = 0,
     pauses: list[float] | None = None,
+    loudness: dict[str, float | None] | None = None,
     timeout: float | None = None,
     stall_after: float = DEFAULT_STALL_AFTER_SEC,
 ) -> dict[str, Any]:
@@ -442,7 +492,7 @@ def render_reel(
     prepared = prepare_reel(
         presenter=presenter, voice=voice, ffmpeg=ffmpeg, ffprobe=ffprobe,
         broll=broll, store=store, outro=outro, bgm=bgm, settings=settings,
-        seed=seed, pauses=pauses,
+        seed=seed, pauses=pauses, loudness=loudness,
     )
     timeline = prepared.timeline
     cfg = prepared.settings

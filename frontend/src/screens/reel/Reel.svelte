@@ -42,7 +42,7 @@
         min_presenter_sec: 1.4, max_presenter_sec: 4.0,
         min_broll_sec: 1.8, max_broll_sec: 5.0,
         transition: "auto", transition_sec: 0.25,
-        broll_zoom: 1.06,
+        broll_zoom: 1.06, broll_scale: 0.92,
         cut_jitter_sec: 0.6, snap_window_sec: 0.55,
         voice_gain_db: 0, bgm_gain_db: -14, outro_gain_db: 0,
         group_by: "voice", video_encoder: "libx264",
@@ -382,6 +382,12 @@
                  bind:value={s.settings.transition_sec}
                  disabled={s.settings.transition === "cut"} />
         </div>
+      </div>
+
+      <div class="rx-slider">
+        <label for="rx-scale">{t("reel.brollScale")}<b>{(s.settings.broll_scale * 100).toFixed(0)}%</b></label>
+        <input id="rx-scale" type="range" min="0.6" max="1" step="0.01" bind:value={s.settings.broll_scale} />
+        <small>{s.settings.broll_scale >= 0.999 ? t("reel.brollScale.full") : t("reel.brollScale.hint")}</small>
       </div>
 
       <div class="rx-slider">

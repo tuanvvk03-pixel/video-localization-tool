@@ -73,6 +73,19 @@ class TestReelSettings(unittest.TestCase):
             with self.assertRaises(ReelSettingsError):
                 normalize_reel_settings(bad)
 
+    def test_loudness_matching_is_on_by_default(self):
+        self.assertTrue(normalize_reel_settings({})["outro_match_loudness"])
+        self.assertFalse(
+            normalize_reel_settings({"outro_match_loudness": False})["outro_match_loudness"]
+        )
+
+    def test_broll_scale_default_leaves_a_margin(self):
+        cfg = normalize_reel_settings({})
+        self.assertLess(cfg["broll_scale"], 1.0)
+        self.assertGreater(cfg["broll_scale"], 0.8)
+        with self.assertRaises(ReelSettingsError):
+            normalize_reel_settings({"broll_scale": 0.1})
+
     def test_rejects_inverted_bracket(self):
         with self.assertRaises(ReelSettingsError):
             normalize_reel_settings({"min_presenter_sec": 5.0, "max_presenter_sec": 2.0})
@@ -377,15 +390,56 @@ class TestCommand(unittest.TestCase):
         self.assertIn("-t", self.cmd)
         self.assertIn(f"{self.tl.total_sec:.4f}", self.cmd)
 
-    def test_zoom_only_touches_the_screen_recordings(self):
-        # One zoompan per b-roll shot, and none on the presenter.
-        n_broll = sum(1 for s in self.tl.segments if s.role == "broll")
-        self.assertEqual(self.graph.count("zoompan"), n_broll)
+    def test_zoom_touches_every_screen_recording_and_nothing_else(self):
+        # The store capture is a phone screen exactly like the app list, so it
+        # gets the same treatment. The presenter and the outro never do.
+        n_screens = sum(1 for s in self.tl.segments
+                        if s.role in ("broll", "store"))
+        self.assertEqual(self.graph.count("zoompan"), n_screens)
 
     def test_zoom_can_be_switched_off(self):
         tl, cfg = make_timeline(settings={"broll_zoom": 1.0})
         self.assertNotIn("zoompan", build(tl, cfg)[
             build(tl, cfg).index("-filter_complex") + 1])
+
+    def test_screen_recordings_are_inset_over_a_blurred_copy(self):
+        n_screens = sum(1 for s in self.tl.segments
+                        if s.role in ("broll", "store"))
+        self.assertEqual(self.graph.count("gblur"), n_screens)
+        self.assertEqual(self.graph.count("overlay=(W-w)/2:(H-h)/2"), n_screens)
+        # The inset keeps the frame's own aspect, so it is still 9:16 inside 9:16.
+        w, h = self.cfg["output_width"], self.cfg["output_height"]
+        scale = self.cfg["broll_scale"]
+        fw, fh = int(w * scale) // 2 * 2, int(h * scale) // 2 * 2
+        self.assertAlmostEqual(fw / fh, w / h, places=2)
+        # With the push-in on, zoompan is what lands on the inset size; without
+        # it the crop does. Either way the recording ends up exactly fw x fh.
+        self.assertTrue(
+            f"s={fw}x{fh}" in self.graph or f"crop={fw}:{fh}" in self.graph,
+            f"inset should resolve to {fw}x{fh}",
+        )
+
+    def test_inset_size_holds_without_the_push_in(self):
+        tl, cfg = make_timeline(settings={"broll_zoom": 1.0})
+        cmd = build(tl, cfg)
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        w, h, scale = cfg["output_width"], cfg["output_height"], cfg["broll_scale"]
+        fw, fh = int(w * scale) // 2 * 2, int(h * scale) // 2 * 2
+        self.assertIn(f"crop={fw}:{fh}", graph)
+
+    def test_a_full_frame_recording_needs_no_backdrop(self):
+        tl, cfg = make_timeline(settings={"broll_scale": 1.0})
+        cmd = build(tl, cfg)
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertNotIn("gblur", graph)
+        self.assertNotIn("split=2", graph)
+
+    def test_the_presenter_is_never_inset(self):
+        # Only screen recordings get the phone-in-frame treatment; a presenter
+        # shrunk inside a blurred copy of themselves would look like a mistake.
+        for n, seg in enumerate(self.tl.segments):
+            if seg.role in ("presenter", "outro"):
+                self.assertNotIn(f"[bg{n}]", self.graph)
 
     def test_hard_cuts_use_concat_not_xfade(self):
         tl, cfg = make_timeline(settings={"transition": "cut"})
@@ -408,6 +462,15 @@ class TestCommand(unittest.TestCase):
             f"afade=t=out:st={self.tl.outro_sec - tail:.4f}:d={tail:.4f}",
             self.graph,
         )
+
+    def test_outro_gain_carries_a_loudness_match(self):
+        # prepare_reel folds the measured trim into outro_gain_db, so the
+        # command must honour whatever it is handed rather than the raw default.
+        tl, cfg = make_timeline()
+        cfg = {**cfg, "outro_gain_db": -3.0}
+        cmd = build(tl, cfg)
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertIn("volume=-3.00dB", graph.split("[a_outro]")[0])
 
     def test_outro_fade_can_be_switched_off(self):
         tl, cfg = make_timeline(settings={"outro_fade_out_sec": 0.0})

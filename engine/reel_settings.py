@@ -73,6 +73,15 @@ ALLOWED_TRANSITIONS = set(AUTO_TRANSITIONS) | {
 DEFAULT_BROLL_ZOOM = 1.06
 MAX_BROLL_ZOOM = 1.4
 
+# How much of the frame the screen recording occupies. 1.0 fills it edge to edge,
+# which is what the reference ads do and what the recording's own 9:16 gives for
+# free. Below 1.0 it is centred over a blurred, darkened copy of itself, so the
+# app reads as a phone screen inside the ad rather than as the ad itself - and
+# the picture keeps a 9:16 shape at any value, because the recording already is
+# one and is never letterboxed.
+DEFAULT_BROLL_SCALE = 0.92
+MIN_BROLL_SCALE = 0.5
+
 # Audio. The narration is the clock and plays at unity; music, if any, sits
 # under it at the same 1/5 amplitude the composite generator uses.
 DEFAULT_VOICE_GAIN_DB = 0.0
@@ -88,6 +97,12 @@ DEFAULT_AUDIO_JOIN_FADE_SEC = 0.18
 # mid-note. The reference ads decay over their last seconds; this is the cheap
 # version of that. 0 leaves the clip's audio exactly as authored.
 DEFAULT_OUTRO_FADE_OUT_SEC = 0.4
+# Match the outro's loudness to the narration's, so the ad does not jump in
+# volume when the music takes over. Measured on a finished reel, the supplied
+# outro came in 2.6 LUFS above the body - audible, and the kind of thing ad
+# platforms normalize against. outro_gain_db is then a manual trim on top.
+DEFAULT_OUTRO_MATCH_LOUDNESS = True
+MAX_LOUDNESS_MATCH_DB = 12.0
 
 DEFAULT_GROUP_BY = "voice"
 ALLOWED_GROUP_BY = {"none", "voice", "presenter"}
@@ -222,6 +237,10 @@ def normalize_reel_settings(raw: Any) -> dict[str, Any]:
         data.get("broll_zoom"), lo=1.0, hi=MAX_BROLL_ZOOM,
         default=DEFAULT_BROLL_ZOOM, field="broll_zoom",
     )
+    out["broll_scale"] = _num(
+        data.get("broll_scale"), lo=MIN_BROLL_SCALE, hi=1.0,
+        default=DEFAULT_BROLL_SCALE, field="broll_scale",
+    )
 
     out["voice_gain_db"] = _num(
         data.get("voice_gain_db"), lo=MIN_GAIN_DB, hi=MAX_GAIN_DB,
@@ -242,6 +261,10 @@ def normalize_reel_settings(raw: Any) -> dict[str, Any]:
     out["outro_fade_out_sec"] = _num(
         data.get("outro_fade_out_sec"), lo=0.0, hi=5.0,
         default=DEFAULT_OUTRO_FADE_OUT_SEC, field="outro_fade_out_sec",
+    )
+    raw_match = data.get("outro_match_loudness")
+    out["outro_match_loudness"] = (
+        DEFAULT_OUTRO_MATCH_LOUDNESS if raw_match is None else bool(raw_match)
     )
 
     out["pause_offset_db"] = _num(

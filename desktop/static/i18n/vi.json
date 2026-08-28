@@ -993,5 +993,8 @@
   "common.optional": "không bắt buộc",
   "common.off": "tắt",
   "common.use": "Dùng",
-  "common.working": "Đang xử lý…"
+  "common.working": "Đang xử lý…",
+  "reel.brollScale": "Cỡ khung app",
+  "reel.brollScale.hint": "Thu nhỏ đoạn quay app trong khung, phần viền là bản làm mờ tối của chính nó. Vẫn giữ 9:16.",
+  "reel.brollScale.full": "Đoạn quay app phủ kín khung hình."
 }

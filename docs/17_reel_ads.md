@@ -201,6 +201,20 @@ A presenter clip **or** a screen recording is the one hard requirement.
 
 ## Quality settings worth knowing
 
+**`broll_scale` (default 0.92)** — how much of the frame the screen recordings
+occupy. At 1.0 they fill it edge to edge, which is what the reference ads do and
+what the recording's own 9:16 gives for free — source and output are both exactly
+9:16 (1440x2560 into 1080x1920), so nothing is cropped at all. Below 1.0 the
+recording is centred over a blurred, darkened copy of itself, which reads as a
+phone screen inside the ad rather than as the ad itself.
+
+The blur is not a stylistic flourish: a solid surround would have to be guessed
+and would fight whatever theme the app is using, while a blurred copy of the shot
+is always in key with it.
+
+Both the app-list and the store recordings get this, because both are phone
+screens. The presenter and the outro never do.
+
 **`broll_zoom` (default 1.06)** — a slow push-in so a static app screen does not
 look frozen. The input is first fitted to `w·zoom × h·zoom`, so zoompan's
 tightest crop is exactly the output size and its widest is a downscale: against
@@ -224,6 +238,21 @@ so it costs nothing measurable.
 −18 dB right to its last sample, so the finished ad would stop mid-note. Measured
 on a real render, the fade drops the final 0.15s from −15.3 dB to −28.0 dB. Set
 it to 0 to leave the clip's audio exactly as authored.
+
+**`outro_match_loudness` (default on)** — the outro is a fixed asset mastered
+independently of the narration, so the ad jumps in volume when the music takes
+over. Caught on the 51-video pass: the outro came in **+2.6 LU** above the body,
+and matching brings it to −0.4 LU.
+
+The yardstick is LUFS, not RMS, and the difference is not academic: on the same
+pair, RMS put the outro 5.3 dB above the body — roughly twice the real gap —
+because speech has gaps between words and music does not. Trimming by the RMS
+figure would have left the outro noticeably too quiet.
+
+The measurement is per asset, and a batch shares one narration and one outro
+across every presenter, so it costs two ffmpeg passes for the whole run rather
+than two per video. `outro_gain_db` is a manual trim applied on top of the match,
+and the trim actually applied is reported in the run's warnings.
 
 **Several screen recordings beat one.** Cutaways rotate through the pool. With a
 single 5s recording and three ~3s cutaways there is not enough distinct footage:

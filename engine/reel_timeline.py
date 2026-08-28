@@ -156,6 +156,33 @@ def detect_pauses(
     return sorted(p for p in pauses if p > 0.0)
 
 
+_LUFS_RE = re.compile(r"Input Integrated:\s*(-?\d+(?:\.\d+)?)\s*LUFS")
+
+
+def measure_loudness(ffmpeg: str, path: str | Path) -> float | None:
+    """Integrated loudness in LUFS, or None when it cannot be read.
+
+    Perceptual, not RMS, because the two answer different questions here: the
+    narration has gaps between words and the outro's music does not, so RMS
+    makes the music look far louder than it sounds. Measured on a finished ad,
+    RMS put the outro 5.3 dB above the body while LUFS put it 2.6 LU above -
+    still audible as a jump at the end, but not the 5 dB the raw number implied.
+    """
+    out = _ffmpeg_stderr(
+        ffmpeg, ["-i", str(path), "-vn", "-af", "loudnorm=print_format=summary"]
+    )
+    m = _LUFS_RE.search(out)
+    if not m:
+        return None
+    try:
+        value = float(m.group(1))
+    except ValueError:
+        return None
+    # loudnorm reports -70 (or lower) for effectively silent input; treating that
+    # as a real reading would ask for a 50 dB boost.
+    return value if value > -60.0 else None
+
+
 def _pattern(
     span: float,
     *,

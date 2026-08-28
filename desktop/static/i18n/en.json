@@ -993,5 +993,8 @@
   "common.optional": "optional",
   "common.off": "off",
   "common.use": "Use",
-  "common.working": "Working…"
+  "common.working": "Working…",
+  "reel.brollScale": "App screen size",
+  "reel.brollScale.hint": "Shrink the recording inside the frame; the surround is a blurred, darkened copy of itself. Still 9:16.",
+  "reel.brollScale.full": "The recording fills the frame edge to edge."
 }

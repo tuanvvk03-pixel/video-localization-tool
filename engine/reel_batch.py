@@ -39,7 +39,7 @@ from engine.reel_settings import (
     ReelSettingsError,
     normalize_reel_settings,
 )
-from engine.reel_timeline import detect_pauses
+from engine.reel_timeline import detect_pauses, measure_loudness
 
 RUN_LOG_NAME = "_reel_run.log"
 
@@ -241,6 +241,28 @@ def run_reel_batch_plan(
     pause_cache: dict[Path, list[float]] = {}
     cache_lock = threading.Lock()
 
+    # The outro is shared by the whole run, so its loudness is measured once.
+    loudness_cache: dict[str, float | None] = {}
+
+    def _loudness_for(voice: Path | None) -> dict[str, float | None]:
+        if not plan.settings.get("outro_match_loudness") or plan.outro is None:
+            return {}
+        out: dict[str, float | None] = {}
+        for key, path in (("voice", voice), ("outro", plan.outro)):
+            if path is None:
+                continue
+            ck = f"{key}:{path}"
+            with cache_lock:
+                hit = ck in loudness_cache
+                if hit:
+                    out[key] = loudness_cache[ck]
+            if not hit:
+                value = measure_loudness(ff, path)
+                with cache_lock:
+                    loudness_cache[ck] = value
+                out[key] = value
+        return out
+
     def _pauses_for(voice: Path | None) -> list[float]:
         if voice is None:
             return []
@@ -289,6 +311,11 @@ def run_reel_batch_plan(
         except Exception as e:  # noqa: BLE001 - fall back to even spacing
             pauses, last_error = [], f"pause detection failed: {e}"
             _write_log(f"warn {job.label()}: {last_error}")
+        try:
+            loudness = _loudness_for(job.voice)
+        except Exception as e:  # noqa: BLE001 - fall back to the raw outro level
+            loudness = {}
+            _write_log(f"warn {job.label()}: loudness match failed: {e}")
 
         # Renders wedge intermittently on this workload at a measured ~9%, and a
         # killed one almost always succeeds straight after. Same mitigation as
@@ -309,6 +336,7 @@ def run_reel_batch_plan(
                     settings=plan.settings,
                     seed=job.seed,
                     pauses=pauses,
+                    loudness=loudness,
                     ffmpeg=ff,
                     ffprobe=fp,
                     timeout=timeout_per_video,
