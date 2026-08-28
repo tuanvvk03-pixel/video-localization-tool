@@ -356,6 +356,28 @@ class TestCommand(unittest.TestCase):
     def test_outro_audio_starts_where_the_narration_ends(self):
         self.assertIn(f"adelay={int(self.tl.body_sec * 1000)}:all=1", self.graph)
 
+    def test_outro_music_fades_out_at_the_end(self):
+        # The supplied outro runs at -18 dB to its last sample, so without this
+        # the finished ad stops mid-note.
+        tail = self.cfg["outro_fade_out_sec"]
+        self.assertGreater(tail, 0)
+        self.assertIn(
+            f"afade=t=out:st={self.tl.outro_sec - tail:.4f}:d={tail:.4f}",
+            self.graph,
+        )
+
+    def test_outro_fade_can_be_switched_off(self):
+        tl, cfg = make_timeline(settings={"outro_fade_out_sec": 0.0})
+        cmd = build(tl, cfg)
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertNotIn("afade=t=out:st", graph.split("[a_outro]")[0].rsplit(";", 1)[-1])
+
+    def test_scaling_uses_lanczos(self):
+        # Both directions need it here: 1440x2560 sources downscale to the
+        # output, and a 720x1280 outro upscales to it.
+        self.assertIn("flags=lanczos", self.graph)
+        self.assertNotIn("flags=bicubic", self.graph)
+
     def test_silence_is_generated_when_there_is_no_audio_at_all(self):
         graph = build(self.tl, self.cfg, voice=None, outro_has_audio=False)
         graph = graph[graph.index("-filter_complex") + 1]

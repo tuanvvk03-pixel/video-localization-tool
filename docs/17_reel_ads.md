@@ -165,7 +165,22 @@ tightest crop is exactly the output size and its widest is a downscale: against
 sharpness at all.
 
 **Frame size (default 1080×1920)** — the reference masters are 720×1280, which
-throws away resolution the 1440×2560 recordings already have.
+throws away resolution the sources already have: every presenter clip in
+`D:\TL\AI` and both screen recordings are 1440×2560, so 1080 is a downscale for
+all of them. The one exception is the outro (`D:\DL\Outro\sb236.mp4`), which is
+720×1280 and gets upscaled 1.5×; its text stays legible but softer than the body.
+Re-exporting the outro at 1080×1920 is the only way to fix that, and it is worth
+doing once.
+
+Scaling uses **lanczos**, not bicubic, because both directions are in play here —
+1440→1080 downscales keep more detail, and the 720→1080 outro upscale is where
+bicubic is most obviously soft. The encoder is the bottleneck on this workload,
+so it costs nothing measurable.
+
+**`outro_fade_out_sec` (default 0.4)** — the supplied outro's music runs at
+−18 dB right to its last sample, so the finished ad would stop mid-note. Measured
+on a real render, the fade drops the final 0.15s from −15.3 dB to −28.0 dB. Set
+it to 0 to leave the clip's audio exactly as authored.
 
 **Several screen recordings beat one.** Cutaways rotate through the pool. With a
 single 5s recording and three ~3s cutaways there is not enough distinct footage:

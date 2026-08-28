@@ -78,9 +78,16 @@ def _fmt(x: float) -> str:
 
 
 def _cover_chain(w: int, h: int) -> str:
-    """Fill a w*h frame from any aspect ratio, cropping the overflow."""
+    """Fill a w*h frame from any aspect ratio, cropping the overflow.
+
+    lanczos rather than bicubic because both directions here need it: the
+    presenter clips and screen recordings are 1440x2560 against a 1080x1920
+    output (a downscale, where lanczos keeps more detail), and a 720x1280 outro
+    is an upscale, where bicubic is visibly softer. The encoder is the
+    bottleneck on this workload, so it costs nothing measurable.
+    """
     return (
-        f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,"
+        f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
         f"crop={w}:{h}"
     )
 
@@ -244,6 +251,10 @@ def build_reel_command(
             idx += 1
             if join_fade > 1e-6:
                 chain += f",afade=t=in:st=0:d={_fmt(join_fade)}"
+            tail = float(settings.get("outro_fade_out_sec") or 0.0)
+            if tail > 1e-6 and timeline.outro_sec > tail:
+                chain += (f",afade=t=out:st={_fmt(timeline.outro_sec - tail)}"
+                          f":d={_fmt(tail)}")
             chain += f",adelay={int(body * 1000)}:all=1"
             filters.append(chain + "[a_outro]")
             parts.append("a_outro")

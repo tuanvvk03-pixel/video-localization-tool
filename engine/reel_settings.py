@@ -83,6 +83,11 @@ MAX_GAIN_DB = 12.0
 # The narration ends and the outro's own music takes over. A hard butt-join
 # there is audible, so both sides get a short ramp.
 DEFAULT_AUDIO_JOIN_FADE_SEC = 0.18
+# And the outro's own music may well run at full level to its last sample - the
+# supplied one sits at -18 dB right to the end - so the finished ad would stop
+# mid-note. The reference ads decay over their last seconds; this is the cheap
+# version of that. 0 leaves the clip's audio exactly as authored.
+DEFAULT_OUTRO_FADE_OUT_SEC = 0.4
 
 DEFAULT_GROUP_BY = "voice"
 ALLOWED_GROUP_BY = {"none", "voice", "presenter"}
@@ -233,6 +238,10 @@ def normalize_reel_settings(raw: Any) -> dict[str, Any]:
     out["audio_join_fade_sec"] = _num(
         data.get("audio_join_fade_sec"), lo=0.0, hi=5.0,
         default=DEFAULT_AUDIO_JOIN_FADE_SEC, field="audio_join_fade_sec",
+    )
+    out["outro_fade_out_sec"] = _num(
+        data.get("outro_fade_out_sec"), lo=0.0, hi=5.0,
+        default=DEFAULT_OUTRO_FADE_OUT_SEC, field="outro_fade_out_sec",
     )
 
     out["pause_offset_db"] = _num(
