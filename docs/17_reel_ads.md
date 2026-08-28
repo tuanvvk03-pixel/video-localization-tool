@@ -63,10 +63,33 @@ P   B   P   B   P   [store]   [outro]
    need the least stretching wins. A 12s narration and a 45s one should not both
    get three cutaways.
 3. Ideal boundaries are laid out, the hook taking its length off the top rather
-   than shrinking with everything else.
+   than shrinking with everything else, and later presenter shots taking more
+   than earlier ones (`rhythm_ramp`).
 4. Each boundary gets random slack (`cut_jitter_sec`), then snaps to the nearest
    pause in the narration within `snap_window_sec`.
 5. Minimum shot lengths are enforced.
+
+### Pace: fewer, longer shots, decelerating
+
+The first pass cut seven shots across an 18s body, averaging 2.6s, and the
+closing presenter beat — squeezed between two screen recordings — was the
+*shortest* shot in the ad at 1.9s. That reads as flicker, not pace.
+
+The reference ad runs five shots across 18.3s, averaging 3.7s, and makes that
+same closing beat its **longest** at 4.4s, right before the store payoff. The
+shot-length brackets and `rhythm_ramp` (default 0.55) reproduce that: six body
+shots at 3.0-4.0s, with the last presenter beat the longest.
+
+Two details that took a second pass to get right:
+
+* **The ramp applies to presenter shots only.** Ramping the cutaways too pushed
+  them past the length of the recording itself, which then had to be slowed by
+  up to 20% to cover the shot. The reference's own cutaways were 5.1s then 2.0s
+  — not a ramp at all. The presenter clip has no such ceiling.
+* **The shot-count cost is asymmetric.** Squashing means more cuts than the shot
+  lengths want, and too many cuts reads as flicker while slightly long shots only
+  read as calm, so squashing is penalised 1.25x. Symmetric, the choice between
+  five and seven shots flipped on a hair.
 
 ### Pause detection uses a relative threshold
 
@@ -254,6 +277,15 @@ across every presenter, so it costs two ffmpeg passes for the whole run rather
 than two per video. `outro_gain_db` is a manual trim applied on top of the match,
 and the trim actually applied is reported in the run's warnings.
 
+**A cutaway is never planned longer than the recording holds.** `max_broll_sec`
+is tightened to the shortest recording minus one transition. Jitter and the ramp
+are applied after that, so a shot can still overshoot slightly; measured across
+440 cutaways, 98.9% needed nothing at all and the worst case was 12.7%. Those the
+renderer covers by *slowing the clip to fit* rather than looping it — a scroll
+that snaps back to the top mid-shot reads as a glitch, a 2% slowdown does not.
+Past `MAX_BROLL_STRETCH` (1.5x) it would look like slow motion, so looping is
+then the lesser evil and the plan says so.
+
 **Several screen recordings beat one.** Cutaways rotate through the pool. With a
 single 5s recording and three ~3s cutaways there is not enough distinct footage:
 the planner takes the clip's tail when a shot will not fit rather than restarting
@@ -356,6 +388,8 @@ python -m unittest engine.tests.test_phase32_reel
 
 - The cutaway pattern always starts on the presenter and always ends on the store
   shot. There is no way to script a different order.
+- `transition: "auto"` settles on one effect per video. A different effect on
+  every cut (`"varied"`) is available but reads as restless.
 - Transitions come from ffmpeg's `xfade` set. The reference ads use CapCut's
   animated overlays (a paint wipe, a light leak); those are assets, not filters,
   and are not supported.

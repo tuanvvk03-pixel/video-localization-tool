@@ -960,7 +960,7 @@
   "reel.jitter": "Random slack",
   "reel.jitter.hint": "Varies the rhythm per video so a batch is not fifty identically-timed edits. 0 makes every video cut the same.",
   "reel.transition": "Transition",
-  "reel.transition.auto": "Varied (a different one per cut)",
+  "reel.transition.auto": "One per video, varied across the batch",
   "reel.transition.cut": "Hard cut",
   "reel.transitionLen": "Transition length",
   "reel.zoom": "Push-in on recordings",
@@ -996,5 +996,8 @@
   "common.working": "Working…",
   "reel.brollScale": "App screen size",
   "reel.brollScale.hint": "Shrink the recording inside the frame; the surround is a blurred, darkened copy of itself. Still 9:16.",
-  "reel.brollScale.full": "The recording fills the frame edge to edge."
+  "reel.brollScale.full": "The recording fills the frame edge to edge.",
+  "reel.ramp": "Slow down towards the end",
+  "reel.ramp.hint": "Later presenter shots run longer, so the beat before the store is the longest in the ad - as the reference does. 0 spaces every shot evenly.",
+  "reel.transition.varied": "A different one per cut (busier)"
 }

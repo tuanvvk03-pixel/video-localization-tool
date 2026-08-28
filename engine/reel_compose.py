@@ -69,6 +69,10 @@ _ANORM = f"aresample={_AR},aformat=sample_fmts=fltp:channel_layouts={_ACH}"
 # Below this the audio source is treated as absent rather than quiet.
 MUTED_GAIN_DB = -59.9
 
+# How far a screen recording may be slowed to cover a shot longer than itself.
+# Past this it looks like slow motion, and looping is the lesser evil.
+MAX_BROLL_STRETCH = 1.5
+
 
 class ReelComposeError(RuntimeError):
     pass
@@ -152,8 +156,22 @@ def build_reel_command(
         offset = seg.source_start % clip_dur if clip_dur > 0 else 0.0
         needs_wrap = offset + seg.material > clip_dur + 1e-3
 
+        # A shot longer than the whole recording cannot be served by moving the
+        # offset. Looping would snap a scrolling list back to the top in the
+        # middle of the shot; slowing the clip to fit is invisible at the ratios
+        # this actually hits - the worst measured was 1.02, a 2% slowdown.
+        stretch = 0.0
+        if seg.role in ("broll", "store") and seg.material > clip_dur + 1e-3:
+            ratio = seg.material / clip_dur
+            if ratio <= MAX_BROLL_STRETCH:
+                stretch = ratio
+
         pre = ""
-        if needs_wrap:
+        if stretch:
+            cmd += ["-i", str(src)]
+            pre = (f"setpts=PTS*{stretch:.6f},"
+                   f"trim=start=0:end={_fmt(seg.material)},setpts=PTS-STARTPTS,")
+        elif needs_wrap:
             # See the module docstring: -ss is unreliable on a looped input, so
             # the range is taken in the filtergraph instead.
             cmd += ["-stream_loop", "-1", "-i", str(src)]

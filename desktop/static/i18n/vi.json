@@ -960,7 +960,7 @@
   "reel.jitter": "Xê dịch ngẫu nhiên",
   "reel.jitter.hint": "Mỗi video một nhịp hơi khác nhau, tránh chạy hàng loạt ra 50 video cùng một nhịp. Để 0 thì mọi video cắt giống hệt nhau.",
   "reel.transition": "Kiểu chuyển cảnh",
-  "reel.transition.auto": "Tự đổi (mỗi cú một kiểu)",
+  "reel.transition.auto": "Tự đổi mỗi video một kiểu",
   "reel.transition.cut": "Cắt phựt",
   "reel.transitionLen": "Độ dài chuyển cảnh",
   "reel.zoom": "Đẩy hình đoạn quay app",
@@ -996,5 +996,8 @@
   "common.working": "Đang xử lý…",
   "reel.brollScale": "Cỡ khung app",
   "reel.brollScale.hint": "Thu nhỏ đoạn quay app trong khung, phần viền là bản làm mờ tối của chính nó. Vẫn giữ 9:16.",
-  "reel.brollScale.full": "Đoạn quay app phủ kín khung hình."
+  "reel.brollScale.full": "Đoạn quay app phủ kín khung hình.",
+  "reel.ramp": "Chậm dần về cuối",
+  "reel.ramp.hint": "Cú người nói càng về sau càng dài, để cú cuối trước màn tải app là cảnh dài nhất — giống video mẫu. Để 0 thì các cảnh đều nhau.",
+  "reel.transition.varied": "Mỗi cú một kiểu (động hơn)"
 }

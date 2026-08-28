@@ -214,9 +214,11 @@ def _pattern(
         if natural <= 0:
             continue
         scale = span / natural
-        # Distance from 1.0 in log space, so stretching and squashing by the
-        # same factor cost the same.
-        cost = abs(scale - 1.0) if scale >= 1.0 else abs(1.0 / scale - 1.0)
+        # Distance from 1.0 in log space, but not symmetric: squashing means
+        # *more* cuts than the shot lengths want, and too many cuts reads as
+        # flicker while slightly long shots only read as calm. Without the
+        # penalty the choice flips between five and seven shots on a hair.
+        cost = (scale - 1.0) if scale >= 1.0 else (1.0 / scale - 1.0) * 1.25
         # A pattern whose presenter segments would fall under the hook length is
         # not usable however well it scales.
         if p_mid * scale < min(hook, p_lo):
@@ -231,8 +233,27 @@ def _pattern(
 
 
 def _ideal_durations(roles: Sequence[str], span: float, *, hook: float,
-                     p_mid: float, b_mid: float) -> list[float]:
+                     p_mid: float, b_mid: float, ramp: float = 0.0) -> list[float]:
+    """Shot lengths filling ``span``, lengthening towards the end.
+
+    ``ramp`` is how much longer the last shot is than the first. The reference ad
+    decelerates - its cutaways cluster early and its final presenter beat is the
+    longest shot in the whole ad, immediately before the store payoff. Spacing
+    the shots evenly instead made that closing beat the shortest, which is what
+    read as flicker in the last third.
+    """
     weights = [p_mid if r == "presenter" else b_mid for r in roles]
+    if ramp > 1e-6 and len(weights) > 1:
+        n = len(weights) - 1
+        # Presenter shots only. What decelerates in the reference is the person
+        # on camera - its cutaways were 5.1s and 2.0s, in that order, not a ramp
+        # at all. Ramping the cutaways too pushed them past the length of the
+        # recording itself, which then has to be slowed by up to 20% to cover
+        # the shot; the presenter clip has no such ceiling.
+        weights = [
+            w * (1.0 + ramp * i / n) if roles[i] == "presenter" else w
+            for i, w in enumerate(weights)
+        ]
     total = sum(weights) or 1.0
     durs = [span * w / total for w in weights]
 
@@ -387,6 +408,17 @@ def plan_timeline(
     have_presenter = presenter_dur is not None and presenter_dur > 0.05
     have_broll = bool(broll)
 
+    # Never plan a cutaway longer than the recording can supply. A shot carries
+    # one extra transition at its head, so anything past (clip - D) wraps inside
+    # the shot and the scroll visibly snaps back to the top. Only tightened when
+    # there is still room above the minimum; a recording shorter than that has to
+    # loop, and says so below.
+    if have_broll:
+        shortest = min(d for _k, d in broll if d > 0)
+        room = shortest - D
+        if b_lo <= room < b_hi:
+            b_hi = room
+
     # The store capture is the payoff shot and always sits last in the body.
     #
     # It is capped at (clip - one transition), never the whole clip: every shot
@@ -407,7 +439,10 @@ def plan_timeline(
                 )
                 store, store_visible = None, 0.0
             else:
-                store_visible = b_lo
+                # Never past (clip - one transition): the shot carries an extra
+                # transition at its head, so asking for more than the recording
+                # holds makes it wrap and the video ends back on its first frame.
+                store_visible = min(b_lo, max(0.0, float(store[1]) - D))
 
     span = body_sec - store_visible
     if span < max(p_lo, b_lo):
@@ -422,6 +457,7 @@ def plan_timeline(
     durs = _ideal_durations(
         roles, span, hook=hook,
         p_mid=(p_lo + p_hi) / 2.0, b_mid=(b_lo + b_hi) / 2.0,
+        ramp=float(settings.get("rhythm_ramp") or 0.0),
     )
 
     # Interior boundaries, then jitter, then snap to the narration's pauses.
@@ -506,8 +542,10 @@ def plan_timeline(
                 cur = max(0.0, clip_dur - material)
                 if material > clip_dur + 1e-6:
                     notes.append(
-                        f"{key} is shorter than a {visible:.1f}s cutaway, so it "
-                        "loops within the shot; a longer recording would look better."
+                        f"{key} is shorter than a {visible:.1f}s cutaway, so "
+                        "that shot slows it down to fit - or repeats it, when "
+                        "slowing enough would look like slow motion. A longer "
+                        "recording avoids both."
                     )
             _add("broll", key, start, visible, cur, snapped)
             cursors[key] = cur + material
@@ -518,14 +556,24 @@ def plan_timeline(
     if outro_visible > 1e-6:
         _add("outro", OUTRO, body_sec, outro_visible, 0.0, False)
 
-    if str(settings["transition"]) == "auto":
-        # Deterministic per seed, so a re-run reproduces the same cut, but
-        # different across a batch so fifty creatives are not identical.
-        segments = [
-            s if s.transition == "cut"
-            else replace(s, transition=rng.choice(AUTO_TRANSITIONS))
-            for s in segments
-        ]
+    mode = str(settings["transition"])
+    if mode in ("auto", "varied"):
+        # Deterministic per seed either way, so a re-run reproduces the same cut
+        # and a batch still varies. "auto" settles on one effect for the whole
+        # video: a different one on every cut is what made the first pass feel
+        # restless rather than paced.
+        if mode == "auto":
+            chosen = rng.choice(AUTO_TRANSITIONS)
+            segments = [
+                s if s.transition == "cut" else replace(s, transition=chosen)
+                for s in segments
+            ]
+        else:
+            segments = [
+                s if s.transition == "cut"
+                else replace(s, transition=rng.choice(AUTO_TRANSITIONS))
+                for s in segments
+            ]
 
     return Timeline(
         segments=segments,

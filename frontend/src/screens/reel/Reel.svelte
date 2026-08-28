@@ -39,8 +39,9 @@
       settings: {
         output_fps: 30,
         hook_sec: 2.2,
-        min_presenter_sec: 1.4, max_presenter_sec: 4.0,
-        min_broll_sec: 1.8, max_broll_sec: 5.0,
+        min_presenter_sec: 2.0, max_presenter_sec: 4.8,
+        min_broll_sec: 2.8, max_broll_sec: 5.0,
+        rhythm_ramp: 0.55,
         transition: "auto", transition_sec: 0.25,
         broll_zoom: 1.06, broll_scale: 0.92,
         cut_jitter_sec: 0.6, snap_window_sec: 0.55,
@@ -350,6 +351,12 @@
       <p class="rx-note">{t("reel.lipsync.hint")}</p>
 
       <div class="rx-slider">
+        <label for="rx-ramp">{t("reel.ramp")}<b>{s.settings.rhythm_ramp > 0 ? `+${(s.settings.rhythm_ramp * 100).toFixed(0)}%` : t("common.off")}</b></label>
+        <input id="rx-ramp" type="range" min="0" max="1.2" step="0.05" bind:value={s.settings.rhythm_ramp} />
+        <small>{t("reel.ramp.hint")}</small>
+      </div>
+
+      <div class="rx-slider">
         <label for="rx-snap">{t("reel.snap")}<b>{s.settings.snap_window_sec > 0 ? fmt(s.settings.snap_window_sec) : t("common.off")}</b></label>
         <input id="rx-snap" type="range" min="0" max="1.5" step="0.05" bind:value={s.settings.snap_window_sec} />
         <small>{t("reel.snap.hint")}</small>
@@ -366,6 +373,7 @@
           <label for="rx-trans">{t("reel.transition")}</label>
           <select id="rx-trans" bind:value={s.settings.transition}>
             <option value="auto">{t("reel.transition.auto")}</option>
+            <option value="varied">{t("reel.transition.varied")}</option>
             <option value="cut">{t("reel.transition.cut")}</option>
             <option value="fade">fade</option>
             <option value="fadewhite">fadewhite</option>

@@ -33,13 +33,22 @@ DEFAULT_OUTPUT_WIDTH = 1080
 DEFAULT_OUTPUT_HEIGHT = 1920
 DEFAULT_OUTPUT_FPS = 30.0
 
-# Scene lengths, in seconds. The reference cut its presenter segments at 0.7 /
-# 1.9 / 4.4s and its b-roll at 5.1 / 2.0 / 2.9s, so these brackets sit around
-# what a human editor actually chose.
-DEFAULT_MIN_PRESENTER_SEC = 1.4
-DEFAULT_MAX_PRESENTER_SEC = 4.0
-DEFAULT_MIN_BROLL_SEC = 1.8
+# Scene lengths, in seconds. The reference ad ran five shots across an 18.3s
+# body - 3.7s each on average - where the first pass at these brackets produced
+# seven at 2.6s. That reads as flicker rather than pace, especially in the last
+# third where a short presenter beat sat between two screen recordings. The
+# brackets below put the shot count back at five for the same body length.
+DEFAULT_MIN_PRESENTER_SEC = 2.0
+DEFAULT_MAX_PRESENTER_SEC = 4.8
+DEFAULT_MIN_BROLL_SEC = 2.8
 DEFAULT_MAX_BROLL_SEC = 5.0
+
+# How much longer the last shot is than the first. The reference decelerates:
+# its cutaways cluster early and its final presenter beat is the longest shot in
+# the ad (4.4s) right before the store payoff, where the first pass made that
+# same beat the *shortest* (1.9s). 0 spaces the shots evenly.
+DEFAULT_RHYTHM_RAMP = 0.55
+MAX_RHYTHM_RAMP = 2.0
 
 # The opening presenter beat. Long enough to read as a hook, and it is the one
 # segment that must not be cut short - it is what stops the scroll.
@@ -54,14 +63,18 @@ DEFAULT_CUT_JITTER_SEC = 0.6
 # Transition. Short: the reference transitions ran 0.10-0.35s.
 DEFAULT_TRANSITION_SEC = 0.25
 MAX_TRANSITION_SEC = 1.5
-# xfade transitions that suit this style. "auto" draws from this list per cut
-# using the run's seed, which keeps a batch varied but still reproducible.
+# xfade transitions that suit this style.
+#
+# "auto" picks ONE of these per video, seeded, so a batch stays varied while any
+# single ad is internally consistent - a different effect on every cut is what
+# made the first pass feel restless. "varied" is the old per-cut behaviour, kept
+# for when that is actually wanted.
 DEFAULT_TRANSITION = "auto"
 AUTO_TRANSITIONS = (
     "fade", "fadewhite", "smoothleft", "smoothright", "circleopen", "slideup",
 )
 ALLOWED_TRANSITIONS = set(AUTO_TRANSITIONS) | {
-    "auto", "cut", "dissolve", "fadeblack", "wipeleft", "wiperight", "wipeup",
+    "auto", "varied", "cut", "dissolve", "fadeblack", "wipeleft", "wiperight", "wipeup",
     "wipedown", "slidedown", "slideleft", "slideright", "circleclose",
     "radial", "pixelize", "hlslice", "vuslice",
 }
@@ -207,6 +220,10 @@ def normalize_reel_settings(raw: Any) -> dict[str, Any]:
         if out[lo_key] > out[hi_key]:
             raise ReelSettingsError(f"{lo_key} cannot exceed {hi_key}.")
 
+    out["rhythm_ramp"] = _num(
+        data.get("rhythm_ramp"), lo=0.0, hi=MAX_RHYTHM_RAMP,
+        default=DEFAULT_RHYTHM_RAMP, field="rhythm_ramp",
+    )
     out["snap_window_sec"] = _num(
         data.get("snap_window_sec"), lo=0.0, hi=5.0,
         default=DEFAULT_SNAP_WINDOW_SEC, field="snap_window_sec",

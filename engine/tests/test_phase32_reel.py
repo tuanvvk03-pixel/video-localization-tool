@@ -125,6 +125,35 @@ class TestTimelineShape(unittest.TestCase):
         for a, b in zip(body, body[1:]):
             self.assertNotEqual(a, b, f"two {a} shots in a row: {body}")
 
+    def test_rhythm_decelerates_towards_the_payoff(self):
+        """Shots lengthen through the ad, as the reference ad's do.
+
+        Spacing them evenly made the closing presenter beat the *shortest* shot
+        (1.9s) squeezed between two screen recordings, which read as flicker.
+        The reference makes that same beat its longest (4.4s).
+        """
+        tl, _ = make_timeline(settings={"cut_jitter_sec": 0, "snap_window_sec": 0})
+        body = [s for s in tl.segments if s.role in ("presenter", "broll")]
+        self.assertGreater(body[-1].visible, body[0].visible)
+        presenters = [s for s in body if s.role == "presenter"]
+        self.assertEqual(max(presenters, key=lambda s: s.visible), presenters[-1])
+
+    def test_ramp_can_be_switched_off(self):
+        tl, _ = make_timeline(settings={
+            "cut_jitter_sec": 0, "snap_window_sec": 0, "rhythm_ramp": 0.0})
+        broll = [s.visible for s in tl.segments if s.role == "broll"]
+        for a, b in zip(broll, broll[1:]):
+            self.assertAlmostEqual(a, b, places=3)
+
+    def test_shots_are_long_enough_not_to_flicker(self):
+        # Seven shots across an 18s body averaged 2.6s and felt restless; the
+        # reference ran five at 3.7s.
+        tl, _ = make_timeline()
+        body = [s for s in tl.segments if s.role in ("presenter", "broll", "store")]
+        self.assertLessEqual(len(body), 6)
+        mean = sum(s.visible for s in body) / len(body)
+        self.assertGreater(mean, 3.3, f"{len(body)} shots averaging {mean:.2f}s")
+
     def test_hook_is_not_squeezed(self):
         tl, cfg = make_timeline(settings={"cut_jitter_sec": 0, "snap_window_sec": 0})
         self.assertGreaterEqual(tl.segments[0].visible, cfg["hook_sec"] - 1e-6)
@@ -227,7 +256,37 @@ class TestSourceBounds(unittest.TestCase):
 
     def test_a_clip_shorter_than_the_shot_is_reported(self):
         tl, _ = make_timeline(broll=[(broll_key(0), 1.0)])
-        self.assertTrue(any("loops within the shot" in n for n in tl.notes))
+        self.assertTrue(any("shorter than a" in n for n in tl.notes), tl.notes)
+
+    def test_a_short_recording_is_slowed_rather_than_looped(self):
+        """A scroll that snaps back to the top mid-shot reads as a glitch.
+
+        Slowing the clip to cover the shot does not - the ratios this hits in
+        practice are around 1.02.
+        """
+        tl, cfg = make_timeline(broll=[(broll_key(0), 3.0)])
+        cmd = build(tl, cfg, clip_durations={
+            PRESENTER: PRESENTER_DUR, broll_key(0): 3.0,
+            STORE: STORE_DUR, OUTRO: OUTRO_DUR})
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertIn("setpts=PTS*", graph)
+
+    def test_a_cutaway_stays_within_a_hair_of_the_clip(self):
+        """Cutaway length is capped at the shortest recording, near enough.
+
+        Jitter and the deceleration ramp are applied after that cap, so a shot
+        can still overshoot slightly; what matters is that the overshoot stays
+        small enough for the renderer's slowdown to be imperceptible, not that
+        it is exactly zero.
+        """
+        worst = 1.0
+        for body in (17.71, 18.16, 20.72, 23.77, 26.93):
+            for seed in range(8):
+                tl, _ = make_timeline(body_sec=body, seed=seed)
+                for seg in tl.segments:
+                    if seg.role == "broll":
+                        worst = max(worst, seg.material / SHOW_DUR)
+        self.assertLess(worst, 1.05, f"worst slowdown would be {worst:.3f}x")
 
 
 class TestCutPlacement(unittest.TestCase):
@@ -249,6 +308,24 @@ class TestCutPlacement(unittest.TestCase):
     def test_snapping_off_ignores_pauses(self):
         tl, _ = make_timeline(settings={"snap_window_sec": 0.0, "cut_jitter_sec": 0.0})
         self.assertEqual(tl.pauses_used, 0)
+
+    def test_auto_uses_one_transition_for_the_whole_video(self):
+        # A different effect on every cut is what made the first pass restless.
+        tl, _ = make_timeline()
+        used = {s.transition for s in tl.segments if s.transition != "cut"}
+        self.assertEqual(len(used), 1, used)
+
+    def test_varied_still_changes_the_transition_per_cut(self):
+        tl, _ = make_timeline(settings={"transition": "varied"})
+        used = {s.transition for s in tl.segments if s.transition != "cut"}
+        self.assertGreater(len(used), 1)
+
+    def test_the_transition_still_differs_across_a_batch(self):
+        picks = {
+            next(s.transition for s in make_timeline(seed=n)[0].segments[1:])
+            for n in range(12)
+        }
+        self.assertGreater(len(picks), 1)
 
     def test_same_seed_gives_the_same_cut(self):
         a, _ = make_timeline(seed=5)
