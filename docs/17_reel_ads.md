@@ -242,6 +242,16 @@ shots the background does not cover then play the original instead of the keyed
 version: a different look on screen, still the same person, still in step —
 because both are the same take and the presenter runs on body time.
 
+**Which folder is which matters, and getting it wrong renders silently.** The
+presenter pool holds the **cut-out** version — that is what gets keyed onto the
+background — and `presenter_originals` holds the untouched take. Swap them and
+colorkey finds no matte, so the presenter pastes over the background as an opaque
+rectangle: a broken video that still renders and still reports success.
+`looks_like_a_cutout` samples the frame's four corners and warns when a clip
+about to be keyed onto black is not black at its edges. Three of four corners,
+not all: on a real cut-out the subject reached into one and it measured
+(107,83,84) while the other three were exactly (0,0,0).
+
 The two versions must therefore be the *same length*. `prepare_reel` compares
 them and warns when they differ by more than 0.25s, because a mismatch shows up
 as the presenter jumping between shots. A presenter with no matching original

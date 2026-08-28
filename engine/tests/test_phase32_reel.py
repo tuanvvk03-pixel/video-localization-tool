@@ -16,6 +16,7 @@ from engine.reel_compose import build_reel_command
 from engine.reel_settings import ReelSettingsError, normalize_reel_settings
 from engine.reel_timeline import (
     OUTRO,
+    looks_like_a_cutout,
     PRESENTER,
     STORE,
     ReelTimelineError,
@@ -693,6 +694,47 @@ class TestPresenterOverBackground(unittest.TestCase):
             float(m) for m in re.findall(r"-ss (\d+\.\d+) -t", " ".join(self.cmd))
         ]
         self.assertTrue(starts)
+
+
+class TestCutoutProbe(unittest.TestCase):
+    """Guard against the one mistake the pipeline cannot recover from.
+
+    Given a background, the presenter must be the keyed version. Handed the
+    untouched original, colorkey finds no matte and the presenter pastes as an
+    opaque rectangle - a broken video that renders and reports success.
+    """
+
+    def test_three_black_corners_are_enough(self):
+        # A subject can reach into one corner: on a real cut-out the
+        # bottom-right measured (107,83,84) while the rest were exactly black.
+        import unittest.mock as mock
+
+        def fake(pixels):
+            it = iter(pixels)
+
+            def run(*_a, **_k):
+                return mock.Mock(stdout=bytes(next(it)))
+            return run
+
+        with mock.patch("engine.reel_timeline.subprocess.run",
+                        side_effect=fake([(0, 0, 0), (0, 0, 0), (0, 0, 0), (107, 83, 84)])):
+            self.assertTrue(looks_like_a_cutout("ffmpeg", "x.mp4"))
+
+    def test_a_real_scene_is_not_mistaken_for_a_cutout(self):
+        import unittest.mock as mock
+
+        def fake(pixels):
+            it = iter(pixels)
+
+            def run(*_a, **_k):
+                return mock.Mock(stdout=bytes(next(it)))
+            return run
+
+        # Measured on the untouched take: only one corner is anywhere near dark.
+        with mock.patch("engine.reel_timeline.subprocess.run",
+                        side_effect=fake([(42, 42, 42), (116, 155, 174),
+                                          (86, 101, 113), (108, 83, 84)])):
+            self.assertFalse(looks_like_a_cutout("ffmpeg", "x.mp4"))
 
 
 class TestBatchPlan(unittest.TestCase):

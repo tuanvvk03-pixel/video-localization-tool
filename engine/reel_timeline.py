@@ -183,6 +183,38 @@ def measure_loudness(ffmpeg: str, path: str | Path) -> float | None:
     return value if value > -60.0 else None
 
 
+def looks_like_a_cutout(ffmpeg: str, path: str | Path, at: float = 1.0) -> bool:
+    """True when the frame's corners are black, i.e. a background-removed export.
+
+    Cheap guard against the one mistake this pipeline cannot recover from: given
+    a background video, the presenter has to be the *keyed* version. Handed the
+    untouched original instead, colorkey finds no matte and the presenter pastes
+    over the background as an opaque rectangle - a broken video that still
+    renders and still reports success.
+
+    Three of four corners rather than all four, because a subject can reach into
+    one of them: on a real cut-out, the bottom-right corner measured (107,83,84)
+    while the other three were exactly (0,0,0).
+    """
+    corners = ((8, 8), (-28, 8), (8, -28), (-28, -28))
+    black = 0
+    for x, y in corners:
+        xs = f"{x}" if x >= 0 else f"iw{x}"
+        ys = f"{y}" if y >= 0 else f"ih{y}"
+        proc = subprocess.run(
+            [ffmpeg, "-nostdin", "-v", "error", "-ss", f"{at:.2f}", "-i", str(path),
+             "-frames:v", "1",
+             "-vf", f"crop=20:20:{xs}:{ys},scale=1:1,format=rgb24",
+             "-f", "rawvideo", "-"],
+            capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        px = proc.stdout[:3]
+        if len(px) == 3 and max(px) <= 24:
+            black += 1
+    return black >= 3
+
+
 def _pattern(
     span: float,
     *,

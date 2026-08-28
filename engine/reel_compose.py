@@ -54,6 +54,7 @@ from engine.reel_timeline import (
     Timeline,
     broll_key,
     detect_pauses,
+    looks_like_a_cutout,
     measure_loudness,
     plan_timeline,
     validate_timeline,
@@ -600,6 +601,17 @@ def prepare_reel(
             presenter_key_colour = None if carries_alpha else "0x000000"
         elif mode != "none":
             presenter_key_colour = resolve_key_colour(mode)
+        # Handed the untouched original where the keyed version belongs, the key
+        # finds no matte and the presenter pastes as an opaque rectangle - a
+        # broken video that still renders and still reports success. Cheap to
+        # catch, and impossible to spot in a progress log.
+        if presenter_key_colour == "0x000000" and not looks_like_a_cutout(ffmpeg, pres):
+            warnings.append(
+                f"{pres.name} does not look background-removed (its corners are "
+                "not black), so keying it onto the background will paste a "
+                "rectangle. The presenter folder should hold the cut-out "
+                "version; the untouched take goes in presenter_originals."
+            )
         if presenter_key_colour is None and not carries_alpha and mode == "none":
             warnings.append(
                 f"{pres.name} has no alpha and no key, so it covers the "
