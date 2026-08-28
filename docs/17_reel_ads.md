@@ -227,6 +227,26 @@ drops the alpha plane.
 **Only presenter shots are composited.** A screen recording keyed onto a
 background would be nonsense, and the outro is a finished asset.
 
+### The hook gets the designed frame; the rest gets the real footage
+
+`background_scope` defaults to `hook`, which composites the **opening beat
+only**. That is the shot which has to stop the scroll, so it is where a designed
+frame earns its keep — and cutting back to the presenter's own footage afterwards
+reads as a change of scene rather than the same layout four times over. It is
+also the cheaper half of the trade: one composited shot per video instead of
+four. Set it to `all` for one consistent layout throughout.
+
+Pair it with `presenter_originals`, a folder of the **same takes before the
+background was cut out**, matched to the presenter clips by filename. Presenter
+shots the background does not cover then play the original instead of the keyed
+version: a different look on screen, still the same person, still in step —
+because both are the same take and the presenter runs on body time.
+
+The two versions must therefore be the *same length*. `prepare_reel` compares
+them and warns when they differ by more than 0.25s, because a mismatch shows up
+as the presenter jumping between shots. A presenter with no matching original
+simply keeps using the keyed clip, so a partial folder is fine.
+
 Backgrounds are a **pool, not a third axis**. Crossing them in would turn a
 255-video run into 765; instead each output picks one from its own seed, which
 varies the batch without changing its size — and re-rendering one video picks the
@@ -235,6 +255,7 @@ same background again.
 The background runs on body time like the presenter does, so it does not restart
 every time the picture returns from a cutaway.
 
+`background_scope` decides which shots are composited;
 `presenter_anchor`, `presenter_scale`, `presenter_margin_x/y` place the presenter;
 `presenter_key`, `presenter_key_similarity`, `presenter_key_blend`,
 `presenter_key_choke` and `presenter_key_feather` are the composite generator's

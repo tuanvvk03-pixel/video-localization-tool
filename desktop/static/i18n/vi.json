@@ -1010,5 +1010,11 @@
   "reel.key.black": "Tách nền đen",
   "reel.key.green": "Tách nền xanh lá",
   "reel.key.none": "Không tách",
-  "reel.key.edge": "Làm sạch viền"
+  "reel.key.edge": "Làm sạch viền",
+  "reel.originals": "Clip AI gốc (chưa xoá nền)",
+  "reel.originals.hint": "Cùng một take nhưng chưa tách nền, tên file giống hệt. Các cảnh người nói sau phần mở đầu sẽ dùng bản này — khác hình nhưng vẫn cùng một nhân vật.",
+  "reel.scope": "Ghép nền ở đâu",
+  "reel.scope.hook": "Chỉ phần mở đầu (hook)",
+  "reel.scope.all": "Mọi cảnh người nói",
+  "reel.scope.hint": "Ghép nền ở phần mở đầu là chỗ đáng đầu tư nhất — đó là thứ giữ chân người xem. Các cảnh sau quay về hình gốc thì đọc như đổi bối cảnh, thay vì lặp lại một bố cục."
 }

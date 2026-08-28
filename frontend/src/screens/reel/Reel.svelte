@@ -25,7 +25,8 @@
     name: string; presenter: string | null; voice: string | null; folder?: string;
   }
   interface ReelState {
-    presentersDir: string; voicesDir: string; brollDir: string; backgroundDir: string;
+    presentersDir: string; voicesDir: string; brollDir: string;
+    backgroundDir: string; originalsDir: string;
     store: string; outro: string; bgm: string; outDir: string;
     outputSize: string; overwrite: boolean; maxWorkers: number;
     settings: Record<string, any>;
@@ -34,6 +35,7 @@
   function defaultState(): ReelState {
     return {
       presentersDir: "", voicesDir: "", brollDir: "", backgroundDir: "",
+      originalsDir: "",
       store: "", outro: "",
       bgm: "", outDir: "", outputSize: "1080x1920", overwrite: false,
       maxWorkers: 2,
@@ -43,6 +45,7 @@
         min_presenter_sec: 2.0, max_presenter_sec: 4.8,
         min_broll_sec: 2.8, max_broll_sec: 5.0,
         rhythm_ramp: 0.55,
+        background_scope: "hook",
         presenter_anchor: "bottom-left", presenter_scale: 0.45,
         presenter_margin_x: 0, presenter_margin_y: 0,
         presenter_key: "auto", presenter_key_choke: 1, presenter_key_feather: 1.2,
@@ -120,6 +123,7 @@
       voices: s.voicesDir.trim() || null,
       broll: s.brollDir.trim() || null,
       backgrounds: s.backgroundDir.trim() || null,
+      presenter_originals: s.originalsDir.trim() || null,
       store: s.store.trim() || null,
       outro: s.outro.trim() || null,
       bgm: s.bgm.trim() || null,
@@ -134,7 +138,8 @@
     if (r?.ok && r.path) s[field] = String(r.path);
   }
   async function pickFolder(
-    field: "presentersDir" | "voicesDir" | "brollDir" | "backgroundDir" | "outDir",
+    field: "presentersDir" | "voicesDir" | "brollDir" | "backgroundDir"
+      | "originalsDir" | "outDir",
   ) {
     try {
       const d = await post<{ path?: string }>("/api/pick-folder", {});
@@ -290,6 +295,17 @@
         <small>{t("reel.background.hint")}</small>
       </div>
 
+      {#if s.backgroundDir.trim()}
+        <div class="rx-field">
+          <label for="rx-orig">{t("reel.originals")}</label>
+          <div class="rx-input">
+            <input id="rx-orig" type="text" bind:value={s.originalsDir} placeholder={t("common.optional")} />
+            <button onclick={() => pickFolder("originalsDir")}>{t("common.folder")}</button>
+          </div>
+          <small>{t("reel.originals.hint")}</small>
+        </div>
+      {/if}
+
       <div class="rx-field">
         <label for="rx-voice">{t("reel.voices")}</label>
         <div class="rx-input">
@@ -413,6 +429,15 @@
       </div>
 
       {#if s.backgroundDir.trim()}
+        <div class="rx-field">
+          <label for="rx-scope">{t("reel.scope")}</label>
+          <select id="rx-scope" bind:value={s.settings.background_scope}>
+            <option value="hook">{t("reel.scope.hook")}</option>
+            <option value="all">{t("reel.scope.all")}</option>
+          </select>
+          <small>{t("reel.scope.hint")}</small>
+        </div>
+
         <div class="rx-field">
           <span class="rx-sublabel">{t("reel.overlay.anchor")}</span>
           <div class="rx-anchors">

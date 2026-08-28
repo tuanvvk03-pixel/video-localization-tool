@@ -188,6 +188,8 @@ def build_reel_command(
     background_dur: float = 0.0,
     presenter_decoder: str | None = None,
     presenter_key_colour: str | None = None,
+    presenter_plain: Path | None = None,
+    presenter_plain_dur: float = 0.0,
     out_path: Path,
     settings: dict[str, Any],
     ffmpeg: str,
@@ -201,6 +203,16 @@ def build_reel_command(
     total = timeline.total_sec
 
     scale = float(settings.get("broll_scale") or 1.0)
+
+    # Which presenter shots sit on the background. "hook" composites only the
+    # opening beat: that is the shot that has to stop the scroll, and cutting
+    # back to the presenter's own footage afterwards reads as a change of scene
+    # rather than the same layout four times.
+    hook_only = str(settings.get("background_scope") or "hook") == "hook"
+    first_presenter = next(
+        (n for n, seg in enumerate(timeline.segments) if seg.role == "presenter"),
+        -1,
+    )
 
     cmd: list[str] = [ffmpeg, "-nostdin", "-hide_banner", "-y"]
     filters: list[str] = []
@@ -219,7 +231,16 @@ def build_reel_command(
         # in first and the presenter is decoded with whatever its alpha needs.
         bg_pre = ""
         bg_index = -1
-        composited = seg.role == "presenter" and background is not None
+        composited = (
+            seg.role == "presenter"
+            and background is not None
+            and (not hook_only or n == first_presenter)
+        )
+        # A presenter shot that is *not* composited plays the untouched original
+        # when one was supplied - same take, so the character stays in sync while
+        # the look changes.
+        if seg.role == "presenter" and not composited and presenter_plain is not None:
+            src, clip_dur = presenter_plain, presenter_plain_dur
         if composited:
             bg_pre = _open(cmd, background, background_dur, seg.source_start,
                            seg.material, may_stretch=False)
@@ -423,6 +444,8 @@ class PreparedReel:
     background_dur: float
     presenter_decoder: str | None
     presenter_key_colour: str | None
+    presenter_plain: Path | None
+    presenter_plain_dur: float
     warnings: list[str]
 
 
@@ -437,6 +460,7 @@ def prepare_reel(
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
     background: str | Path | None = None,
+    presenter_plain: str | Path | None = None,
     settings: dict[str, Any] | None = None,
     seed: int = 0,
     pauses: list[float] | None = None,
@@ -456,11 +480,13 @@ def prepare_reel(
     og = Path(outro) if outro else None
     music = Path(bgm) if bgm else None
     back = Path(background) if background else None
+    plain = Path(presenter_plain) if presenter_plain else None
     rolls = [Path(b) for b in (broll or [])]
 
     named: list[tuple[str, Path | None]] = [
         ("Presenter clip", pres), ("Voice-over", vo), ("Store capture", st),
         ("Outro", og), ("Background music", music), ("Background video", back),
+        ("Original presenter clip", plain),
     ] + [(f"B-roll {i + 1}", p) for i, p in enumerate(rolls)]
     for label, p in named:
         if p is not None and not p.is_file():
@@ -585,12 +611,34 @@ def prepare_reel(
         )
         back = None
 
+    # The un-keyed original of the same take, played on the shots the background
+    # does not cover. Its length has to match: the presenter runs on body time,
+    # so a different duration puts the two versions out of step with each other
+    # and the character stops being the same person at the same moment.
+    plain_dur = 0.0
+    if plain is not None and pres is not None:
+        _pw, _ph, _pfps, plain_dur = probe_video(ffprobe, plain)
+        if plain_dur <= 0.05:
+            raise ReelComposeError(f"{plain.name} has no usable duration.")
+        if presenter_dur and abs(plain_dur - presenter_dur) > 0.25:
+            warnings.append(
+                f"{plain.name} is {plain_dur:.1f}s but {pres.name} is "
+                f"{presenter_dur:.1f}s. They should be the same take, and the "
+                "difference will show as the presenter jumping between shots."
+            )
+    elif plain is not None:
+        warnings.append(
+            "An original presenter clip was given but there is no presenter to pair it with."
+        )
+        plain = None
+
     return PreparedReel(
         timeline=timeline, settings=cfg, sources=sources, durations=durations,
         voice=vo, bgm=music, outro_has_audio=outro_has_audio,
         presenter_audio=presenter_audio, background=back,
         background_dur=background_dur, presenter_decoder=presenter_decoder,
-        presenter_key_colour=presenter_key_colour, warnings=warnings,
+        presenter_key_colour=presenter_key_colour, presenter_plain=plain,
+        presenter_plain_dur=plain_dur, warnings=warnings,
     )
 
 
@@ -606,6 +654,7 @@ def render_reel(
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
     background: str | Path | None = None,
+    presenter_plain: str | Path | None = None,
     settings: dict[str, Any] | None = None,
     seed: int = 0,
     pauses: list[float] | None = None,
@@ -617,7 +666,8 @@ def render_reel(
     prepared = prepare_reel(
         presenter=presenter, voice=voice, ffmpeg=ffmpeg, ffprobe=ffprobe,
         broll=broll, store=store, outro=outro, bgm=bgm, background=background,
-        settings=settings, seed=seed, pauses=pauses, loudness=loudness,
+        presenter_plain=presenter_plain, settings=settings, seed=seed,
+        pauses=pauses, loudness=loudness,
     )
     timeline = prepared.timeline
     cfg = prepared.settings
@@ -632,6 +682,8 @@ def render_reel(
         background=prepared.background, background_dur=prepared.background_dur,
         presenter_decoder=prepared.presenter_decoder,
         presenter_key_colour=prepared.presenter_key_colour,
+        presenter_plain=prepared.presenter_plain,
+        presenter_plain_dur=prepared.presenter_plain_dur,
         out_path=out, settings=cfg, ffmpeg=ffmpeg,
     )
 

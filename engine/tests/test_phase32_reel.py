@@ -597,18 +597,56 @@ class TestPresenterOverBackground(unittest.TestCase):
         )
         self.graph = self.cmd[self.cmd.index("-filter_complex") + 1]
 
-    def test_only_presenter_shots_are_composited(self):
-        n_presenter = sum(1 for s in self.tl.segments if s.role == "presenter")
-        self.assertEqual(self.graph.count("colorkey"), n_presenter)
-        # A screen recording keyed onto a background would be nonsense, and the
-        # outro is a finished asset.
-        for n, seg in enumerate(self.tl.segments):
-            if seg.role != "presenter":
-                self.assertNotIn(f"[pov{n}]", self.graph)
+    def test_by_default_only_the_hook_is_composited(self):
+        """The opening beat is the shot that has to stop the scroll.
 
-    def test_the_background_is_opened_once_per_presenter_shot(self):
+        Compositing every presenter shot repeats one layout; cutting back to the
+        presenter's own footage after the hook reads as a change of scene.
+        """
+        self.assertEqual(self.graph.count("colorkey"), 1)
+        first = next(n for n, s in enumerate(self.tl.segments) if s.role == "presenter")
+        self.assertIn(f"[pov{first}]", self.graph)
+        later = [n for n, s in enumerate(self.tl.segments)
+                 if s.role == "presenter" and n != first]
+        self.assertTrue(later)
+        for n in later:
+            self.assertNotIn(f"[pov{n}]", self.graph)
+
+    def test_scope_all_composites_every_presenter_shot(self):
+        tl, cfg = make_timeline(settings={"background_scope": "all"})
+        cmd = build(tl, cfg, background=Path("bg.mp4"), background_dur=12.0,
+                    presenter_key_colour="0x000000")
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        n_presenter = sum(1 for s in tl.segments if s.role == "presenter")
+        self.assertEqual(graph.count("colorkey"), n_presenter)
+        self.assertEqual(cmd.count(str(Path("bg.mp4"))), n_presenter)
+
+    def test_screen_recordings_and_the_outro_are_never_composited(self):
+        for tag in ("hook", "all"):
+            tl, cfg = make_timeline(settings={"background_scope": tag})
+            cmd = build(tl, cfg, background=Path("bg.mp4"), background_dur=12.0,
+                        presenter_key_colour="0x000000")
+            graph = cmd[cmd.index("-filter_complex") + 1]
+            for n, seg in enumerate(tl.segments):
+                if seg.role != "presenter":
+                    self.assertNotIn(f"[pov{n}]", graph, f"{tag}: {seg.role}")
+
+    def test_the_hook_opens_the_background_once(self):
+        self.assertEqual(self.cmd.count(str(Path("bg.mp4"))), 1)
+
+    def test_later_shots_use_the_untouched_original_when_given(self):
+        """Same take, so the character stays in sync while the look changes."""
+        cmd = build(self.tl, self.cfg, background=Path("bg.mp4"),
+                    background_dur=12.0, presenter_key_colour="0x000000",
+                    presenter_plain=Path("raw.mp4"),
+                    presenter_plain_dur=PRESENTER_DUR)
         n_presenter = sum(1 for s in self.tl.segments if s.role == "presenter")
-        self.assertEqual(self.cmd.count(str(Path("bg.mp4"))), n_presenter)
+        self.assertEqual(cmd.count(str(Path("raw.mp4"))), n_presenter - 1)
+        self.assertEqual(cmd.count(str(Path("pres.mp4"))), 1)
+
+    def test_without_an_original_the_keyed_clip_plays_plain(self):
+        n_presenter = sum(1 for s in self.tl.segments if s.role == "presenter")
+        self.assertEqual(self.cmd.count(str(Path("pres.mp4"))), n_presenter)
 
     def test_the_key_matches_the_composite_generator(self):
         # Same clips feed both tools, so a key tuned in one must mean the same
@@ -755,6 +793,20 @@ class TestBatchPlan(unittest.TestCase):
         first = {j.out_path: j.background for j in self.plan(backgrounds=self.root / "BG").jobs}
         again = {j.out_path: j.background for j in self.plan(backgrounds=self.root / "BG").jobs}
         self.assertEqual(first, again)
+
+    def test_originals_are_paired_by_filename(self):
+        (self.root / "AI_raw").mkdir()
+        for n in ("a.mp4", "c.mp4"):          # deliberately no b.mp4
+            (self.root / "AI_raw" / n).write_bytes(b"\0")
+        plan = self.plan(presenter_originals=self.root / "AI_raw")
+        paired = {j.presenter.stem: j.presenter_plain for j in plan.jobs}
+        self.assertIsNotNone(paired["a"])
+        self.assertIsNotNone(paired["c"])
+        # An unpaired presenter simply has none; that shot plays the keyed clip.
+        self.assertIsNone(paired["b"])
+
+    def test_no_originals_folder_leaves_every_job_unpaired(self):
+        self.assertTrue(all(j.presenter_plain is None for j in self.plan().jobs))
 
     def test_nothing_to_cut_is_an_error(self):
         with self.assertRaises(ReelBatchError):

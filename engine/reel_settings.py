@@ -145,6 +145,18 @@ DEFAULT_PRESENTER_MARGIN_X = 0.0
 DEFAULT_PRESENTER_MARGIN_Y = 0.0
 DEFAULT_PRESENTER_KEY = "auto"
 
+# Which presenter shots sit on the background.
+#
+#   hook - only the opening beat. The hook is what has to stop the scroll, so
+#          that is where a designed frame earns its keep; the shots after it
+#          then cut back to the presenter's own footage, which reads as a change
+#          of scene rather than the same layout repeating. This is the default
+#          because it is also the cheaper half of the trade: one composited shot
+#          per video instead of four.
+#   all  - every presenter shot is composited, one consistent layout throughout.
+ALLOWED_BACKGROUND_SCOPES = {"hook", "all"}
+DEFAULT_BACKGROUND_SCOPE = "hook"
+
 ALLOWED_BACKGROUND_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 
 DEFAULT_GROUP_BY = "voice"
@@ -328,6 +340,14 @@ def normalize_reel_settings(raw: Any) -> dict[str, Any]:
         data.get("presenter_key_feather"), lo=0.0, hi=4.0,
         default=DEFAULT_KEY_FEATHER, field="presenter_key_feather",
     )
+
+    scope = str(data.get("background_scope") or DEFAULT_BACKGROUND_SCOPE).strip()
+    if scope not in ALLOWED_BACKGROUND_SCOPES:
+        raise ReelSettingsError(
+            "background_scope must be one of: "
+            + ", ".join(sorted(ALLOWED_BACKGROUND_SCOPES)) + "."
+        )
+    out["background_scope"] = scope
 
     out["broll_scale"] = _num(
         data.get("broll_scale"), lo=MIN_BROLL_SCALE, hi=1.0,

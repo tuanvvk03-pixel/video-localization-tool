@@ -57,6 +57,7 @@ class ReelJob:
     out_path: Path
     seed: int
     background: Path | None = None
+    presenter_plain: Path | None = None
 
     def label(self) -> str:
         p = self.presenter.stem if self.presenter else "no-presenter"
@@ -97,6 +98,7 @@ def plan_reel_batch(
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
     backgrounds: str | Path | Sequence[str | Path] | None = None,
+    presenter_originals: str | Path | Sequence[str | Path] | None = None,
     settings: dict[str, Any] | None = None,
     overwrite: bool = False,
 ) -> ReelPlan:
@@ -127,6 +129,13 @@ def plan_reel_batch(
                      label="background video")
             if backgrounds not in (None, "") else []
         )
+        # The un-keyed originals of the same takes, paired by filename. Anything
+        # without a partner simply has none, and that shot plays the keyed clip.
+        original_list = (
+            _collect(presenter_originals, allowed_exts=ALLOWED_PRESENTER_EXTS,
+                     label="original presenter clip")
+            if presenter_originals not in (None, "") else []
+        )
         store_p = _single(store, allowed_exts=ALLOWED_BROLL_EXTS,
                           label="Store capture", required=False)
         outro_p = _single(outro, allowed_exts=ALLOWED_OUTRO_EXTS,
@@ -152,6 +161,7 @@ def plan_reel_batch(
             "Narrow the presenter or voice-over list."
         )
 
+    originals_by_stem = {p.stem: p for p in original_list}
     group_by = str(cfg["group_by"])
     jobs: list[ReelJob] = []
     skipped: list[dict[str, str]] = []
@@ -202,6 +212,8 @@ def plan_reel_batch(
                 seed=seed,
                 background=(background_list[seed % len(background_list)]
                             if background_list else None),
+                presenter_plain=(originals_by_stem.get(presenter.stem)
+                                 if presenter is not None else None),
             ))
             index += 1
 
@@ -350,6 +362,7 @@ def run_reel_batch_plan(
                     outro=plan.outro,
                     bgm=plan.bgm,
                     background=job.background,
+                    presenter_plain=job.presenter_plain,
                     settings=plan.settings,
                     seed=job.seed,
                     pauses=pauses,
@@ -427,6 +440,7 @@ def run_reel_batch(
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
     backgrounds: str | Path | Sequence[str | Path] | None = None,
+    presenter_originals: str | Path | Sequence[str | Path] | None = None,
     settings: dict[str, Any] | None = None,
     overwrite: bool = False,
     max_workers: int | None = None,
@@ -441,7 +455,8 @@ def run_reel_batch(
     plan = plan_reel_batch(
         presenters=presenters, voices=voices, out_dir=out_dir, broll=broll,
         store=store, outro=outro, bgm=bgm, backgrounds=backgrounds,
-        settings=settings, overwrite=overwrite,
+        presenter_originals=presenter_originals, settings=settings,
+        overwrite=overwrite,
     )
     return run_reel_batch_plan(
         plan, max_workers=max_workers, ffmpeg=ffmpeg, ffprobe=ffprobe,

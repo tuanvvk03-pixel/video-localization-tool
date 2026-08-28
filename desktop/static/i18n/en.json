@@ -1010,5 +1010,11 @@
   "reel.key.black": "Key out black",
   "reel.key.green": "Key out green",
   "reel.key.none": "No key",
-  "reel.key.edge": "Edge cleanup"
+  "reel.key.edge": "Edge cleanup",
+  "reel.originals": "Original AI clips (not background-removed)",
+  "reel.originals.hint": "The same takes before the background was cut out, named identically. Presenter shots after the hook use these - a different look, still the same person.",
+  "reel.scope": "Where the background applies",
+  "reel.scope.hook": "Opening hook only",
+  "reel.scope.all": "Every presenter shot",
+  "reel.scope.hint": "The hook is where a designed frame earns its keep - it is what stops the scroll. Cutting back to the presenter's own footage afterwards reads as a change of scene rather than one layout repeating."
 }

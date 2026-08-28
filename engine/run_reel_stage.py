@@ -70,6 +70,13 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
                         "varied across the batch), 'varied' (a different one on "
                         "every cut) or 'cut' for hard cuts.")
     p.add_argument("--transition-sec", type=float, default=None)
+    p.add_argument("--presenter-originals", default="",
+                   help="Folder of the same presenter takes BEFORE the "
+                        "background was cut out, matched by filename. Shots the "
+                        "background does not cover play these instead.")
+    p.add_argument("--background-scope", default="", choices=["", "hook", "all"],
+                   help="Which presenter shots sit on the background: 'hook' "
+                        "(default, the opening beat only) or 'all'.")
     p.add_argument("--presenter-anchor", default="",
                    help="Where the keyed presenter sits: top-left ... "
                         "bottom-right, or center. Needs --backgrounds.")
@@ -146,6 +153,7 @@ def _settings_from_args(ns: argparse.Namespace) -> dict[str, Any]:
         "broll_zoom": ns.broll_zoom,
         "broll_scale": ns.broll_scale,
         "rhythm_ramp": ns.rhythm_ramp,
+        "background_scope": ns.background_scope or None,
         "presenter_anchor": ns.presenter_anchor or None,
         "presenter_scale": ns.presenter_scale,
         "presenter_key": ns.presenter_key or None,
@@ -173,6 +181,7 @@ def main(argv: list[str] | None = None) -> int:
             outro=ns.outro or None,
             bgm=ns.bgm or None,
             backgrounds=ns.backgrounds or None,
+            presenter_originals=ns.presenter_originals or None,
             settings=_settings_from_args(ns),
             overwrite=ns.overwrite,
         )

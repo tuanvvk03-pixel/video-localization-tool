@@ -37,6 +37,7 @@ from engine.reel_batch import (
 )
 from engine.reel_settings import (
     ALLOWED_ANCHORS,
+    ALLOWED_BACKGROUND_SCOPES,
     ALLOWED_BACKGROUND_EXTS,
     ALLOWED_BGM_EXTS,
     ALLOWED_BROLL_EXTS,
@@ -78,6 +79,7 @@ def handle_reel_defaults(_body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         "auto_transitions": list(AUTO_TRANSITIONS),
         "group_by": sorted(ALLOWED_GROUP_BY),
         "anchors": sorted(ALLOWED_ANCHORS),
+        "background_scopes": sorted(ALLOWED_BACKGROUND_SCOPES),
         "encoders": sorted(ALLOWED_VIDEO_ENCODERS),
         "accepts": {
             "presenter": sorted(ALLOWED_PRESENTER_EXTS),
@@ -105,6 +107,7 @@ def _build_plan(body: dict[str, Any]):
             outro=str(body.get("outro") or "") or None,
             bgm=str(body.get("bgm") or "") or None,
             backgrounds=_as_list(body.get("backgrounds")) or None,
+            presenter_originals=_as_list(body.get("presenter_originals")) or None,
             out_dir=str(body["out_dir"]),
             settings=body.get("settings") if isinstance(body.get("settings"), dict) else {},
             overwrite=bool(body.get("overwrite")),
@@ -128,6 +131,7 @@ def handle_reel_plan(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         "has_store": plan.store is not None,
         "broll_count": len(plan.broll),
         "background_count": len(plan.backgrounds),
+        "original_count": sum(1 for j in plan.jobs if j.presenter_plain),
         "outputs": [
             {"name": j.out_path.name,
              "folder": (j.out_path.parent.name
