@@ -243,6 +243,18 @@ With libx264 the encoder is the bottleneck and the filters are free — turning 
 the push-in and the transitions saves nothing worth having. QSV roughly halves
 it, and there the push-in costs about 1.7s.
 
+Worker count barely matters, because the encoder is already saturated. Four
+videos, same assets, wall-clock seconds per video:
+
+| Encoder | 1 worker | 2 workers | 3 workers |
+|---|---|---|---|
+| `h264_qsv` | 6.2s | **6.1s** | 6.5s |
+| `libx264` | 16.7s | 16.1s | 16.9s |
+
+So the encoder is the only choice worth making here: on a 255-video run that is
+roughly 26 minutes against 70. Raising workers past 2 buys nothing and costs
+memory — each 1080x1920 render holds about 1 GB.
+
 ## Testing
 
 - `engine/tests/test_phase32_reel.py` — 60 tests. Pure: the timeline is planned
