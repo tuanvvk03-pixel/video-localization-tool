@@ -16,6 +16,7 @@ import { mount as mountAccount, unmount as unmountAccount } from "./next/account
 import { mount as mountAppSettings, unmount as unmountAppSettings } from "./next/app_settings.js";
 import { mount as mountProjects, unmount as unmountProjects } from "./next/projects.js";
 import { mount as mountComposite, unmount as unmountComposite } from "./next/composite.js";
+import { mount as mountReel, unmount as unmountReel } from "./next/reel.js";
 
 const WORKSPACE_LS_KEY = "workspace_root";
 const OFFLINE_LS_KEY = "offline_mode_ok";
@@ -71,6 +72,8 @@ const DEST = {
   projects: { mount: (h) => mountProjects(h, ctx), unmount: unmountProjects },
   // Batch composite generator — standalone, not part of the edit wizard.
   composite: { mount: (h) => mountComposite(h, ctx), unmount: unmountComposite },
+  // Multi-scene ad reel — also standalone, also outside the edit wizard.
+  reel: { mount: (h) => mountReel(h, ctx), unmount: unmountReel },
 };
 
 // edit-wizard sub-steps fold onto the "work" destination

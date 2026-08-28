@@ -76,6 +76,7 @@ def inspect_bundle(dist: Path) -> Path:
     static = root / "desktop" / "static"
     check("static SPA bundled", (static / "index.html").is_file())
     check("composite screen bundled", (static / "next" / "composite.js").is_file())
+    check("reel screen bundled", (static / "next" / "reel.js").is_file())
     for lang in ("vi", "en"):
         p = static / "i18n" / f"{lang}.json"
         ok = p.is_file()
@@ -226,6 +227,40 @@ def cold_boot(dist: Path, root: Path, keep: bool) -> None:
                 capture_output=True, text=True).stdout.strip()
             check("duration follows the voice-over",
                   abs(float(probe or 0) - 4.0) < 0.2, f"{probe}s vs 4.0s expected")
+
+        # The reel generator is a separate pipeline with its own filtergraph, so
+        # "its screen is in the bundle" proves nothing about whether it runs.
+        # Cut one for real, through the packaged server.
+        reel_out = work / "reel_out"
+        reel_body = {
+            "presenters": str(media / "ai"),
+            "voices": str(media / "vo"),
+            "broll": str(media / "bg.mp4"),
+            "out_dir": str(reel_out),
+            "settings": {"output_width": 540, "output_height": 960},
+        }
+        rp = post(base + "/api/reel/plan", reel_body)["data"]
+        check("reel plan works", rp["total"] == 1, f"{rp['total']} planned")
+
+        preview = post(base + "/api/reel/preview", reel_body)["data"]
+        check("reel cut schedule computed",
+              len(preview["segments"]) >= 2
+              and abs(preview["total_sec"] - 4.0) < 0.2,
+              f"{len(preview['segments'])} shots, {preview['total_sec']}s")
+
+        rs = post(base + "/api/reel/start", {**reel_body, "max_workers": 1})["data"]
+        if check("reel batch queued", bool(rs.get("queued"))):
+            state, deadline = "", time.time() + 240
+            while time.time() < deadline:
+                time.sleep(2)
+                state = post(base + "/api/reel/progress",
+                             {"out_dir": str(reel_out)})["data"].get("state", "")
+                if state in ("succeeded", "failed", "cancelled"):
+                    break
+            check("reel renders inside the packaged app", state == "succeeded", state)
+            reels = list(reel_out.rglob("*.mp4"))
+            check("reel output written", len(reels) == 1,
+                  str(reels[0].relative_to(reel_out)) if reels else "nothing written")
     finally:
         if proc and proc.poll() is None:
             proc.terminate()

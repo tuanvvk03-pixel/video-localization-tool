@@ -1,9 +1,9 @@
-import { d as Xt, p as Yt, w as Zt, x as ta, f as B, i as y, g as s, l as i, o as x, t as p, j as c, a as _, r as D, F as aa, m as oa, b as ea, s as pt, c as T, A as F, h as l, u as k, n as g, e as C, q as ra } from "./chunks/api-BHDh8h_x.js";
-import { e as sa, i as da } from "./chunks/each-I7QoLX3M.js";
-import { b as na, a as la } from "./chunks/input-COjJKdhZ.js";
-import { p as ia } from "./chunks/props-BVy4g3aG.js";
-import { B as $ } from "./chunks/Button-DjamclL8.js";
-import { s as ua } from "./chunks/screen-Bs7_6MHT.js";
+import { d as Xt, p as Yt, w as Zt, x as ta, f as B, i as y, g as s, l as i, o as x, t as p, j as c, a as _, r as D, F as aa, m as oa, b as ea, s as pt, c as T, A as F, h as l, u as k, n as g, e as C, q as ra } from "./chunks/api-CTiLmKWV.js";
+import { e as sa, i as da } from "./chunks/each-ClKOZ8CJ.js";
+import { b as na, a as la } from "./chunks/input-Bg68rirJ.js";
+import { p as ia } from "./chunks/props-BAK19GNl.js";
+import { B as $ } from "./chunks/Button-Bi4IDOim.js";
+import { s as ua } from "./chunks/screen-aLFj0Uzz.js";
 var ca = g('<div class="error-banner" data-testid="download-error"><div class="error-code"> </div> <div class="error-message"> </div></div>'), va = g('<img class="download-queue-thumb" alt="" loading="lazy"/>'), pa = g('<div class="download-queue-meta small-muted"> </div> <!>', 1), _a = g('<div class="small-muted"> </div>'), fa = g('<div class="info-banner"> </div> <!>', 1), ba = g('<div class="download-queue-row stack"><div class="download-queue-head"><div class="download-queue-url"> </div> <div> </div></div> <!> <!> <!> <!></div>'), ma = g('<div class="card"><div class="card-body stack"><div class="card-title"> </div> <label class="checkbox-row"><input type="checkbox"/> <span> </span></label> <div class="download-queue-list"></div></div></div>'), ha = g('<!> <div class="screen download-screen" data-testid="download-screen"><div class="dlhero"><h2> </h2> <p> </p></div> <div class="card dlbox"><div class="card-body stack"><div class="field"><label for="dl-urls"> </label> <textarea id="dl-urls" class="input download-url-textarea" rows="8"></textarea></div> <div class="toolbar download-toolbar"><!> <!> <!></div> <div class="warning-banner"> </div> <div class="field"><label for="dl-output"> </label> <input id="dl-output" class="input" type="text"/></div> <div class="toolbar download-footer-actions"><!> <!></div></div></div> <!></div>', 1);
 function ga(ft, O) {
   Yt(O, !0);

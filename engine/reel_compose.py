@@ -1,0 +1,510 @@
+"""I3 — render one multi-scene ad reel from a Timeline.
+
+Every shot becomes its own ffmpeg input, normalized to the output frame, and the
+shots are joined with an xfade chain. Two things in here are load-bearing and
+were established by measurement rather than by reading the docs:
+
+**Seeking into a looped input is broken.** ``-stream_loop -1 -ss X -t D`` returns
+the wrong footage and the wrong number of frames. On a 5s ruler clip built from
+one solid colour per second, ``-ss 3 -t 2`` produced 22 frames instead of 20 and
+wrapped from the 5th second back to the *3rd* instead of the 1st; ``-ss 12.5``
+started a whole second early. Two constructions are exact, and this module picks
+between them per shot:
+
+  * the shot fits inside the clip -> ``-ss <offset> -t <len>``, no looping;
+  * the shot runs off the end -> ``-stream_loop -1`` with the range taken by the
+    ``trim`` filter instead, which wraps correctly.
+
+**xfade eats the overlap.** Chaining N shots with duration D loses (N-1)*D from
+the total, which would leave the picture short of the narration by roughly a
+second on a six-cut ad. Each shot after the first therefore carries D extra
+frames at its head (``Segment.material``), and its source offset is pulled back
+by D so the content still lands where the schedule says it should.
+
+**The outro's picture and its audio must be separate inputs.** Taking both from
+one input deadlocked the render at 25.5s of a 28.5s video in 3 of 6 identical
+runs - always at the same frame, with ffmpeg spinning and the output file frozen.
+The two branches of that input are wanted 24 seconds apart: the picture only at
+the very end of the xfade chain, the audio as soon as amix starts pulling. When
+one branch's queue fills, the demuxer blocks and starves the other. Opening the
+file a second time gives each branch its own demuxer and the deadlock goes away -
+16 of 16 runs completed after the change, 3 of 6 before it. It costs one extra
+file handle. This is why no input in here ever feeds both a video and an audio
+branch.
+"""
+from __future__ import annotations
+
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from engine.composite_settings import encoder_quality_args
+from engine.reel_settings import normalize_reel_settings
+from engine.reel_timeline import (
+    OUTRO,
+    PRESENTER,
+    STORE,
+    ReelTimelineError,
+    Timeline,
+    broll_key,
+    detect_pauses,
+    plan_timeline,
+    validate_timeline,
+)
+from engine.video_composite import (
+    DEFAULT_STALL_AFTER_SEC,
+    _has_audio_stream,
+    _run_watched,
+    probe_audio_duration,
+    probe_video,
+)
+
+_AR = 48000
+_ACH = "stereo"
+_ANORM = f"aresample={_AR},aformat=sample_fmts=fltp:channel_layouts={_ACH}"
+
+# Below this the audio source is treated as absent rather than quiet.
+MUTED_GAIN_DB = -59.9
+
+
+class ReelComposeError(RuntimeError):
+    pass
+
+
+def _fmt(x: float) -> str:
+    return f"{x:.4f}"
+
+
+def _cover_chain(w: int, h: int) -> str:
+    """Fill a w*h frame from any aspect ratio, cropping the overflow."""
+    return (
+        f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,"
+        f"crop={w}:{h}"
+    )
+
+
+def _zoom_chain(w: int, h: int, fps: float, zoom: float, frames: int) -> str:
+    """Slow centred push-in that never upscales.
+
+    The input is first fitted to w*zoom by h*zoom, so zoompan's tightest crop is
+    still exactly the output size and its widest is a downscale. On the 1440x2560
+    screen recordings against a 1080x1920 output that is entirely headroom the
+    source already has - the push costs no sharpness at all.
+    """
+    zw, zh = int(w * zoom) // 2 * 2, int(h * zoom) // 2 * 2
+    # zoompan has no "total frames" variable, so the per-frame step is worked out
+    # here where the shot length is known.
+    step = (zoom - 1.0) / max(1, frames - 1)
+    return (
+        f"{_cover_chain(zw, zh)},"
+        f"zoompan=z='min(1+{step:.8f}*on\\,{zoom:.4f})'"
+        f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":d=1:s={w}x{h}:fps={fps:g}"
+    )
+
+
+def build_reel_command(
+    *,
+    timeline: Timeline,
+    sources: dict[str, Path],
+    clip_durations: dict[str, float],
+    voice: Path | None,
+    bgm: Path | None,
+    outro_has_audio: bool,
+    presenter_audio: Path | None = None,
+    out_path: Path,
+    settings: dict[str, Any],
+    ffmpeg: str,
+) -> list[str]:
+    """Assemble the ffmpeg command for one reel. Pure: touches no files."""
+    w = int(settings["output_width"])
+    h = int(settings["output_height"])
+    fps = float(settings["output_fps"])
+    D = float(settings["transition_sec"])
+    zoom = float(settings["broll_zoom"])
+    total = timeline.total_sec
+
+    cmd: list[str] = [ffmpeg, "-nostdin", "-hide_banner", "-y"]
+    filters: list[str] = []
+    labels: list[str] = []
+    idx = 0
+
+    for n, seg in enumerate(timeline.segments):
+        src = sources.get(seg.source_key)
+        if src is None:
+            raise ReelComposeError(f"No file given for {seg.source_key}.")
+        clip_dur = float(clip_durations.get(seg.source_key) or 0.0)
+        if clip_dur <= 0:
+            raise ReelComposeError(f"{src.name} has no usable duration.")
+
+        offset = seg.source_start % clip_dur if clip_dur > 0 else 0.0
+        needs_wrap = offset + seg.material > clip_dur + 1e-3
+
+        pre = ""
+        if needs_wrap:
+            # See the module docstring: -ss is unreliable on a looped input, so
+            # the range is taken in the filtergraph instead.
+            cmd += ["-stream_loop", "-1", "-i", str(src)]
+            pre = (
+                f"trim=start={_fmt(offset)}:end={_fmt(offset + seg.material)},"
+                "setpts=PTS-STARTPTS,"
+            )
+        else:
+            cmd += ["-ss", _fmt(offset), "-t", _fmt(seg.material), "-i", str(src)]
+            pre = "setpts=PTS-STARTPTS,"
+
+        frames = max(2, int(round(seg.material * fps)))
+        if seg.role == "broll" and zoom > 1.0 + 1e-6:
+            geom = _zoom_chain(w, h, fps, zoom, frames)
+        else:
+            geom = _cover_chain(w, h)
+
+        out_label = f"s{n}"
+        filters.append(
+            f"[{idx}:v]{pre}fps={fps:g},{geom},setsar=1,format=yuv420p[{out_label}]"
+        )
+        labels.append(out_label)
+        idx += 1
+
+    # Video: chain the shots. The offset is cumulative *visible* time minus one
+    # transition, which is where the blend has to start for the incoming shot to
+    # be fully up by its scheduled in-point.
+    if len(labels) == 1:
+        video_label = labels[0]
+    else:
+        acc = timeline.segments[0].visible
+        current = labels[0]
+        for n in range(1, len(labels)):
+            seg = timeline.segments[n]
+            nxt = f"x{n}"
+            if D <= 1e-6:
+                filters.append(f"[{current}][{labels[n]}]concat=n=2:v=1:a=0[{nxt}]")
+            else:
+                filters.append(
+                    f"[{current}][{labels[n]}]"
+                    f"xfade=transition={seg.transition}:duration={_fmt(D)}"
+                    f":offset={_fmt(acc - D)}[{nxt}]"
+                )
+            acc += seg.visible
+            current = nxt
+        video_label = current
+
+    # Audio. The narration owns [0, body); the outro's own track owns the rest.
+    body = timeline.body_sec
+    join_fade = float(settings["audio_join_fade_sec"])
+    parts: list[str] = []
+
+    if voice is not None:
+        cmd += ["-i", str(voice)]
+        chain = f"[{idx}:a]{_ANORM},volume={float(settings['voice_gain_db']):.2f}dB"
+        chain += f",atrim=0:{_fmt(body)},asetpts=PTS-STARTPTS"
+        if join_fade > 1e-6 and body > join_fade:
+            chain += f",afade=t=out:st={_fmt(body - join_fade)}:d={_fmt(join_fade)}"
+        filters.append(chain + "[a_voice]")
+        parts.append("a_voice")
+        idx += 1
+
+    elif presenter_audio is not None:
+        # A fresh input rather than the shot inputs: the presenter is on screen
+        # in pieces, but their voice has to run unbroken underneath the cutaways.
+        cmd += ["-stream_loop", "-1", "-i", str(presenter_audio)]
+        chain = f"[{idx}:a]{_ANORM},volume={float(settings['voice_gain_db']):.2f}dB"
+        chain += f",atrim=0:{_fmt(body)},asetpts=PTS-STARTPTS"
+        if join_fade > 1e-6 and body > join_fade:
+            chain += f",afade=t=out:st={_fmt(body - join_fade)}:d={_fmt(join_fade)}"
+        filters.append(chain + "[a_voice]")
+        parts.append("a_voice")
+        idx += 1
+
+    if bgm is not None and float(settings["bgm_gain_db"]) > MUTED_GAIN_DB:
+        cmd += ["-stream_loop", "-1", "-i", str(bgm)]
+        filters.append(
+            f"[{idx}:a]{_ANORM},volume={float(settings['bgm_gain_db']):.2f}dB,"
+            f"atrim=0:{_fmt(body)},asetpts=PTS-STARTPTS,"
+            f"afade=t=out:st={_fmt(max(0.0, body - 1.5))}:d=1.5[a_bgm]"
+        )
+        parts.append("a_bgm")
+        idx += 1
+
+    if timeline.outro_sec > 1e-6:
+        outro_seg = next(
+            (n for n, s in enumerate(timeline.segments) if s.role == "outro"), None
+        )
+        if outro_seg is not None and outro_has_audio:
+            # Deliberately a second handle on the same file - see the module
+            # docstring. Sharing the shot's input deadlocks half of all runs.
+            cmd += ["-i", str(sources[OUTRO])]
+            chain = (
+                f"[{idx}:a]{_ANORM},"
+                f"volume={float(settings['outro_gain_db']):.2f}dB,"
+                f"atrim=0:{_fmt(timeline.outro_sec)},asetpts=PTS-STARTPTS"
+            )
+            idx += 1
+            if join_fade > 1e-6:
+                chain += f",afade=t=in:st=0:d={_fmt(join_fade)}"
+            chain += f",adelay={int(body * 1000)}:all=1"
+            filters.append(chain + "[a_outro]")
+            parts.append("a_outro")
+
+    if not parts:
+        # Several ad platforms re-encode or reject a video with no audio stream,
+        # so silence is generated rather than leaving the track out. anullsrc is
+        # a filter source, so it needs no input of its own.
+        filters.append(
+            f"anullsrc=r={_AR}:cl={_ACH}:d={_fmt(total)},{_ANORM}[a_sil]"
+        )
+        parts.append("a_sil")
+
+    if len(parts) == 1:
+        audio_label = parts[0]
+    else:
+        filters.append(
+            "".join(f"[{p}]" for p in parts)
+            + f"amix=inputs={len(parts)}:duration=longest:normalize=0[a_mix]"
+        )
+        audio_label = "a_mix"
+    filters.append(f"[{audio_label}]apad,atrim=0:{_fmt(total)},{_ANORM}[aout]")
+
+    cmd += ["-filter_complex", ";".join(filters)]
+    cmd += ["-map", f"[{video_label}]", "-map", "[aout]"]
+    cmd += ["-c:v", str(settings["video_encoder"])]
+    cmd += encoder_quality_args(
+        str(settings["video_encoder"]),
+        crf=int(settings["crf"]), preset=str(settings["preset"]),
+    )
+    cmd += [
+        "-pix_fmt", "yuv420p", "-r", f"{fps:g}",
+        "-c:a", "aac", "-b:a", "192k", "-ar", str(_AR), "-ac", "2",
+        "-t", _fmt(total), "-movflags", "+faststart", str(out_path),
+    ]
+    return cmd
+
+
+@dataclass
+class PreparedReel:
+    """Everything decided before ffmpeg is invoked.
+
+    Split out of render_reel so the UI can show the real cut schedule before
+    committing to a batch. A JavaScript re-implementation of the planner would
+    drift from this one the first time either changed.
+    """
+    timeline: Timeline
+    settings: dict[str, Any]
+    sources: dict[str, Path]
+    durations: dict[str, float]
+    voice: Path | None
+    bgm: Path | None
+    outro_has_audio: bool
+    presenter_audio: Path | None
+    warnings: list[str]
+
+
+def prepare_reel(
+    *,
+    presenter: str | Path | None,
+    voice: str | Path | None,
+    ffmpeg: str,
+    ffprobe: str,
+    broll: list[str | Path] | None = None,
+    store: str | Path | None = None,
+    outro: str | Path | None = None,
+    bgm: str | Path | None = None,
+    settings: dict[str, Any] | None = None,
+    seed: int = 0,
+    pauses: list[float] | None = None,
+) -> PreparedReel:
+    """Probe the assets and plan the cut. No rendering, no output file."""
+    cfg = normalize_reel_settings(settings or {})
+
+    pres = Path(presenter) if presenter else None
+    vo = Path(voice) if voice else None
+    st = Path(store) if store else None
+    og = Path(outro) if outro else None
+    music = Path(bgm) if bgm else None
+    rolls = [Path(b) for b in (broll or [])]
+
+    named: list[tuple[str, Path | None]] = [
+        ("Presenter clip", pres), ("Voice-over", vo), ("Store capture", st),
+        ("Outro", og), ("Background music", music),
+    ] + [(f"B-roll {i + 1}", p) for i, p in enumerate(rolls)]
+    for label, p in named:
+        if p is not None and not p.is_file():
+            raise ReelComposeError(f"{label} not found: {p}")
+
+    if pres is None and not rolls:
+        raise ReelComposeError(
+            "Need a presenter clip or at least one screen recording to build a reel."
+        )
+
+    sources: dict[str, Path] = {}
+    durations: dict[str, float] = {}
+    warnings: list[str] = []
+
+    def _register(key: str, path: Path) -> float:
+        _w, _h, _fps, dur = probe_video(ffprobe, path)
+        if dur <= 0.05:
+            raise ReelComposeError(f"{path.name} has no usable duration.")
+        sources[key], durations[key] = path, dur
+        return dur
+
+    presenter_dur = _register(PRESENTER, pres) if pres else None
+    broll_pairs: list[tuple[str, float]] = []
+    for i, p in enumerate(rolls):
+        key = broll_key(i)
+        broll_pairs.append((key, _register(key, p)))
+    store_pair = (STORE, _register(STORE, st)) if st else None
+    outro_dur = _register(OUTRO, og) if og else 0.0
+
+    # The narration is the clock. Without one the presenter's own length is the
+    # only honest answer, the same rule the composite generator follows.
+    if vo is not None:
+        body = probe_audio_duration(ffprobe, vo)
+    elif presenter_dur:
+        body = presenter_dur
+        warnings.append(
+            "No voice-over given, so the presenter clip's own length sets the body."
+        )
+    else:
+        body = sum(d for _k, d in broll_pairs)
+
+    if pauses is None and vo is not None:
+        pauses = detect_pauses(
+            ffmpeg, vo,
+            offset_db=float(cfg["pause_offset_db"]),
+            min_sec=float(cfg["pause_min_sec"]),
+        )
+        if not pauses:
+            warnings.append(
+                f"No pauses detected in {vo.name}; cuts fall on even spacing."
+            )
+    pauses = pauses or []
+
+    try:
+        timeline = plan_timeline(
+            body_sec=body, presenter_dur=presenter_dur, broll=broll_pairs,
+            store=store_pair, outro_sec=outro_dur, pauses=pauses,
+            settings=cfg, seed=seed,
+        )
+        validate_timeline(timeline)
+    except ReelTimelineError as e:
+        raise ReelComposeError(str(e)) from e
+    warnings.extend(timeline.notes)
+
+    outro_has_audio = bool(og) and _has_audio_stream(ffprobe, og)
+    if og and not outro_has_audio:
+        warnings.append(f"{og.name} has no audio track; the outro plays silent.")
+
+    # With no voice-over the presenter carries the narration themselves, which is
+    # what the reference ads do - the person on camera is the voice.
+    presenter_audio = None
+    if vo is None and pres is not None and _has_audio_stream(ffprobe, pres):
+        presenter_audio = pres
+        warnings.append(f"Using {pres.name}'s own audio as the narration.")
+
+    return PreparedReel(
+        timeline=timeline, settings=cfg, sources=sources, durations=durations,
+        voice=vo, bgm=music, outro_has_audio=outro_has_audio,
+        presenter_audio=presenter_audio, warnings=warnings,
+    )
+
+
+def render_reel(
+    *,
+    presenter: str | Path | None,
+    voice: str | Path | None,
+    out_path: str | Path,
+    ffmpeg: str,
+    ffprobe: str,
+    broll: list[str | Path] | None = None,
+    store: str | Path | None = None,
+    outro: str | Path | None = None,
+    bgm: str | Path | None = None,
+    settings: dict[str, Any] | None = None,
+    seed: int = 0,
+    pauses: list[float] | None = None,
+    timeout: float | None = None,
+    stall_after: float = DEFAULT_STALL_AFTER_SEC,
+) -> dict[str, Any]:
+    """Plan and render one reel. Returns a manifest dict."""
+    prepared = prepare_reel(
+        presenter=presenter, voice=voice, ffmpeg=ffmpeg, ffprobe=ffprobe,
+        broll=broll, store=store, outro=outro, bgm=bgm, settings=settings,
+        seed=seed, pauses=pauses,
+    )
+    timeline = prepared.timeline
+    cfg = prepared.settings
+    warnings = list(prepared.warnings)
+    out = Path(out_path)
+
+    cmd = build_reel_command(
+        timeline=timeline, sources=prepared.sources,
+        clip_durations=prepared.durations, voice=prepared.voice,
+        bgm=prepared.bgm, outro_has_audio=prepared.outro_has_audio,
+        presenter_audio=prepared.presenter_audio, out_path=out,
+        settings=cfg, ffmpeg=ffmpeg,
+    )
+
+    # Scale the ceiling to the work rather than using one flat number: a wedged
+    # render is then reported in minutes instead of holding a worker for half an
+    # hour, and a genuinely slow one is not killed mid-encode.
+    if timeout is None:
+        timeout = max(180.0, 20.0 * timeline.total_sec)
+    elif timeout <= 0:
+        timeout = None
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as log:
+        # Output goes to a temp file, never a pipe: concurrent Popen calls on
+        # Windows can leave one child holding another's pipe handles and the
+        # batch then wedges with every process idle.
+        code, stalled, waited = _run_watched(
+            cmd, log, timeout=timeout, out_path=out, stall_after=stall_after
+        )
+        log.seek(0)
+        tail = "\n".join(log.read().splitlines()[-25:])
+
+    if code != 0:
+        if out.exists():
+            try:
+                out.unlink()
+            except OSError:
+                pass
+        if stalled:
+            raise ReelComposeError(
+                f"Render stalled: {out.name} stopped growing for "
+                f"{stall_after:.0f}s (gave up after {waited:.0f}s).\n{tail}"
+            )
+        if code is None:
+            raise ReelComposeError(
+                f"Render timed out after {waited:.0f}s for {out.name}.\n{tail}"
+            )
+        raise ReelComposeError(f"ffmpeg failed for {out.name}:\n{tail}")
+
+    return {
+        "ok": True,
+        "output": str(out),
+        "duration_sec": round(timeline.total_sec, 3),
+        "body_sec": round(timeline.body_sec, 3),
+        "outro_sec": round(timeline.outro_sec, 3),
+        "segments": [
+            {
+                "role": s.role, "source": s.source_key,
+                "start": round(s.start, 3), "visible": round(s.visible, 3),
+                "source_start": round(s.source_start, 3),
+                "transition": s.transition, "snapped": s.snapped,
+            }
+            for s in timeline.segments
+        ],
+        "cuts_on_pause": timeline.pauses_used,
+        "elapsed_sec": round(time.monotonic() - started, 2),
+        "warnings": warnings,
+    }
+
+
+__all__ = [
+    "PreparedReel", "ReelComposeError", "build_reel_command",
+    "prepare_reel", "render_reel",
+]

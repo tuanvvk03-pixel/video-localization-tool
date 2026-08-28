@@ -34,6 +34,7 @@ export default defineConfig({
         app_settings: resolve(__dirname, "src/entries/app_settings.ts"),
         projects: resolve(__dirname, "src/entries/projects.ts"),
         composite: resolve(__dirname, "src/entries/composite.ts"),
+        reel: resolve(__dirname, "src/entries/reel.ts"),
       },
       formats: ["es"],
     },

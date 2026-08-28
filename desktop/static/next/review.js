@@ -5,21 +5,21 @@ var kr = (s) => {
 var Wi = (s, n, d) => n in s ? Ji(s, n, { enumerable: !0, configurable: !0, writable: !0, value: d }) : s[n] = d;
 var Sr = (s, n, d) => Wi(s, typeof n != "symbol" ? n + "" : n, d), lt = (s, n, d) => n.has(s) || kr("Cannot " + d);
 var Y = (s, n, d) => (lt(s, n, "read from private field"), d ? d.call(s) : n.get(s)), Ee = (s, n, d) => n.has(s) ? kr("Cannot add the same private member more than once") : n instanceof WeakSet ? n.add(s) : n.set(s, d), _t = (s, n, d, r) => (lt(s, n, "write to private field"), r ? r.call(s, d) : n.set(s, d), d), Nr = (s, n, d) => (lt(s, n, "access private method"), d);
-import { H as Ui, W as Gi, d as Hi, p as Ki, w as Qi, x as qi, f as ut, i as F, g as i, l as v, a as g, b as Xi, s as Ue, e as W, c as w, h as t, t as h, j as c, u as B, o as q, q as Ce, r as U, E as Ge, z as Yi, F as De, P as Zi, m as V, n as $, A as es, X as ts, V as Ar, k as Mr, R as rs, S as as } from "./chunks/api-BHDh8h_x.js";
-import { o as is } from "./chunks/index-client-Cqwly9c_.js";
-import { e as ve, i as he } from "./chunks/each-I7QoLX3M.js";
-import { b as ss, a as $r } from "./chunks/input-COjJKdhZ.js";
-import { b as os } from "./chunks/this-oqjR0pGB.js";
-import { p as ns } from "./chunks/props-BVy4g3aG.js";
-import { B as de } from "./chunks/Button-DjamclL8.js";
-import { S as vs } from "./chunks/StatusBadge-CLUFPWkK.js";
-import { P as ds } from "./chunks/ProgressBar-DHN1nyL3.js";
-import { s as cs } from "./chunks/screen-Bs7_6MHT.js";
-var ae, xe, Pe, Qe, Pr;
+import { T as Ui, W as Gi, d as Ki, p as Qi, w as Hi, x as qi, f as ut, i as F, g as i, l as v, a as g, b as Xi, s as Ue, e as W, c as w, h as t, t as h, j as c, u as B, o as q, q as Ce, r as U, E as Ge, z as Yi, F as De, O as Zi, m as V, n as $, A as es, X as ts, V as Ar, k as Mr, Q as rs, R as as } from "./chunks/api-CTiLmKWV.js";
+import { o as is } from "./chunks/index-client-B1prNT0c.js";
+import { e as ve, i as he } from "./chunks/each-ClKOZ8CJ.js";
+import { b as ss, a as $r } from "./chunks/input-Bg68rirJ.js";
+import { b as os } from "./chunks/this-fG7j3m80.js";
+import { p as ns } from "./chunks/props-BAK19GNl.js";
+import { B as de } from "./chunks/Button-Bi4IDOim.js";
+import { S as vs } from "./chunks/StatusBadge-BGzpoiTZ.js";
+import { P as ds } from "./chunks/ProgressBar-BWMIwa9j.js";
+import { s as cs } from "./chunks/screen-aLFj0Uzz.js";
+var ae, xe, Pe, He, Pr;
 const qe = class qe {
   /** @param {ResizeObserverOptions} options */
   constructor(n) {
-    Ee(this, Qe);
+    Ee(this, He);
     /** */
     Ee(this, ae, /* @__PURE__ */ new WeakMap());
     /** @type {ResizeObserver | undefined} */
@@ -34,13 +34,13 @@ const qe = class qe {
    */
   observe(n, d) {
     var r = Y(this, ae).get(n) || /* @__PURE__ */ new Set();
-    return r.add(d), Y(this, ae).set(n, r), Nr(this, Qe, Pr).call(this).observe(n, Y(this, Pe)), () => {
+    return r.add(d), Y(this, ae).set(n, r), Nr(this, He, Pr).call(this).observe(n, Y(this, Pe)), () => {
       var p = Y(this, ae).get(n);
       p.delete(d), p.size === 0 && (Y(this, ae).delete(n), Y(this, xe).unobserve(n));
     };
   }
 };
-ae = new WeakMap(), xe = new WeakMap(), Pe = new WeakMap(), Qe = new WeakSet(), Pr = function() {
+ae = new WeakMap(), xe = new WeakMap(), Pe = new WeakMap(), He = new WeakSet(), Pr = function() {
   return Y(this, xe) ?? _t(this, xe, new ResizeObserver(
     /** @param {any} entries */
     (n) => {
@@ -94,7 +94,7 @@ function mt(s) {
 function Rr(s) {
   return `${Number(s.start_ms) || 0}|${Number(s.end_ms) || 0}`;
 }
-function He(s) {
+function Ke(s) {
   return mt(s);
 }
 function jr(s) {
@@ -153,7 +153,7 @@ function Er(s) {
   const n = Math.max(0, Number(s) || 0), d = Math.floor(n / 36e5), r = Math.floor(n % 36e5 / 6e4), p = Math.floor(n % 6e4 / 1e3), R = Math.floor(n % 1e3);
   return `${String(d).padStart(2, "0")}:${String(r).padStart(2, "0")}:${String(p).padStart(2, "0")}.${String(R).padStart(3, "0")}`;
 }
-function Ke(s) {
+function Qe(s) {
   const n = Math.max(0, Math.floor(Number(s) || 0)), d = Math.floor(n / 3600), r = Math.floor(n % 3600 / 60), p = n % 60;
   return `${String(d).padStart(2, "0")}:${String(r).padStart(2, "0")}:${String(p).padStart(2, "0")}`;
 }
@@ -195,7 +195,7 @@ function Dr(s, n) {
   return E ? J.push(`background-color:${bt(E)}`, "padding:6px 10px", "border-radius:8px") : J.push("background-color:transparent", "padding:0", "border-radius:0"), d.subtitle_font && J.push(`font-family:${d.subtitle_font}, sans-serif`), J.push(`font-weight:${d.bold ? 700 : 800}`), J.push(`font-style:${d.italic ? "italic" : "normal"}`), J.push(`text-align:${d.align === "left" || d.align === "right" ? d.align : "center"}`), J.join(";");
 }
 function xs(s) {
-  return `${Ke(Number(s.start_s) || 0)}–${Ke(Number(s.end_s) || 0)}`;
+  return `${Qe(Number(s.start_s) || 0)}–${Qe(Number(s.end_s) || 0)}`;
 }
 function ks(s) {
   const n = String(s.lifecycle || "").trim();
@@ -203,7 +203,7 @@ function ks(s) {
 }
 var Ss = $('<div class="error-banner"><div class="error-code">UI</div><div class="error-message"> </div></div>'), Ns = $('<div class="card" data-testid="review-empty"><div class="empty-card"><div class="empty-icon">✎</div><h3> </h3><p> </p></div></div>'), As = $('<div class="card" data-testid="review-loading"><div class="empty-card"><div class="empty-icon">…</div><h3> </h3><p> </p></div></div>'), Ms = $('<div class="card review-downstream-progress"><div class="work"><div class="orb"><div class="ring"></div><div class="ring r2"></div><div class="core"></div></div> <h2 class="work-title"> <span class="work-dots"></span></h2> <p class="work-sub"> </p> <div class="work-bar"><!> <div class="work-bar-foot"><span> </span><span> </span></div></div></div></div>'), Tr = $('<div class="info-banner"> </div>'), $s = $('<button type="button"><strong> </strong><span> </span></button>'), js = $('<div class="stack"><div class="segment-rail"></div> <div class="small-muted"> </div></div>'), Bs = $('<button type="button"></button>'), Es = $('<span class="review-clone-chip"><span class="review-clone-chip-name"> <!></span> <button type="button" class="review-clone-chip-x">×</button></span>'), Cs = $('<div class="review-clone-chips"></div>'), Ds = $('<div class="review-upload-row stack"><div class="small-muted"> </div> <div class="small-muted"> </div> <div class="review-upload-controls"><!> <label class="btn secondary"> <input type="file" accept=".srt,text/plain" style="display:none"/></label></div></div>'), Ts = $('<div class="stack" style="gap:12px;padding:16px 0"><div> </div> <!></div>'), Fs = $('<tr><td colspan="6" class="skeleton-row"><!></td></tr>'), Ps = $('<div class="cue-source-wrap"><span> </span><span class="cue-source-text"> </span></div>'), Os = $('<div class="small-muted" style="margin-bottom:6px"> </div>'), Fr = $("<option> </option>"), Rs = $("<optgroup></optgroup>"), zs = $('<tr><td> </td><td><button type="button" class="review-timecode"> </button></td><td class="cue-source"><!></td><td><!> <textarea class="cue-textarea"></textarea></td><td class="cue-voice-cell"><select class="input cue-voice-select"><option> </option><!><!></select></td><td class="cue-status-cell"><!></td></tr>'), Is = $('<audio controls="" autoplay="" class="review-demo-audio"></audio>'), Ls = $('<div class="error-banner"> </div>'), Vs = $('<div class="screen stack" data-testid="review-screen"><!> <!> <div> </div> <!> <div class="review-layout"><div class="stack"><div class="player"><div class="player-screen"><video class="review-video" controls="" preload="metadata"></video> <div class="subtitle-overlay"> </div></div> <div class="controls"><span> </span> <div class="timeline"><div class="bar"></div></div> <span> </span> <span class="tag"> </span></div></div> <div class="card review-burn-card"><div class="card-header"><div><div class="card-title"> </div><div class="card-sub"> </div></div></div> <div class="card-body stack"><div class="small-muted"> </div> <label class="checkbox-row"><input type="checkbox"/> </label> <div class="scroll-region--palette"><div class="tone-grid"></div></div> <div class="field"><label> </label> <input class="input" type="text" placeholder="#000000"/></div> <div class="field"><label> </label> <input class="input" type="number" min="0" max="500" step="2"/> <div class="small-muted"> </div></div> <div class="field"><label> </label> <input class="input" type="number" min="0" max="120" step="1"/> <div class="small-muted"> </div></div> <div class="toolbar"><!></div></div></div></div> <div class="card"><div class="card-header"><div><div class="card-title"> </div><div class="card-sub"> </div></div></div> <div class="card-body review-editor"><div class="toolbar review-toolbar"><input class="input review-search" type="text"/> <label class="checkbox-row"><input type="checkbox"/> </label> <label class="checkbox-row"><input type="checkbox"/> </label></div> <div class="review-clone-row stack"><div class="review-clone-head"><div class="small-muted"> </div> <!></div> <!></div> <!> <div class="review-table-wrap"><table class="review-table"><thead><tr><th> </th><th> </th><th> </th><th> </th><th> </th><th> </th></tr></thead><tbody><!></tbody></table></div> <div class="sticky-bar"><div><div class="sticky-title"> </div> <div class="small-muted"> </div></div> <div class="actions"><!> <!></div></div></div></div></div> <div class="card" data-review-card="demo"><div class="card-header"><div><div class="card-title"> </div><div class="card-sub"> </div></div></div> <div class="card-body review-demo-body"><div class="review-demo-thumb"><div class="review-demo-frame"><video class="review-demo-video" preload="metadata" playsinline=""></video> <div class="review-demo-overlay"> </div></div> <div class="small-muted"> </div></div> <div class="review-demo-controls stack"><div class="toolbar"><!> <!></div> <div class="small-muted"> </div> <div class="stack review-duck-slider"><div class="review-duck-label"><strong> </strong><span class="review-duck-value"> </span></div> <input type="range" min="0" max="100" step="1" class="review-duck-range"/> <div class="small-muted"> </div></div> <!> <!></div></div></div></div>', 2), Js = $("<!> <!>", 1);
 function Ws(s, n) {
-  Ki(n, !0);
+  Qi(n, !0);
   let d = ns(n, "ctx", 7);
   const r = (a, o) => (d()?.t ?? ((_) => _))(a, o), p = () => String(d()?.jobWorkspace || ""), R = () => String(d()?.parentProjectRoot || "");
   function J() {
@@ -238,7 +238,7 @@ function Ws(s, n) {
       sampleBusy: !1
     };
   }
-  let e = Qi(d()?.reviewState || J());
+  let e = Hi(d()?.reviewState || J());
   d() && (d().reviewState = e);
   let E = Ue(""), G = Ue(0), gt = Ue(360), z = Ue(void 0), ke = null, ce = null, le = null;
   is(() => {
@@ -267,7 +267,7 @@ function Ws(s, n) {
           x,
           I,
           Z,
-          H,
+          K,
           oe,
           ee,
           ze,
@@ -285,7 +285,7 @@ function Ws(s, n) {
           w("/api/list-voices", {}).catch(() => ({ voices: [] })),
           w("/api/get-voice-overrides", { job_workspace: p() }).catch(() => ({ overrides: {} })),
           w("/api/voice-samples/list", { job_workspace: p() }).catch(() => ({ samples: [] }))
-        ]), Ie = { ...ee.style || {}, ...oe.style || {} }, Me = { ...H.settings || {}, ...Z.settings || {} }, pe = gs(_.cues || [], _.source_cues || [], _.reference_cues || [], _.source_provenance || null).map((te) => ({ ...te, _dirty: !1 }));
+        ]), Ie = { ...ee.style || {}, ...oe.style || {} }, Me = { ...K.settings || {}, ...Z.settings || {} }, pe = gs(_.cues || [], _.source_cues || [], _.reference_cues || [], _.source_provenance || null).map((te) => ({ ...te, _dirty: !1 }));
         Object.assign(e, {
           loadedJobWorkspace: p(),
           loading: !1,
@@ -345,12 +345,12 @@ function Ws(s, n) {
   const ie = B(() => !!(e.status?.voice_edited || e.status?.voice_edit_status === "voice_edited")), se = B(() => {
     const a = Math.floor(i(G) * 1e3);
     return e.cues.find((o) => o.start_ms <= a && a < o.end_ms) || null;
-  }), yt = B(() => i(se) ? He(i(se)) : ""), Ir = B(() => i(se) ? Ye() ? i(se).text || r("review.player.no_active_cue") : (i(se).text || "").trim() ? i(se).text : i(se).source_text || r("review.player.no_active_cue") : r("review.player.no_active_cue")), Lr = B(() => Dr(e.styleSettings, i(gt))), _e = B(() => e.cues.filter((a) => a._dirty).length), Ze = B(() => e.cues.filter((a) => Te(a)).length), wt = B(() => {
+  }), yt = B(() => i(se) ? Ke(i(se)) : ""), Ir = B(() => i(se) ? Ye() ? i(se).text || r("review.player.no_active_cue") : (i(se).text || "").trim() ? i(se).text : i(se).source_text || r("review.player.no_active_cue") : r("review.player.no_active_cue")), Lr = B(() => Dr(e.styleSettings, i(gt))), _e = B(() => e.cues.filter((a) => a._dirty).length), Ze = B(() => e.cues.filter((a) => Te(a)).length), wt = B(() => {
     const a = ye(e.searchQuery);
     return e.cues.filter((o) => e.changedOnly && !Te(o) || e.pendingOnly && !o._dirty && !Te(o) ? !1 : a ? ye(o.source_text).includes(a) || ye(o.text).includes(a) || ye(o.reference_text).includes(a) : !0);
   }), et = B(() => Number(i(z)?.duration) || e.sourceDurationS || 0);
   function Vr(a) {
-    return a._dirty ? { kind: "blocked", text: r("review.status.unsaved") } : He(a) === i(yt) ? { kind: "running", text: r("review.status.current") } : i(ie) ? { kind: "completed", text: r("review.status.approved") } : Te(a) ? { kind: "blocked", text: r("review.status.changed") } : { kind: "queued", text: r("review.status.pending") };
+    return a._dirty ? { kind: "blocked", text: r("review.status.unsaved") } : Ke(a) === i(yt) ? { kind: "running", text: r("review.status.current") } : i(ie) ? { kind: "completed", text: r("review.status.approved") } : Te(a) ? { kind: "blocked", text: r("review.status.changed") } : { kind: "queued", text: r("review.status.pending") };
   }
   function Jr(a) {
     i(z) && (i(z).currentTime = Math.max(0, a.start_ms / 1e3), i(z).focus());
@@ -367,19 +367,19 @@ function Ws(s, n) {
     const _ = String(o.voice_id || "");
     return _ ? String(o.provider || "") === "xtts" ? `xtts:${_}` : _ : "";
   }
-  function Hr(a, o) {
+  function Kr(a, o) {
     const _ = String(a.index), x = { ...e.voiceOverrides || {} }, I = x[_] || {};
     if (!o)
       delete x[_];
     else if (o.startsWith("xtts:"))
       x[_] = { ...I, provider: "xtts", voice_id: o.slice(5) };
     else {
-      const { provider: Z, ...H } = I;
-      x[_] = { ...H, voice_id: o };
+      const { provider: Z, ...K } = I;
+      x[_] = { ...K, voice_id: o };
     }
     e.voiceOverrides = x, e.overridesDirty = !0;
   }
-  async function Kr() {
+  async function Qr() {
     if (!e.sampleBusy) {
       e.sampleBusy = !0, W(E, "");
       try {
@@ -398,7 +398,7 @@ function Ws(s, n) {
       }
     }
   }
-  async function Qr(a) {
+  async function Hr(a) {
     if (!(e.sampleBusy || !window.confirm(r("review.sample_confirm_remove")))) {
       e.sampleBusy = !0, W(E, "");
       try {
@@ -591,18 +591,18 @@ function Ws(s, n) {
   var da = v(jt, 2);
   {
     var ca = (a) => {
-      var o = Ns(), _ = t(o), x = v(t(_)), I = t(x), Z = v(x), H = t(Z);
+      var o = Ns(), _ = t(o), x = v(t(_)), I = t(x), Z = v(x), K = t(Z);
       h(
         (oe, ee) => {
-          c(I, oe), c(H, ee);
+          c(I, oe), c(K, ee);
         },
         [() => r("review.empty_title"), () => r("review.empty_body")]
       ), g(a, o);
     }, la = B(() => !p()), _a = (a) => {
-      var o = As(), _ = t(o), x = v(t(_)), I = t(x), Z = v(x), H = t(Z);
+      var o = As(), _ = t(o), x = v(t(_)), I = t(x), Z = v(x), K = t(Z);
       h(
         (oe, ee) => {
-          c(I, oe), c(H, ee);
+          c(I, oe), c(K, ee);
         },
         [() => r("review.loading_title"), () => r("common.loading")]
       ), g(a, o);
@@ -618,7 +618,7 @@ function Ws(s, n) {
             },
             wide: !0
           });
-          var j = v(C, 2), P = t(j), O = t(P), K = v(P), $e = t(K);
+          var j = v(C, 2), P = t(j), O = t(P), Q = v(P), $e = t(Q);
           h(
             (me, be, je, Be) => {
               c(y, me), c(T, be), c(O, je), c($e, `${Be ?? ""}%`);
@@ -645,15 +645,15 @@ function Ws(s, n) {
           e.notice && l(Z);
         });
       }
-      var H = v(I, 2), oe = t(H), ee = v(H, 2);
+      var K = v(I, 2), oe = t(K), ee = v(K, 2);
       {
         var ze = (l) => {
           var u = js(), b = t(u);
           ve(b, 21, () => e.segments, he, (S, y) => {
             var N = $s(), T = t(N), D = t(T), C = v(T), j = t(C);
             h(
-              (P, O, K) => {
-                Ce(N, 1, `segment ${P ?? ""}`), c(D, O), c(j, K);
+              (P, O, Q) => {
+                Ce(N, 1, `segment ${P ?? ""}`), c(D, O), c(j, Q);
               },
               [
                 () => ks(i(y)),
@@ -703,13 +703,13 @@ function Ws(s, n) {
           $$slots: { default: !0 }
         });
       }
-      var za = v(Ae, 2), Ut = t(za), Ia = t(Ut), Gt = t(Ia), La = t(Gt), Va = v(Gt), Ja = t(Va), Wa = v(Ut, 2), Ht = t(Wa), it = t(Ht), Kt = v(it, 2), Qt = t(Kt), Ua = v(Qt, 1, !0), Ga = v(Kt, 2), qt = t(Ga), Ha = v(qt, 1, !0), Xt = v(Ht, 2), Yt = t(Xt), Zt = t(Yt), Ka = t(Zt), Qa = v(Zt, 2);
-      de(Qa, {
+      var za = v(Ae, 2), Ut = t(za), Ia = t(Ut), Gt = t(Ia), La = t(Gt), Va = v(Gt), Ja = t(Va), Wa = v(Ut, 2), Kt = t(Wa), it = t(Kt), Qt = v(it, 2), Ht = t(Qt), Ua = v(Ht, 1, !0), Ga = v(Qt, 2), qt = t(Ga), Ka = v(qt, 1, !0), Xt = v(Kt, 2), Yt = t(Xt), Zt = t(Yt), Qa = t(Zt), Ha = v(Zt, 2);
+      de(Ha, {
         "data-testid": "review-upload-sample",
         get disabled() {
           return e.sampleBusy;
         },
-        onclick: Kr,
+        onclick: Qr,
         children: (l, u) => {
           var b = q();
           h((f) => c(b, f), [
@@ -742,7 +742,7 @@ function Ws(s, n) {
                 () => r("review.btn.remove_sample"),
                 () => r("review.btn.remove_sample")
               ]
-            ), V("click", D, () => Qr(i(f).id)), g(b, m);
+            ), V("click", D, () => Hr(i(f).id)), g(b, m);
           }), g(l, u);
         };
         F(qa, (l) => {
@@ -757,7 +757,7 @@ function Ws(s, n) {
             onclick: ta,
             children: (j, P) => {
               var O = q();
-              h((K) => c(O, K), [() => r("review.btn.download_source_srt")]), g(j, O);
+              h((Q) => c(O, Q), [() => r("review.btn.download_source_srt")]), g(j, O);
             },
             $$slots: { default: !0 }
           });
@@ -789,7 +789,7 @@ function Ws(s, n) {
                 onclick: () => d().navigate("settings"),
                 children: (j, P) => {
                   var O = q();
-                  h((K) => c(O, K), [() => r("review.goto_settings")]), g(j, O);
+                  h((Q) => c(O, Q), [() => r("review.goto_settings")]), g(j, O);
                 },
                 $$slots: { default: !0 }
               }), h((j) => c(D, j), [() => r("review.empty_no_cues")]), g(y, N);
@@ -804,15 +804,15 @@ function Ws(s, n) {
           g(l, u);
         }, li = (l) => {
           var u = Mr(), b = ut(u);
-          ve(b, 17, () => i(wt), (f) => He(f), (f, m) => {
+          ve(b, 17, () => i(wt), (f) => Ke(f), (f, m) => {
             const S = B(() => Vr(i(m)));
             var y = zs(), N = t(y), T = t(N), D = v(N), C = t(D), j = t(C), P = v(D), O = t(P);
             {
-              var K = (k) => {
-                var A = Ps(), M = t(A), Q = t(M), L = v(M), ne = t(L);
+              var Q = (k) => {
+                var A = Ps(), M = t(A), H = t(M), L = v(M), ne = t(L);
                 h(
                   (X) => {
-                    Ce(M, 1, `provenance-badge provenance-${i(m).provenance_source ?? ""}`), U(M, "title", X), c(Q, ps[i(m).provenance_source] || "?"), c(ne, i(m).source_text || "—");
+                    Ce(M, 1, `provenance-badge provenance-${i(m).provenance_source ?? ""}`), U(M, "title", X), c(H, ps[i(m).provenance_source] || "?"), c(ne, i(m).source_text || "—");
                   },
                   [() => r(`review.provenance.${i(m).provenance_source}`)]
                 ), g(k, A);
@@ -821,7 +821,7 @@ function Ws(s, n) {
                 h(() => c(A, i(m).source_text || "—")), g(k, A);
               };
               F(O, (k) => {
-                i(m).provenance_source ? k(K) : k($e, -1);
+                i(m).provenance_source ? k(Q) : k($e, -1);
               });
             }
             var me = v(P), be = t(me);
@@ -840,10 +840,10 @@ function Ws(s, n) {
             {
               var nt = (k) => {
                 var A = Rs();
-                ve(A, 21, () => e.voiceSamples, he, (M, Q) => {
+                ve(A, 21, () => e.voiceSamples, he, (M, H) => {
                   var L = Fr(), ne = t(L), X = {};
                   h(() => {
-                    c(ne, i(Q).id), X !== (X = `xtts:${i(Q).path}`) && (L.value = L.__value = `xtts:${i(Q).path}`);
+                    c(ne, i(H).id), X !== (X = `xtts:${i(H).path}`) && (L.value = L.__value = `xtts:${i(H).path}`);
                   }), g(M, L);
                 }), h((M) => U(A, "label", M), [() => r("review.cue_voice_clone_group")]), g(k, A);
               };
@@ -853,9 +853,9 @@ function Ws(s, n) {
             }
             var vt = v(Je);
             ve(vt, 17, () => e.voiceCatalog, he, (k, A) => {
-              var M = Fr(), Q = t(M), L = {};
+              var M = Fr(), H = t(M), L = {};
               h(() => {
-                c(Q, i(A).short_name || i(A).label || i(A).voice_id), L !== (L = i(A).voice_id) && (M.value = (M.__value = i(A).voice_id) ?? "");
+                c(H, i(A).short_name || i(A).label || i(A).voice_id), L !== (L = i(A).voice_id) && (M.value = (M.__value = i(A).voice_id) ?? "");
               }), g(k, M);
             });
             var We;
@@ -871,19 +871,19 @@ function Ws(s, n) {
               },
               $$slots: { default: !0 }
             }), h(
-              (k, A, M, Q, L, ne, X) => {
-                Ce(y, 1, `cue-row ${k ?? ""} ${i(m)._dirty ? "dirty" : ""} ${A ?? ""} ${i(m).provenance_needs_review ? "needs-review" : ""}`), c(T, i(m).index), c(j, `${M ?? ""} → ${Q ?? ""}`), U(ge, "rows", L), De(ge, i(m).text), c(ot, ne), We !== (We = X) && (re.value = (re.__value = X) ?? "", as(re, X));
+              (k, A, M, H, L, ne, X) => {
+                Ce(y, 1, `cue-row ${k ?? ""} ${i(m)._dirty ? "dirty" : ""} ${A ?? ""} ${i(m).provenance_needs_review ? "needs-review" : ""}`), c(T, i(m).index), c(j, `${M ?? ""} → ${H ?? ""}`), U(ge, "rows", L), De(ge, i(m).text), c(ot, ne), We !== (We = X) && (re.value = (re.__value = X) ?? "", as(re, X));
               },
               [
                 () => Te(i(m)) ? "changed" : "",
-                () => He(i(m)) === i(yt) ? "active" : "",
+                () => Ke(i(m)) === i(yt) ? "active" : "",
                 () => Er(i(m).start_ms),
                 () => Er(i(m).end_ms),
                 () => Math.max(2, Math.min(5, fs(i(m).text))),
                 () => r("review.cue_voice_shared"),
                 () => Gr(i(m))
               ]
-            ), V("click", C, () => Jr(i(m))), V("input", ge, (k) => Ur(i(m), k.target.value)), V("keydown", ge, qr), V("change", re, (k) => Hr(i(m), k.currentTarget.value)), g(f, y);
+            ), V("click", C, () => Jr(i(m))), V("input", ge, (k) => Ur(i(m), k.target.value)), V("keydown", ge, qr), V("change", re, (k) => Kr(i(m), k.currentTarget.value)), g(f, y);
           }), g(l, u);
         };
         F(di, (l) => {
@@ -973,15 +973,15 @@ function Ws(s, n) {
         });
       }
       h(
-        (l, u, b, f, m, S, y, N, T, D, C, j, P, O, K, $e, me, be, je, Be, ge, Ve, re, fe, ot, Je, nt, vt, We, dt, ct, k, A, M, Q, L, ne, X, zi, Ii, Li, Vi) => {
-          Ce(H, 1, `review-banner ${i(ie) ? "approved" : ""}`), c(oe, l), U(pe, "src", u), Ge(te, i(Lr)), c(pa, i(Ir)), c(ba, b), Ge(ga, f), c(fa, m), c(ya, S), c(ka, y), c(Na, N), c(Ma, T), Yi(tt, i(Mt)), c($a, ` ${D ?? ""}`), c(Ba, C), De(It, j), c(Ea, P), De(rt, O), c(Da, K), c(Ta, $e), De(at, me), c(Pa, be), c(La, je), c(Ja, Be), U(it, "placeholder", ge), c(Ua, Ve), c(Ha, re), c(Ka, fe), c(ti, ot), c(ri, Je), c(ai, nt), c(ii, vt), c(si, We), c(ni, dt), c(ui, ct), c(mi, k), c(yi, A), c(xi, M), U(st, "src", Q), Ge(mr, L), c(Si, ne), c(Ai, X), c(Bi, zi), c(Ei, Ii), c(Di, Li), De(Le, i(At)), Le.disabled = !i(Nt), c(Fi, Vi);
+        (l, u, b, f, m, S, y, N, T, D, C, j, P, O, Q, $e, me, be, je, Be, ge, Ve, re, fe, ot, Je, nt, vt, We, dt, ct, k, A, M, H, L, ne, X, zi, Ii, Li, Vi) => {
+          Ce(K, 1, `review-banner ${i(ie) ? "approved" : ""}`), c(oe, l), U(pe, "src", u), Ge(te, i(Lr)), c(pa, i(Ir)), c(ba, b), Ge(ga, f), c(fa, m), c(ya, S), c(ka, y), c(Na, N), c(Ma, T), Yi(tt, i(Mt)), c($a, ` ${D ?? ""}`), c(Ba, C), De(It, j), c(Ea, P), De(rt, O), c(Da, Q), c(Ta, $e), De(at, me), c(Pa, be), c(La, je), c(Ja, Be), U(it, "placeholder", ge), c(Ua, Ve), c(Ka, re), c(Qa, fe), c(ti, ot), c(ri, Je), c(ai, nt), c(ii, vt), c(si, We), c(ni, dt), c(ui, ct), c(mi, k), c(yi, A), c(xi, M), U(st, "src", H), Ge(mr, L), c(Si, ne), c(Ai, X), c(Bi, zi), c(Ei, Ii), c(Di, Li), De(Le, i(At)), Le.disabled = !i(Nt), c(Fi, Vi);
         },
         [
           () => i(ie) ? r("review.banner.approved") : r("review.banner.edit_gate"),
           () => Oe("input/source.mp4"),
-          () => Ke(i(G)),
+          () => Qe(i(G)),
           () => `width:${i(et) > 0 ? Math.max(0, Math.min(100, i(G) / i(et) * 100)) : 0}%`,
-          () => Ke(i(et)),
+          () => Qe(i(et)),
           () => r("review.player.subtitle_on"),
           () => r("review.burn_card_title"),
           () => r("review.burn_card_sub"),
@@ -1036,7 +1036,7 @@ function Ws(s, n) {
       }), V("change", at, (l) => {
         let u = parseInt(l.target.value, 10);
         Number.isFinite(u) || (u = 0), u = Math.max(0, Math.min(120, u)), Ne({ font_size: u >= 10 ? u : void 0 });
-      }), ss(it, () => e.searchQuery, (l) => e.searchQuery = l), $r(Qt, () => e.changedOnly, (l) => e.changedOnly = l), $r(qt, () => e.pendingOnly, (l) => e.pendingOnly = l), V("input", Le, (l) => sa(Number(l.target.value))), g(a, o);
+      }), ss(it, () => e.searchQuery, (l) => e.searchQuery = l), $r(Ht, () => e.changedOnly, (l) => e.changedOnly = l), $r(qt, () => e.pendingOnly, (l) => e.pendingOnly = l), V("input", Le, (l) => sa(Number(l.target.value))), g(a, o);
     };
     F(da, (a) => {
       i(la) ? a(ca) : e.loading ? a(_a, 1) : a(ua, -1);
@@ -1044,7 +1044,7 @@ function Ws(s, n) {
   }
   g(s, $t), Xi();
 }
-Hi(["click", "change", "input", "keydown"]);
+Ki(["click", "change", "input", "keydown"]);
 const zr = cs(Ws), ro = zr.mount, ao = zr.unmount;
 export {
   ro as mount,

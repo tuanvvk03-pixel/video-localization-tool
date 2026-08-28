@@ -1,0 +1,265 @@
+# 17 — Multi-scene ad reels (Phase I)
+
+Mass-produces the other shape of app ad: a presenter delivers a hook, the picture
+cuts away to a screen recording of the app, comes back to the presenter, cuts to
+the store install, and ends on a fixed branded outro.
+
+This is a different tool from [16 — batch composite](16_batch_composite.md), not
+a mode of it. That one **stacks** assets in one frame — background, presenter and
+logo all visible at once. This one **cuts between** them over time. Nothing about
+the layout is shared; what is shared is the batch machinery, the stall watchdog
+and the encoder benchmark.
+
+## What the reference ads actually are
+
+Measured on 35 finished ads (`D:\UA\Spy ADS\SB252\v5280`), because the structure
+that matters is not the one you see first.
+
+The obvious reading is "five scenes stuck together". It is wrong, and building it
+that way produces a video that stutters every time it returns to the presenter.
+
+| Measurement | Result |
+|---|---|
+| Silences longer than 0.35s in a 23.5s ad | **exactly one** — the first 0.45s |
+| Per-shot audio level (presenter / app / store) | flat at −11 to −13 dB |
+| Outro length across 7 ads | 4.7–5.3s, always |
+| Last 3.5s of audio, three different languages | superimposable RMS decay |
+
+One narration track runs unbroken underneath everything. The cutaways are
+**B-roll over a continuous take**, so when the picture comes back the presenter
+has kept talking. And the outro carries its own music — the narration has already
+finished by then.
+
+Two rules follow, and the whole design rests on them:
+
+* **The presenter and the narration share one clock.** A presenter shot covering
+  output time 8.0–11.0s shows presenter footage from 8.0–11.0s. It is never
+  rewound to fill the gap.
+* **Total length = narration + outro.**
+
+## The lip-sync argument for cutting away
+
+In the reference ads the person on camera *is* the narrator, so their mouth
+matches by construction. Here the presenter is an AI clip and the narration is a
+separate file — measured on the real assets, a 17.2s presenter clip against a
+23.8s narration. They cannot match.
+
+That makes the cutaways more than styling: they are what hides the mismatch. It
+is the reason `max_presenter_sec` defaults to 4.0s rather than something longer,
+and why cutting away often is the right call even when the footage would carry.
+
+## Where the cuts land
+
+`reel_timeline.plan_timeline` is pure — given a body length, a list of pause
+times and the clip durations, it returns the schedule. No ffmpeg, no media, so
+it is tested directly.
+
+```
+P   B   P   B   P   [store]   [outro]
+```
+
+1. The store shot is reserved at the end of the body — it is the payoff.
+2. The cutaway count is chosen, not fixed: the number whose natural shot lengths
+   need the least stretching wins. A 12s narration and a 45s one should not both
+   get three cutaways.
+3. Ideal boundaries are laid out, the hook taking its length off the top rather
+   than shrinking with everything else.
+4. Each boundary gets random slack (`cut_jitter_sec`), then snaps to the nearest
+   pause in the narration within `snap_window_sec`.
+5. Minimum shot lengths are enforced.
+
+### Pause detection uses a relative threshold
+
+`detect_pauses` reads each track's own mean level and sets `silencedetect` to
+mean + 3 dB. Not a fixed number, and the reason is measured:
+
+| Track | mean | pauses at a fixed −30 dB | pauses at mean+3 dB |
+|---|---|---|---|
+| `Arabic.mp3` | −25.3 dB | 18 | 18 |
+| `bengali.mp3` | −25.0 dB | 10 | 26 |
+| `turkey.mp3` | −20.6 dB | 1 | 20 |
+| `indo.MP3` | −21.3 dB | **0** | 7 |
+
+`indo.MP3` is mastered hot enough that its quietest moment never dips under an
+absolute −30 dB floor. A fixed threshold silently degrades to even spacing on
+exactly the tracks that need help most.
+
+Cuts land on the *midpoint* of a silence, not its start — a cut at the start
+still clips the tail of the preceding word on some tracks.
+
+### Each output is cut differently
+
+The seed comes from the output's path (crc32, not `hash()` — that is salted per
+process and would re-cut every video on restart). So a run of fifty is fifty
+differently-timed edits rather than one rhythm with the face swapped, which
+matters when the whole point is testing creatives. Deleting one video and
+re-rendering gives back the same cut.
+
+Set `--cut-jitter-sec 0` to make every video cut identically.
+
+## Two ffmpeg traps, both measured
+
+### Seeking into a looped input is broken
+
+`-stream_loop -1 -ss X -t D` returns the wrong footage *and* the wrong frame
+count. On a 5s ruler clip built from one solid colour per second:
+
+| | expected | got |
+|---|---|---|
+| `-ss 0 -t 2` | R×10 G×10 | R×10 G×10 ✓ |
+| `-ss 3 -t 2` | Y×10 W×10 | Y×10 W×10 **B×2** — 22 frames |
+| `-ss 4 -t 3` | W R G | W×10 **B×2** Y×10 W×10 |
+| `-ss 12.5 -t 1.5` | B×5 Y×10 | **W×5** G×2 B×10 |
+
+Two constructions are exact, and `reel_compose` picks between them per shot:
+
+* the shot fits inside the clip → `-ss <offset> -t <len>`, no looping;
+* the shot runs off the end → `-stream_loop -1` with the range taken by the
+  `trim` filter, which wraps correctly.
+
+### One input must never feed both a video and an audio branch
+
+Taking the outro's picture and its audio from the same input **deadlocked 3 of 6
+identical renders**, always at the same frame (25.5s of a 28.5s video), with
+ffmpeg spinning and the output file frozen. The two branches are wanted 24
+seconds apart — the picture only at the end of the xfade chain, the audio as soon
+as `amix` starts pulling — so when one branch's queue fills, the demuxer blocks
+and starves the other.
+
+Opening the file a second time gives each branch its own demuxer: **16 of 16 runs
+completed** after the change. It costs one file handle.
+`test_no_input_feeds_both_a_video_and_an_audio_branch` guards it.
+
+### xfade eats the overlap
+
+Chaining N shots with transition duration D loses (N−1)·D from the total, which
+would leave the picture about a second short of the narration on a six-cut ad.
+Every shot after the first therefore carries D extra frames at its head
+(`Segment.material`) and its source offset is pulled back by D, so the content
+still lands where the schedule says.
+
+The same arithmetic is why the store shot and the outro are capped at
+`clip − D`: asking for a clip's full length makes it wrap, and the first real
+render ended with the install completing and then jumping back to the *Install*
+button for the last quarter second.
+
+## Everything except a starting point is optional
+
+| Left out | What happens |
+|---|---|
+| narration | the presenter's own audio carries it, and their clip length sets the duration |
+| presenter | the recordings carry the whole body |
+| screen recordings | one continuous presenter shot |
+| store capture | dropped; also dropped automatically when the narration is too short to show it properly |
+| outro | the video stops when the narration does |
+| music | not mixed |
+
+A presenter clip **or** a screen recording is the one hard requirement.
+
+## Quality settings worth knowing
+
+**`broll_zoom` (default 1.06)** — a slow push-in so a static app screen does not
+look frozen. The input is first fitted to `w·zoom × h·zoom`, so zoompan's
+tightest crop is exactly the output size and its widest is a downscale: against
+1440×2560 sources and a 1080×1920 output it never upscales, and costs no
+sharpness at all.
+
+**Frame size (default 1080×1920)** — the reference masters are 720×1280, which
+throws away resolution the 1440×2560 recordings already have.
+
+**Several screen recordings beat one.** Cutaways rotate through the pool. With a
+single 5s recording and three ~3s cutaways there is not enough distinct footage:
+the planner takes the clip's tail when a shot will not fit rather than restarting
+at zero every time, but that is damage control, not a substitute.
+
+## CLI
+
+```bash
+python -m engine.run_reel_stage \
+    --presenters ./AI \
+    --voices     ./Sound \
+    --broll      ./DL/Show \
+    --store      ./DL/Store/install.mp4 \
+    --outro      ./outro.mp4 \
+    --out-dir    ./output \
+    --output-size 1080x1920 \
+    --group-by voice \
+    --video-encoder h264_qsv --max-workers 2
+```
+
+`--dry-run` prints the planned filenames without rendering. Existing outputs are
+skipped unless `--overwrite`, and resume is safe: only files carrying an MP4
+`moov` atom count as finished, so a batch killed mid-encode re-renders its
+truncated files rather than accepting them.
+
+`--timeout-per-video 0` (the default) scales the ceiling to the work —
+`max(180s, 20 × finished length)`. Failed renders retry twice, and the partial
+file is deleted first.
+
+## HTTP API
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/reel/defaults` | Settings schema, transitions, accepted extensions |
+| `POST /api/reel/plan` | Dry run — how many videos, under what names |
+| `POST /api/reel/preview` | The actual cut schedule for one of them |
+| `POST /api/reel/start` | Queue the batch; returns a job id |
+| `POST /api/reel/progress` | Per-video progress (`out_dir` keys the batch) |
+| `POST /api/reel/cancel` | Stop; in-flight renders finish, queued ones drop |
+
+A batch is keyed by its output directory, so two runs writing to the same folder
+are mutually exclusive.
+
+`/preview` exists so the screen can draw the real schedule. It runs the actual
+planner rather than re-deriving it in TypeScript — a second copy would drift from
+the Python one the first time either changed, and the schedule *is* the product
+here.
+
+Encoder benchmarking is deliberately not duplicated: `/api/composite/machine` and
+`/api/composite/benchmark/*` measure the same encoders on the same hardware.
+
+## UI
+
+Top-bar mode **"Video quảng cáo"** → `frontend/src/screens/reel/Reel.svelte`.
+
+The composite screen's centrepiece is a 9:16 frame because the decision there is
+spatial. Here it is temporal, so the centrepiece is the timeline: a colour-coded
+bar showing every shot, its length, and a ♪ on each cut that landed on a pause.
+
+## Measured performance
+
+i7-13620H, 1080×1920, a 28.5s output with 9 shots:
+
+| Configuration | Time |
+|---|---|
+| libx264, push-in + transitions | 19.1s |
+| libx264, no push-in | 20.9s |
+| libx264, hard cuts | 18.7s |
+| libx264, neither | 17.9s |
+| **h264_qsv, push-in + transitions** | **10.1s** |
+| h264_qsv, no push-in | 8.4s |
+
+With libx264 the encoder is the bottleneck and the filters are free — turning off
+the push-in and the transitions saves nothing worth having. QSV roughly halves
+it, and there the push-in costs about 1.7s.
+
+## Testing
+
+- `engine/tests/test_phase32_reel.py` — 60 tests. Pure: the timeline is planned
+  from numbers and the ffmpeg command is asserted as a string, so it needs
+  neither ffmpeg nor media.
+
+```bash
+python -m unittest engine.tests.test_phase32_reel
+```
+
+## Known limits
+
+- The cutaway pattern always starts on the presenter and always ends on the store
+  shot. There is no way to script a different order.
+- Transitions come from ffmpeg's `xfade` set. The reference ads use CapCut's
+  animated overlays (a paint wipe, a light leak); those are assets, not filters,
+  and are not supported.
+- Zooms are centred. There is no pan, and no way to point the push-in at a
+  particular part of the screen recording.
+- One narration per video. Stitching several together is not implemented.

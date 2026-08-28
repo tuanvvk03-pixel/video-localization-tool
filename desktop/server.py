@@ -99,6 +99,12 @@ from desktop.server_project import (  # noqa: E402
 from engine.runtime_app_settings import (  # noqa: E402
     resolve_openai_translation_model,
 )
+from desktop.server_reel import (  # noqa: E402
+    handle_reel_defaults,
+    handle_reel_plan,
+    handle_reel_preview,
+    make_reel_handlers,
+)
 from desktop.server_composite import (  # noqa: E402
     handle_composite_defaults,
     handle_composite_machine,
@@ -1887,6 +1893,12 @@ def handle_cancel_job(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     handle_composite_benchmark_cancel,
 ) = make_start_handler(JOB_MANAGER, JobBusyError)
 
+(
+    handle_reel_start,
+    handle_reel_progress,
+    handle_reel_cancel,
+) = make_reel_handlers(JOB_MANAGER, JobBusyError)
+
 
 ROUTES: dict[str, Callable[[dict[str, Any]], tuple[int, dict[str, Any]]]] = {
     "/api/ping": handle_ping,
@@ -1978,6 +1990,12 @@ ROUTES: dict[str, Callable[[dict[str, Any]], tuple[int, dict[str, Any]]]] = {
     "/api/composite/start": handle_composite_start,
     "/api/composite/progress": handle_composite_progress,
     "/api/composite/cancel": handle_composite_cancel,
+    "/api/reel/defaults": handle_reel_defaults,
+    "/api/reel/plan": handle_reel_plan,
+    "/api/reel/preview": handle_reel_preview,
+    "/api/reel/start": handle_reel_start,
+    "/api/reel/progress": handle_reel_progress,
+    "/api/reel/cancel": handle_reel_cancel,
     "/api/presets/list": handle_presets_list,
     "/api/presets/save": handle_presets_save,
     "/api/presets/apply": handle_presets_apply,

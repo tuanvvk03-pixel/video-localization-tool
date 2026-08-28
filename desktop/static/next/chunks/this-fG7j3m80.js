@@ -1,4 +1,4 @@
-import { Y as u, H as h, Z as o, W as S, J as T, _ as Y, $ as b } from "./api-BHDh8h_x.js";
+import { Y as u, T, Z as h, W as o, H as S, _ as Y, $ as b } from "./api-CTiLmKWV.js";
 function n(r, s) {
   return r === s || r?.[b] === s;
 }
@@ -8,12 +8,12 @@ function v(r = {}, s, i, e) {
     u.r
   ), d = (
     /** @type {Effect} */
-    T
+    S
   );
-  return h(() => {
+  return T(() => {
     var f, a;
-    return o(() => {
-      f = a, a = [], S(() => {
+    return h(() => {
+      f = a, a = [], o(() => {
         n(i(...a), r) || (s(r, ...a), f && n(i(...f), r) && s(null, ...f));
       });
     }), () => {
@@ -32,4 +32,4 @@ function v(r = {}, s, i, e) {
 export {
   v as b
 };
-//# sourceMappingURL=this-oqjR0pGB.js.map
+//# sourceMappingURL=this-fG7j3m80.js.map

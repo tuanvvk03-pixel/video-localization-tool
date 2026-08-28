@@ -1,0 +1,466 @@
+"""Phase I — multi-scene ad reel generator.
+
+Pure tests: the timeline is planned from numbers, and the ffmpeg command is
+asserted as a string, so none of this needs ffmpeg or a single frame of media.
+The batch planner is exercised against touch-files.
+"""
+from __future__ import annotations
+
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from engine.reel_batch import ReelBatchError, _seed_for, plan_reel_batch
+from engine.reel_compose import build_reel_command
+from engine.reel_settings import ReelSettingsError, normalize_reel_settings
+from engine.reel_timeline import (
+    OUTRO,
+    PRESENTER,
+    STORE,
+    ReelTimelineError,
+    Timeline,
+    broll_key,
+    plan_timeline,
+    validate_timeline,
+)
+
+BODY = 23.771
+OUTRO_DUR = 5.0
+SHOW_DUR = 5.015
+STORE_DUR = 2.949
+PRESENTER_DUR = 17.206
+PAUSES = [0.31, 0.77, 1.35, 2.27, 3.39, 5.29, 9.27, 10.14, 13.2, 15.9, 18.4, 20.1]
+
+
+def make_timeline(**over):
+    cfg = normalize_reel_settings(over.pop("settings", {}))
+    kw = dict(
+        body_sec=BODY,
+        presenter_dur=PRESENTER_DUR,
+        broll=[(broll_key(0), SHOW_DUR)],
+        store=(STORE, STORE_DUR),
+        outro_sec=OUTRO_DUR,
+        pauses=PAUSES,
+        settings=cfg,
+        seed=11,
+    )
+    kw.update(over)
+    return plan_timeline(**kw), cfg
+
+
+class TestReelSettings(unittest.TestCase):
+    def test_defaults_are_complete(self):
+        cfg = normalize_reel_settings({})
+        for key in ("output_width", "output_height", "output_fps", "hook_sec",
+                    "transition", "transition_sec", "broll_zoom", "group_by",
+                    "video_encoder", "pause_offset_db", "snap_window_sec"):
+            self.assertIn(key, cfg)
+        self.assertEqual((cfg["output_width"], cfg["output_height"]), (1080, 1920))
+
+    def test_odd_frame_size_is_rounded_up(self):
+        cfg = normalize_reel_settings({"output_width": 1081, "output_height": 1921})
+        self.assertEqual((cfg["output_width"], cfg["output_height"]), (1082, 1922))
+
+    def test_cut_and_zero_duration_are_the_same_thing(self):
+        self.assertEqual(normalize_reel_settings({"transition": "cut"})["transition_sec"], 0.0)
+        self.assertEqual(normalize_reel_settings({"transition_sec": 0})["transition"], "cut")
+
+    def test_rejects_out_of_range(self):
+        for bad in ({"broll_zoom": 3.0}, {"transition": "explode"},
+                    {"group_by": "nope"}, {"video_encoder": "h265"},
+                    {"transition_sec": 99}):
+            with self.assertRaises(ReelSettingsError):
+                normalize_reel_settings(bad)
+
+    def test_rejects_inverted_bracket(self):
+        with self.assertRaises(ReelSettingsError):
+            normalize_reel_settings({"min_presenter_sec": 5.0, "max_presenter_sec": 2.0})
+
+
+class TestTimelineShape(unittest.TestCase):
+    def test_total_is_narration_plus_outro(self):
+        tl, cfg = make_timeline()
+        validate_timeline(tl)
+        # The outro gives up one transition to the overlap, and that is the only
+        # place the total may differ from body + clip length.
+        self.assertAlmostEqual(
+            tl.total_sec, BODY + OUTRO_DUR - cfg["transition_sec"], places=3
+        )
+
+    def test_segments_tile_with_no_gaps(self):
+        tl, _ = make_timeline()
+        cursor = 0.0
+        for seg in tl.segments:
+            self.assertAlmostEqual(seg.start, cursor, places=6)
+            cursor += seg.visible
+
+    def test_starts_on_presenter_and_ends_on_outro(self):
+        tl, _ = make_timeline()
+        self.assertEqual(tl.segments[0].role, "presenter")
+        self.assertEqual(tl.segments[-1].role, "outro")
+        self.assertEqual(tl.segments[-2].role, "store")
+
+    def test_first_segment_has_no_transition(self):
+        tl, _ = make_timeline()
+        self.assertEqual(tl.segments[0].transition, "cut")
+        self.assertEqual(tl.segments[0].material, tl.segments[0].visible)
+
+    def test_roles_alternate(self):
+        tl, _ = make_timeline()
+        body = [s.role for s in tl.segments if s.role in ("presenter", "broll")]
+        for a, b in zip(body, body[1:]):
+            self.assertNotEqual(a, b, f"two {a} shots in a row: {body}")
+
+    def test_hook_is_not_squeezed(self):
+        tl, cfg = make_timeline(settings={"cut_jitter_sec": 0, "snap_window_sec": 0})
+        self.assertGreaterEqual(tl.segments[0].visible, cfg["hook_sec"] - 1e-6)
+
+
+class TestPresenterClock(unittest.TestCase):
+    """The point of the whole design: the presenter never rewinds."""
+
+    def test_presenter_source_time_equals_body_time(self):
+        tl, cfg = make_timeline()
+        D = cfg["transition_sec"]
+        for seg in tl.segments:
+            if seg.role != "presenter":
+                continue
+            expected = seg.start if seg.material == seg.visible else seg.start - D
+            self.assertAlmostEqual(seg.source_start, max(0.0, expected), places=6)
+
+    def test_presenter_offsets_only_move_forward(self):
+        tl, _ = make_timeline()
+        offsets = [s.source_start for s in tl.segments if s.role == "presenter"]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertGreater(len(offsets), 1)
+
+    def test_every_shot_but_the_first_carries_the_overlap(self):
+        tl, cfg = make_timeline()
+        for seg in tl.segments[1:]:
+            self.assertAlmostEqual(
+                seg.material, seg.visible + cfg["transition_sec"], places=6
+            )
+
+
+class TestSourceBounds(unittest.TestCase):
+    """No shot may read past the end of its clip, or it wraps mid-shot."""
+
+    def test_store_shot_does_not_wrap(self):
+        tl, _ = make_timeline()
+        store = next(s for s in tl.segments if s.role == "store")
+        self.assertLessEqual(store.source_end, STORE_DUR + 1e-6)
+
+    def test_outro_does_not_wrap(self):
+        # It is the last thing the viewer sees; wrapping showed the outro's
+        # opening frames again for the final quarter second.
+        tl, _ = make_timeline()
+        outro = next(s for s in tl.segments if s.role == "outro")
+        self.assertLessEqual(outro.source_end, OUTRO_DUR + 1e-6)
+
+    def test_broll_shots_stay_inside_the_recording(self):
+        tl, _ = make_timeline()
+        for seg in tl.segments:
+            if seg.role == "broll":
+                self.assertLessEqual(seg.source_end, SHOW_DUR + 1e-6, seg)
+
+    def test_broll_reuses_different_parts_of_a_short_clip(self):
+        tl, _ = make_timeline()
+        offsets = {round(s.source_start, 2) for s in tl.segments if s.role == "broll"}
+        self.assertGreater(len(offsets), 1, "every cutaway showed the same footage")
+
+    def test_a_clip_shorter_than_the_shot_is_reported(self):
+        tl, _ = make_timeline(broll=[(broll_key(0), 1.0)])
+        self.assertTrue(any("loops within the shot" in n for n in tl.notes))
+
+
+class TestCutPlacement(unittest.TestCase):
+    def test_cuts_land_on_pauses(self):
+        tl, _ = make_timeline(settings={"cut_jitter_sec": 0.0})
+        self.assertGreater(tl.pauses_used, 0)
+        for seg in tl.segments:
+            if seg.snapped:
+                self.assertTrue(
+                    any(abs(seg.start - p) < 1e-6 for p in PAUSES),
+                    f"{seg.role} at {seg.start} claims a pause it did not land on",
+                )
+
+    def test_no_pauses_still_produces_a_valid_timeline(self):
+        tl, _ = make_timeline(pauses=[])
+        validate_timeline(tl)
+        self.assertEqual(tl.pauses_used, 0)
+
+    def test_snapping_off_ignores_pauses(self):
+        tl, _ = make_timeline(settings={"snap_window_sec": 0.0, "cut_jitter_sec": 0.0})
+        self.assertEqual(tl.pauses_used, 0)
+
+    def test_same_seed_gives_the_same_cut(self):
+        a, _ = make_timeline(seed=5)
+        b, _ = make_timeline(seed=5)
+        self.assertEqual([s.start for s in a.segments], [s.start for s in b.segments])
+
+    def test_different_seeds_give_different_cuts(self):
+        starts = {
+            tuple(round(s.start, 3) for s in make_timeline(seed=n)[0].segments)
+            for n in range(8)
+        }
+        self.assertGreater(len(starts), 1, "a batch would be fifty identical edits")
+
+    def test_jitter_off_is_reproducible_across_seeds(self):
+        a, _ = make_timeline(seed=1, settings={"cut_jitter_sec": 0.0})
+        b, _ = make_timeline(seed=99, settings={"cut_jitter_sec": 0.0})
+        self.assertEqual([s.start for s in a.segments], [s.start for s in b.segments])
+
+
+class TestTimelineAdapts(unittest.TestCase):
+    def test_longer_narration_gets_more_cutaways(self):
+        short, _ = make_timeline(body_sec=12.0)
+        long, _ = make_timeline(body_sec=45.0)
+        self.assertGreater(len(long.segments), len(short.segments))
+
+    def test_no_broll_leaves_the_presenter_alone(self):
+        tl, _ = make_timeline(broll=[], store=None)
+        validate_timeline(tl)
+        self.assertEqual([s.role for s in tl.segments], ["presenter", "outro"])
+
+    def test_no_presenter_still_works(self):
+        tl, _ = make_timeline(presenter_dur=None)
+        validate_timeline(tl)
+        self.assertNotIn("presenter", [s.role for s in tl.segments])
+
+    def test_no_outro_stops_at_the_narration(self):
+        tl, _ = make_timeline(outro_sec=0.0)
+        validate_timeline(tl)
+        self.assertAlmostEqual(tl.total_sec, BODY, places=3)
+        self.assertNotIn("outro", [s.role for s in tl.segments])
+
+    def test_narration_too_short_for_a_store_shot_drops_it(self):
+        tl, _ = make_timeline(body_sec=4.0)
+        validate_timeline(tl)
+        self.assertNotIn("store", [s.role for s in tl.segments])
+        self.assertTrue(any("store" in n for n in tl.notes))
+
+    def test_needs_something_to_cut(self):
+        with self.assertRaises(ReelTimelineError):
+            make_timeline(presenter_dur=None, broll=[], store=None)
+
+    def test_rejects_a_zero_length_narration(self):
+        with self.assertRaises(ReelTimelineError):
+            make_timeline(body_sec=0.0)
+
+
+class TestValidateTimeline(unittest.TestCase):
+    def test_catches_a_gap(self):
+        tl, _ = make_timeline()
+        from dataclasses import replace
+        tl.segments[2] = replace(tl.segments[2], start=tl.segments[2].start + 0.5)
+        with self.assertRaises(ReelTimelineError):
+            validate_timeline(tl)
+
+    def test_catches_drift_against_the_narration(self):
+        tl, _ = make_timeline()
+        tl.body_sec += 2.0
+        with self.assertRaises(ReelTimelineError):
+            validate_timeline(tl)
+
+    def test_catches_an_empty_timeline(self):
+        with self.assertRaises(ReelTimelineError):
+            validate_timeline(Timeline(segments=[], body_sec=1.0, outro_sec=0.0,
+                                       transition_sec=0.25))
+
+
+def build(tl, cfg, **over):
+    kw = dict(
+        timeline=tl,
+        sources={PRESENTER: Path("pres.mp4"), broll_key(0): Path("show.mp4"),
+                 STORE: Path("store.mp4"), OUTRO: Path("outro.mp4")},
+        clip_durations={PRESENTER: PRESENTER_DUR, broll_key(0): SHOW_DUR,
+                        STORE: STORE_DUR, OUTRO: OUTRO_DUR},
+        voice=Path("voice.mp3"), bgm=None, outro_has_audio=True,
+        out_path=Path("out.mp4"), settings=cfg, ffmpeg="ffmpeg",
+    )
+    kw.update(over)
+    return build_reel_command(**kw)
+
+
+class TestCommand(unittest.TestCase):
+    def setUp(self):
+        self.tl, self.cfg = make_timeline()
+        self.cmd = build(self.tl, self.cfg)
+        self.graph = self.cmd[self.cmd.index("-filter_complex") + 1]
+
+    def test_no_input_feeds_both_a_video_and_an_audio_branch(self):
+        """The deadlock guard.
+
+        Sharing one input between a video branch and an audio branch wanted 24
+        seconds apart hung 3 of 6 identical renders at the same frame. Every
+        source that needs both is opened twice on purpose.
+        """
+        vids = {int(m) for m in re.findall(r"\[(\d+):v\]", self.graph)}
+        auds = {int(m) for m in re.findall(r"\[(\d+):a\]", self.graph)}
+        self.assertEqual(vids & auds, set(),
+                         f"inputs {vids & auds} feed both branches")
+
+    def test_outro_is_opened_twice(self):
+        self.assertEqual(self.cmd.count(str(Path("outro.mp4"))), 2)
+
+    def test_shot_that_fits_uses_a_plain_seek(self):
+        # -ss into a looped input returns the wrong frames; it is only safe when
+        # the shot does not need the loop at all.
+        store = next(s for s in self.tl.segments if s.role == "store")
+        self.assertIn("-ss", self.cmd)
+        self.assertIn(f"{store.source_start:.4f}", self.cmd)
+
+    def test_a_wrapping_shot_uses_stream_loop_and_trim(self):
+        tl, cfg = make_timeline(broll=[(broll_key(0), 1.0)])
+        cmd = build(tl, cfg, clip_durations={
+            PRESENTER: PRESENTER_DUR, broll_key(0): 1.0,
+            STORE: STORE_DUR, OUTRO: OUTRO_DUR})
+        self.assertIn("-stream_loop", cmd)
+        self.assertIn("trim=start=", cmd[cmd.index("-filter_complex") + 1])
+
+    def test_xfade_offsets_follow_the_visible_schedule(self):
+        D = self.cfg["transition_sec"]
+        offsets = [float(m) for m in re.findall(r"xfade=[^;]*offset=([\d.]+)", self.graph)]
+        expected, acc = [], 0.0
+        for seg in self.tl.segments[:-1]:
+            acc += seg.visible
+            expected.append(round(acc - D, 4))
+        self.assertEqual(len(offsets), len(self.tl.segments) - 1)
+        for got, want in zip(offsets, expected):
+            self.assertAlmostEqual(got, want, places=3)
+
+    def test_output_length_is_pinned(self):
+        self.assertIn("-t", self.cmd)
+        self.assertIn(f"{self.tl.total_sec:.4f}", self.cmd)
+
+    def test_zoom_only_touches_the_screen_recordings(self):
+        # One zoompan per b-roll shot, and none on the presenter.
+        n_broll = sum(1 for s in self.tl.segments if s.role == "broll")
+        self.assertEqual(self.graph.count("zoompan"), n_broll)
+
+    def test_zoom_can_be_switched_off(self):
+        tl, cfg = make_timeline(settings={"broll_zoom": 1.0})
+        self.assertNotIn("zoompan", build(tl, cfg)[
+            build(tl, cfg).index("-filter_complex") + 1])
+
+    def test_hard_cuts_use_concat_not_xfade(self):
+        tl, cfg = make_timeline(settings={"transition": "cut"})
+        graph = build(tl, cfg)[build(tl, cfg).index("-filter_complex") + 1]
+        self.assertNotIn("xfade", graph)
+        self.assertIn("concat=n=2", graph)
+
+    def test_narration_is_trimmed_to_the_body(self):
+        self.assertIn(f"atrim=0:{self.tl.body_sec:.4f}", self.graph)
+
+    def test_outro_audio_starts_where_the_narration_ends(self):
+        self.assertIn(f"adelay={int(self.tl.body_sec * 1000)}:all=1", self.graph)
+
+    def test_silence_is_generated_when_there_is_no_audio_at_all(self):
+        graph = build(self.tl, self.cfg, voice=None, outro_has_audio=False)
+        graph = graph[graph.index("-filter_complex") + 1]
+        self.assertIn("anullsrc", graph)
+
+    def test_presenter_audio_is_used_when_there_is_no_voice_over(self):
+        cmd = build(self.tl, self.cfg, voice=None,
+                    presenter_audio=Path("pres.mp4"))
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertNotIn("anullsrc", graph)
+        vids = {int(m) for m in re.findall(r"\[(\d+):v\]", graph)}
+        auds = {int(m) for m in re.findall(r"\[(\d+):a\]", graph)}
+        self.assertEqual(vids & auds, set())
+
+    def test_encoder_flags_match_the_encoder(self):
+        tl, cfg = make_timeline(settings={"video_encoder": "h264_qsv"})
+        cmd = build(tl, cfg)
+        self.assertIn("-global_quality", cmd)
+        self.assertNotIn("-crf", cmd)
+
+
+class TestBatchPlan(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        for sub, names in (
+            ("AI", ["a.mp4", "b.mp4", "c.mp4"]),
+            ("Sound", ["vi.mp3", "en.mp3"]),
+            ("Show", ["scroll.mp4"]),
+        ):
+            (self.root / sub).mkdir()
+            for n in names:
+                (self.root / sub / n).write_bytes(b"\0")
+        (self.root / "store.mp4").write_bytes(b"\0")
+        (self.root / "outro.mp4").write_bytes(b"\0")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def plan(self, **over):
+        kw = dict(
+            presenters=self.root / "AI", voices=self.root / "Sound",
+            broll=self.root / "Show", store=self.root / "store.mp4",
+            outro=self.root / "outro.mp4", out_dir=self.root / "out",
+        )
+        kw.update(over)
+        return plan_reel_batch(**kw)
+
+    def test_product_is_presenter_times_voice(self):
+        self.assertEqual(len(self.plan().jobs), 6)
+
+    def test_grouped_into_one_folder_per_voice(self):
+        plan = self.plan()
+        folders = {j.out_path.parent.name for j in plan.jobs}
+        self.assertEqual(folders, {"vi", "en"})
+
+    def test_voice_name_is_dropped_from_the_filename_it_names_the_folder(self):
+        for job in self.plan().jobs:
+            self.assertNotIn("vi", job.out_path.stem.split("__"))
+
+    def test_group_by_none_is_flat_and_unique(self):
+        plan = self.plan(settings={"group_by": "none"})
+        names = [j.out_path for j in plan.jobs]
+        self.assertEqual(len(set(names)), len(names))
+        self.assertEqual({p.parent for p in names}, {self.root / "out"})
+
+    def test_seed_is_stable_across_processes(self):
+        # hash() is salted per run; a batch that re-cut every video on restart
+        # would make resume meaningless.
+        self.assertEqual(_seed_for("Arabic__x.mp4"), _seed_for("Arabic__x.mp4"))
+        self.assertNotEqual(_seed_for("a.mp4"), _seed_for("b.mp4"))
+
+    def test_each_output_gets_its_own_seed(self):
+        seeds = {j.seed for j in self.plan().jobs}
+        self.assertEqual(len(seeds), 6)
+
+    def test_finished_outputs_are_skipped_but_truncated_ones_are_not(self):
+        plan = self.plan()
+        target = plan.jobs[0].out_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"not a real mp4")
+        again = self.plan()
+        self.assertIn(str(target), again.incomplete)
+        self.assertTrue(any(j.out_path == target for j in again.jobs))
+
+    def test_overwrite_replans_everything(self):
+        plan = self.plan()
+        for job in plan.jobs:
+            job.out_path.parent.mkdir(parents=True, exist_ok=True)
+            job.out_path.write_bytes(b"x")
+        self.assertEqual(len(self.plan(overwrite=True).jobs), 6)
+
+    def test_voice_only_still_plans(self):
+        plan = self.plan(presenters=None)
+        self.assertEqual(len(plan.jobs), 2)
+
+    def test_nothing_to_cut_is_an_error(self):
+        with self.assertRaises(ReelBatchError):
+            self.plan(presenters=None, broll=None)
+
+    def test_unknown_extension_is_rejected(self):
+        (self.root / "AI" / "notes.txt").write_bytes(b"")
+        plan = self.plan()
+        self.assertEqual(len(plan.jobs), 6)  # .txt ignored, not crashed on
+
+
+if __name__ == "__main__":  # pragma: no cover
+    unittest.main()
