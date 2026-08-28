@@ -40,7 +40,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from engine.composite_settings import encoder_quality_args
+from engine.composite_settings import (
+    anchor_expression,
+    encoder_quality_args,
+    resolve_key_colour,
+)
 from engine.reel_settings import MAX_LOUDNESS_MATCH_DB, normalize_reel_settings
 from engine.reel_timeline import (
     OUTRO,
@@ -57,6 +61,7 @@ from engine.reel_timeline import (
 from engine.video_composite import (
     DEFAULT_STALL_AFTER_SEC,
     _has_audio_stream,
+    probe_alpha_source,
     _run_watched,
     probe_audio_duration,
     probe_video,
@@ -117,6 +122,59 @@ def _zoom_chain(w: int, h: int, fps: float, zoom: float, frames: int) -> str:
     )
 
 
+def _open(
+    cmd: list[str], src: Path, clip_dur: float, source_start: float,
+    material: float, *, may_stretch: bool,
+) -> str:
+    """Append the input for one shot and return the filter prefix it needs.
+
+    Three constructions, picked per shot (see the module docstring):
+
+    * the shot fits inside the clip -> a plain input seek;
+    * it runs off the end -> ``-stream_loop`` with the range taken by ``trim``,
+      because ``-ss`` on a looped input returns the wrong frames;
+    * it is longer than the whole clip -> slow the clip to cover it, which only
+      screen recordings allow. A scroll that snaps back to the top mid-shot is a
+      glitch; a 2% slowdown is not.
+    """
+    offset = source_start % clip_dur if clip_dur > 0 else 0.0
+    if may_stretch and material > clip_dur + 1e-3:
+        ratio = material / clip_dur
+        if ratio <= MAX_BROLL_STRETCH:
+            cmd += ["-i", str(src)]
+            return (f"setpts=PTS*{ratio:.6f},"
+                    f"trim=start=0:end={_fmt(material)},setpts=PTS-STARTPTS,")
+    if offset + material > clip_dur + 1e-3:
+        cmd += ["-stream_loop", "-1", "-i", str(src)]
+        return (f"trim=start={_fmt(offset)}:end={_fmt(offset + material)},"
+                "setpts=PTS-STARTPTS,")
+    cmd += ["-ss", _fmt(offset), "-t", _fmt(material), "-i", str(src)]
+    return "setpts=PTS-STARTPTS,"
+
+
+def _key_chain(settings: dict[str, Any], key_colour: str | None) -> str:
+    """Background removal for a presenter laid over a background video.
+
+    Identical to the batch composite generator's, deliberately: the same clips
+    feed both tools, so a key tuned in one must mean the same thing in the other.
+    The classification stays chromatic and tight while the rim is removed
+    spatially afterwards - see composite_settings for why loosening the key
+    instead deletes dark clothing.
+    """
+    chain = "format=rgba"
+    if not key_colour:
+        return chain
+    sim = float(settings["presenter_key_similarity"])
+    blend = float(settings["presenter_key_blend"])
+    chain += f",colorkey={key_colour}:{sim:.4f}:{blend:.4f}"
+    for _ in range(int(settings["presenter_key_choke"])):
+        chain += ",erosion=threshold0=0:threshold1=0:threshold2=0:threshold3=255"
+    feather = float(settings["presenter_key_feather"])
+    if feather > 1e-6:
+        chain += f",gblur=sigma={feather:.3f}:steps=1:planes=8"
+    return chain
+
+
 def build_reel_command(
     *,
     timeline: Timeline,
@@ -126,6 +184,10 @@ def build_reel_command(
     bgm: Path | None,
     outro_has_audio: bool,
     presenter_audio: Path | None = None,
+    background: Path | None = None,
+    background_dur: float = 0.0,
+    presenter_decoder: str | None = None,
+    presenter_key_colour: str | None = None,
     out_path: Path,
     settings: dict[str, Any],
     ffmpeg: str,
@@ -153,42 +215,49 @@ def build_reel_command(
         if clip_dur <= 0:
             raise ReelComposeError(f"{src.name} has no usable duration.")
 
-        offset = seg.source_start % clip_dur if clip_dur > 0 else 0.0
-        needs_wrap = offset + seg.material > clip_dur + 1e-3
+        # A presenter over a background is two inputs, so the background goes
+        # in first and the presenter is decoded with whatever its alpha needs.
+        bg_pre = ""
+        bg_index = -1
+        composited = seg.role == "presenter" and background is not None
+        if composited:
+            bg_pre = _open(cmd, background, background_dur, seg.source_start,
+                           seg.material, may_stretch=False)
+            bg_index = idx
+            idx += 1
+        if composited and presenter_decoder:
+            # ffmpeg's native vp9 decoder silently drops the alpha plane, so a
+            # WebM cut-out would paste as an opaque rectangle.
+            cmd += ["-c:v", presenter_decoder]
 
-        # A shot longer than the whole recording cannot be served by moving the
-        # offset. Looping would snap a scrolling list back to the top in the
-        # middle of the shot; slowing the clip to fit is invisible at the ratios
-        # this actually hits - the worst measured was 1.02, a 2% slowdown.
-        stretch = 0.0
-        if seg.role in ("broll", "store") and seg.material > clip_dur + 1e-3:
-            ratio = seg.material / clip_dur
-            if ratio <= MAX_BROLL_STRETCH:
-                stretch = ratio
-
-        pre = ""
-        if stretch:
-            cmd += ["-i", str(src)]
-            pre = (f"setpts=PTS*{stretch:.6f},"
-                   f"trim=start=0:end={_fmt(seg.material)},setpts=PTS-STARTPTS,")
-        elif needs_wrap:
-            # See the module docstring: -ss is unreliable on a looped input, so
-            # the range is taken in the filtergraph instead.
-            cmd += ["-stream_loop", "-1", "-i", str(src)]
-            pre = (
-                f"trim=start={_fmt(offset)}:end={_fmt(offset + seg.material)},"
-                "setpts=PTS-STARTPTS,"
-            )
-        else:
-            cmd += ["-ss", _fmt(offset), "-t", _fmt(seg.material), "-i", str(src)]
-            pre = "setpts=PTS-STARTPTS,"
+        pre = _open(cmd, src, clip_dur, seg.source_start, seg.material,
+                    may_stretch=seg.role in ("broll", "store"))
 
         frames = max(2, int(round(seg.material * fps)))
         is_broll = seg.role in ("broll", "store")
         inset = is_broll and scale < 1.0 - 1e-6
         out_label = f"s{n}"
 
-        if inset:
+        if composited:
+            ov_w = int(w * float(settings["presenter_scale"])) // 2 * 2
+            filters.append(
+                f"[{bg_index}:v]{bg_pre}fps={fps:g},{_cover_chain(w, h)},"
+                f"setsar=1[pbg{n}]"
+            )
+            filters.append(
+                f"[{idx}:v]{pre}fps={fps:g},scale={ov_w}:-2,"
+                f"{_key_chain(settings, presenter_key_colour)}[pov{n}]"
+            )
+            filters.append(
+                f"[pbg{n}][pov{n}]overlay="
+                + anchor_expression(
+                    str(settings["presenter_anchor"]),
+                    margin_x=float(settings["presenter_margin_x"]),
+                    margin_y=float(settings["presenter_margin_y"]),
+                )
+                + f":format=auto,setsar=1,format=yuv420p[{out_label}]"
+            )
+        elif inset:
             # Shrink the recording inside the frame and fill the surround with a
             # blurred, darkened copy of itself. A solid colour would have to be
             # guessed and would fight whatever the app's own theme is; the blur
@@ -350,6 +419,10 @@ class PreparedReel:
     bgm: Path | None
     outro_has_audio: bool
     presenter_audio: Path | None
+    background: Path | None
+    background_dur: float
+    presenter_decoder: str | None
+    presenter_key_colour: str | None
     warnings: list[str]
 
 
@@ -363,6 +436,7 @@ def prepare_reel(
     store: str | Path | None = None,
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
+    background: str | Path | None = None,
     settings: dict[str, Any] | None = None,
     seed: int = 0,
     pauses: list[float] | None = None,
@@ -381,11 +455,12 @@ def prepare_reel(
     st = Path(store) if store else None
     og = Path(outro) if outro else None
     music = Path(bgm) if bgm else None
+    back = Path(background) if background else None
     rolls = [Path(b) for b in (broll or [])]
 
     named: list[tuple[str, Path | None]] = [
         ("Presenter clip", pres), ("Voice-over", vo), ("Store capture", st),
-        ("Outro", og), ("Background music", music),
+        ("Outro", og), ("Background music", music), ("Background video", back),
     ] + [(f"B-roll {i + 1}", p) for i, p in enumerate(rolls)]
     for label, p in named:
         if p is not None and not p.is_file():
@@ -481,10 +556,41 @@ def prepare_reel(
                     f"({voice_lufs:.1f} vs {outro_lufs:.1f} LUFS)."
                 )
 
+    # Presenter over a background video. Only meaningful when there is a
+    # presenter to key; a background with no presenter has nothing to sit under.
+    background_dur = 0.0
+    presenter_decoder: str | None = None
+    presenter_key_colour: str | None = None
+    if back is not None and pres is not None:
+        _bw, _bh, _bfps, background_dur = probe_video(ffprobe, back)
+        if background_dur <= 0.05:
+            raise ReelComposeError(f"{back.name} has no usable duration.")
+        carries_alpha, presenter_decoder = probe_alpha_source(ffprobe, pres)
+        mode = str(cfg["presenter_key"])
+        if mode == "auto":
+            # A clip with no alpha pasted unkeyed is an opaque rectangle, so
+            # black is the better failure mode - and every measured AI clip is
+            # a person on RGB (0,0,0).
+            presenter_key_colour = None if carries_alpha else "0x000000"
+        elif mode != "none":
+            presenter_key_colour = resolve_key_colour(mode)
+        if presenter_key_colour is None and not carries_alpha and mode == "none":
+            warnings.append(
+                f"{pres.name} has no alpha and no key, so it covers the "
+                "background as a solid rectangle."
+            )
+    elif back is not None:
+        warnings.append(
+            "A background video was given but there is no presenter to key onto it."
+        )
+        back = None
+
     return PreparedReel(
         timeline=timeline, settings=cfg, sources=sources, durations=durations,
         voice=vo, bgm=music, outro_has_audio=outro_has_audio,
-        presenter_audio=presenter_audio, warnings=warnings,
+        presenter_audio=presenter_audio, background=back,
+        background_dur=background_dur, presenter_decoder=presenter_decoder,
+        presenter_key_colour=presenter_key_colour, warnings=warnings,
     )
 
 
@@ -499,6 +605,7 @@ def render_reel(
     store: str | Path | None = None,
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
+    background: str | Path | None = None,
     settings: dict[str, Any] | None = None,
     seed: int = 0,
     pauses: list[float] | None = None,
@@ -509,8 +616,8 @@ def render_reel(
     """Plan and render one reel. Returns a manifest dict."""
     prepared = prepare_reel(
         presenter=presenter, voice=voice, ffmpeg=ffmpeg, ffprobe=ffprobe,
-        broll=broll, store=store, outro=outro, bgm=bgm, settings=settings,
-        seed=seed, pauses=pauses, loudness=loudness,
+        broll=broll, store=store, outro=outro, bgm=bgm, background=background,
+        settings=settings, seed=seed, pauses=pauses, loudness=loudness,
     )
     timeline = prepared.timeline
     cfg = prepared.settings
@@ -521,8 +628,11 @@ def render_reel(
         timeline=timeline, sources=prepared.sources,
         clip_durations=prepared.durations, voice=prepared.voice,
         bgm=prepared.bgm, outro_has_audio=prepared.outro_has_audio,
-        presenter_audio=prepared.presenter_audio, out_path=out,
-        settings=cfg, ffmpeg=ffmpeg,
+        presenter_audio=prepared.presenter_audio,
+        background=prepared.background, background_dur=prepared.background_dur,
+        presenter_decoder=prepared.presenter_decoder,
+        presenter_key_colour=prepared.presenter_key_colour,
+        out_path=out, settings=cfg, ffmpeg=ffmpeg,
     )
 
     # Scale the ceiling to the work rather than using one flat number: a wedged

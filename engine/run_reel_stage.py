@@ -31,22 +31,27 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
                     "recordings and a narration track.",
     )
     p.add_argument("--presenters", default="",
-                   help="Presenter clip or a folder of them. The background is "
-                        "NOT removed - the clip fills the frame.")
+                   help="Presenter clip or a folder of them. Fills the frame as "
+                        "shot, unless --backgrounds is given, in which case it "
+                        "is keyed onto the background instead.")
     p.add_argument("--voices", default="",
                    help="Narration file or a folder of them. Sets each video's "
                         "length, and its pauses decide where the cuts land.")
     p.add_argument("--out-dir", required=True, help="Where finished .mp4 files land.")
     p.add_argument("--broll", default="",
                    help="Screen recording of the app, or a folder of them. "
-                        "Several are rotated through, which looks better than "
-                        "re-using one.")
+                        "Cutaways rotate through the folder in order, so two "
+                        "recordings alternate - much better than re-using one.")
     p.add_argument("--store", default="",
                    help="Screen recording of the store install. Always the last "
                         "shot before the outro.")
     p.add_argument("--outro", default="",
                    help="Fixed branded ending, ~5s, with its own audio.")
     p.add_argument("--bgm", default="", help="Music bed under the narration.")
+    p.add_argument("--backgrounds", default="",
+                   help="Background video, or a folder of them. Given one, the "
+                        "presenter is keyed onto it instead of filling the "
+                        "frame. A pool, not an axis: each video picks one.")
 
     p.add_argument("--settings-json", default="",
                    help="Path to a JSON file with layout/timing settings.")
@@ -61,9 +66,23 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--min-broll-sec", type=float, default=None)
     p.add_argument("--max-broll-sec", type=float, default=None)
     p.add_argument("--transition", default="",
-                   help="xfade transition name, 'auto' (default, varied per "
-                        "cut) or 'cut' for hard cuts.")
+                   help="xfade transition name, 'auto' (default: one per video, "
+                        "varied across the batch), 'varied' (a different one on "
+                        "every cut) or 'cut' for hard cuts.")
     p.add_argument("--transition-sec", type=float, default=None)
+    p.add_argument("--presenter-anchor", default="",
+                   help="Where the keyed presenter sits: top-left ... "
+                        "bottom-right, or center. Needs --backgrounds.")
+    p.add_argument("--presenter-scale", type=float, default=None,
+                   help="Keyed presenter width as a fraction of the frame.")
+    p.add_argument("--presenter-key", default="",
+                   help="auto (default) / none / black / green / #RRGGBB.")
+    p.add_argument("--broll-scale", type=float, default=None,
+                   help="Screen-recording width as a fraction of the frame; "
+                        "below 1.0 it sits over a blurred copy of itself.")
+    p.add_argument("--rhythm-ramp", type=float, default=None,
+                   help="How much longer the last presenter shot is than the "
+                        "first. 0 spaces every shot evenly.")
     p.add_argument("--broll-zoom", type=float, default=None,
                    help="Slow push-in on screen recordings (1.0 disables).")
     p.add_argument("--cut-jitter-sec", type=float, default=None,
@@ -125,6 +144,11 @@ def _settings_from_args(ns: argparse.Namespace) -> dict[str, Any]:
         "transition": ns.transition or None,
         "transition_sec": ns.transition_sec,
         "broll_zoom": ns.broll_zoom,
+        "broll_scale": ns.broll_scale,
+        "rhythm_ramp": ns.rhythm_ramp,
+        "presenter_anchor": ns.presenter_anchor or None,
+        "presenter_scale": ns.presenter_scale,
+        "presenter_key": ns.presenter_key or None,
         "cut_jitter_sec": ns.cut_jitter_sec,
         "snap_window_sec": ns.snap_window_sec,
         "voice_gain_db": ns.voice_gain_db,
@@ -148,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             store=ns.store or None,
             outro=ns.outro or None,
             bgm=ns.bgm or None,
+            backgrounds=ns.backgrounds or None,
             settings=_settings_from_args(ns),
             overwrite=ns.overwrite,
         )

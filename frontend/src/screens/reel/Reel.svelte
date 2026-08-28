@@ -25,7 +25,7 @@
     name: string; presenter: string | null; voice: string | null; folder?: string;
   }
   interface ReelState {
-    presentersDir: string; voicesDir: string; brollDir: string;
+    presentersDir: string; voicesDir: string; brollDir: string; backgroundDir: string;
     store: string; outro: string; bgm: string; outDir: string;
     outputSize: string; overwrite: boolean; maxWorkers: number;
     settings: Record<string, any>;
@@ -33,7 +33,8 @@
 
   function defaultState(): ReelState {
     return {
-      presentersDir: "", voicesDir: "", brollDir: "", store: "", outro: "",
+      presentersDir: "", voicesDir: "", brollDir: "", backgroundDir: "",
+      store: "", outro: "",
       bgm: "", outDir: "", outputSize: "1080x1920", overwrite: false,
       maxWorkers: 2,
       settings: {
@@ -42,6 +43,9 @@
         min_presenter_sec: 2.0, max_presenter_sec: 4.8,
         min_broll_sec: 2.8, max_broll_sec: 5.0,
         rhythm_ramp: 0.55,
+        presenter_anchor: "bottom-left", presenter_scale: 0.45,
+        presenter_margin_x: 0, presenter_margin_y: 0,
+        presenter_key: "auto", presenter_key_choke: 1, presenter_key_feather: 1.2,
         transition: "auto", transition_sec: 0.25,
         broll_zoom: 1.06, broll_scale: 0.92,
         cut_jitter_sec: 0.6, snap_window_sec: 0.55,
@@ -115,6 +119,7 @@
       presenters: s.presentersDir.trim() || null,
       voices: s.voicesDir.trim() || null,
       broll: s.brollDir.trim() || null,
+      backgrounds: s.backgroundDir.trim() || null,
       store: s.store.trim() || null,
       outro: s.outro.trim() || null,
       bgm: s.bgm.trim() || null,
@@ -129,7 +134,7 @@
     if (r?.ok && r.path) s[field] = String(r.path);
   }
   async function pickFolder(
-    field: "presentersDir" | "voicesDir" | "brollDir" | "outDir",
+    field: "presentersDir" | "voicesDir" | "brollDir" | "backgroundDir" | "outDir",
   ) {
     try {
       const d = await post<{ path?: string }>("/api/pick-folder", {});
@@ -217,6 +222,12 @@
   });
 
   const baseName = (p: string) => String(p || "").split(/[\\/]/).filter(Boolean).pop() || "";
+  const ANCHORS = [
+    ["top-left", "top-center", "top-right"],
+    ["center-left", "center", "center-right"],
+    ["bottom-left", "bottom-center", "bottom-right"],
+  ];
+
   const roleLabel = (r: string) => t(`reel.role.${r}`);
   const fmt = (n: number) => `${n.toFixed(1)}s`;
 </script>
@@ -268,6 +279,15 @@
           <button onclick={() => pickFolder("presentersDir")}>{t("common.folder")}</button>
         </div>
         <small>{t("reel.presenters.hint")}</small>
+      </div>
+
+      <div class="rx-field">
+        <label for="rx-bg">{t("reel.background")}</label>
+        <div class="rx-input">
+          <input id="rx-bg" type="text" bind:value={s.backgroundDir} placeholder={t("common.optional")} />
+          <button onclick={() => pickFolder("backgroundDir")}>{t("common.folder")}</button>
+        </div>
+        <small>{t("reel.background.hint")}</small>
       </div>
 
       <div class="rx-field">
@@ -392,9 +412,45 @@
         </div>
       </div>
 
+      {#if s.backgroundDir.trim()}
+        <div class="rx-field">
+          <span class="rx-sublabel">{t("reel.overlay.anchor")}</span>
+          <div class="rx-anchors">
+            {#each ANCHORS as row}
+              {#each row as a}
+                <button type="button" class="rx-anchor" class:on={s.settings.presenter_anchor === a}
+                        aria-label={a} onclick={() => { s.settings.presenter_anchor = a; }}></button>
+              {/each}
+            {/each}
+          </div>
+        </div>
+
+        <div class="rx-slider">
+          <label for="rx-ovscale">{t("reel.overlay.scale")}<b>{(s.settings.presenter_scale * 100).toFixed(0)}%</b></label>
+          <input id="rx-ovscale" type="range" min="0.15" max="1" step="0.01" bind:value={s.settings.presenter_scale} />
+        </div>
+
+        <div class="rx-pair">
+          <div class="rx-field">
+            <label for="rx-key">{t("reel.overlay.key")}</label>
+            <select id="rx-key" bind:value={s.settings.presenter_key}>
+              <option value="auto">{t("reel.key.auto")}</option>
+              <option value="black">{t("reel.key.black")}</option>
+              <option value="green">{t("reel.key.green")}</option>
+              <option value="none">{t("reel.key.none")}</option>
+            </select>
+          </div>
+          <div class="rx-slider">
+            <label for="rx-choke">{t("reel.key.edge")}<b>{s.settings.presenter_key_choke}</b></label>
+            <input id="rx-choke" type="range" min="0" max="4" step="1" bind:value={s.settings.presenter_key_choke} />
+          </div>
+        </div>
+        <p class="rx-note">{t("reel.overlay.hint")}</p>
+      {/if}
+
       <div class="rx-slider">
-        <label for="rx-scale">{t("reel.brollScale")}<b>{(s.settings.broll_scale * 100).toFixed(0)}%</b></label>
-        <input id="rx-scale" type="range" min="0.6" max="1" step="0.01" bind:value={s.settings.broll_scale} />
+        <label for="rx-brollScale">{t("reel.brollScale")}<b>{(s.settings.broll_scale * 100).toFixed(0)}%</b></label>
+        <input id="rx-brollScale" type="range" min="0.6" max="1" step="0.01" bind:value={s.settings.broll_scale} />
         <small>{s.settings.broll_scale >= 0.999 ? t("reel.brollScale.full") : t("reel.brollScale.hint")}</small>
       </div>
 
@@ -633,6 +689,20 @@
   .rx-slider small { font-size: 11px; color: var(--muted, #8b93a7); line-height: 1.45; }
   input[type="range"] { width: 100%; accent-color: var(--accent, #5b8cff); }
   input[type="range"]:disabled { opacity: 0.4; }
+
+  .rx-sublabel { font-size: 12px; font-weight: 600; }
+  .rx-anchors {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    width: 96px; aspect-ratio: 9/16; padding: 4px;
+    background: var(--bg, #0d111a); border: 1px solid var(--line, #2a3044);
+    border-radius: 8px;
+  }
+  .rx-anchor {
+    border: 1px solid var(--line, #2a3044); background: transparent;
+    border-radius: 4px; cursor: pointer; padding: 0;
+  }
+  .rx-anchor:hover { border-color: var(--accent, #5b8cff); }
+  .rx-anchor.on { background: var(--accent, #5b8cff); border-color: var(--accent, #5b8cff); }
 
   .rx-check { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
   .rx-check input { accent-color: var(--accent, #5b8cff); }

@@ -31,6 +31,7 @@ from engine.ffmpeg_bins import resolve_ffmpeg_executable, resolve_ffprobe_execut
 from engine.project_export import _mp4_has_moov
 from engine.reel_compose import ReelComposeError, render_reel
 from engine.reel_settings import (
+    ALLOWED_BACKGROUND_EXTS,
     ALLOWED_BGM_EXTS,
     ALLOWED_BROLL_EXTS,
     ALLOWED_OUTRO_EXTS,
@@ -55,6 +56,7 @@ class ReelJob:
     voice: Path | None
     out_path: Path
     seed: int
+    background: Path | None = None
 
     def label(self) -> str:
         p = self.presenter.stem if self.presenter else "no-presenter"
@@ -71,6 +73,7 @@ class ReelPlan:
     bgm: Path | None
     settings: dict[str, Any]
     out_dir: Path
+    backgrounds: list[Path] = field(default_factory=list)
     skipped: list[dict[str, str]] = field(default_factory=list)
     incomplete: list[str] = field(default_factory=list)
 
@@ -93,6 +96,7 @@ def plan_reel_batch(
     store: str | Path | None = None,
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
+    backgrounds: str | Path | Sequence[str | Path] | None = None,
     settings: dict[str, Any] | None = None,
     overwrite: bool = False,
 ) -> ReelPlan:
@@ -114,6 +118,14 @@ def plan_reel_batch(
         broll_list = (
             _collect(broll, allowed_exts=ALLOWED_BROLL_EXTS, label="screen recording")
             if broll not in (None, "") else []
+        )
+        # A pool, not a third axis: crossing backgrounds in would multiply a
+        # 255-video run into 765. Each output picks one from its own seed, which
+        # varies the batch without changing its size.
+        background_list = (
+            _collect(backgrounds, allowed_exts=ALLOWED_BACKGROUND_EXTS,
+                     label="background video")
+            if backgrounds not in (None, "") else []
         )
         store_p = _single(store, allowed_exts=ALLOWED_BROLL_EXTS,
                           label="Store capture", required=False)
@@ -181,18 +193,22 @@ def plan_reel_batch(
                     continue
                 incomplete.append(str(out_path))
 
+            seed = _seed_for(out_path.relative_to(out_root).as_posix())
             jobs.append(ReelJob(
                 index=index, presenter=presenter, voice=voice, out_path=out_path,
                 # The folder is part of the seed, not just the filename: grouping
                 # by voice puts "a.mp4" in every language folder, and seeding on
                 # the name alone gave all of them the same jitter.
-                seed=_seed_for(out_path.relative_to(out_root).as_posix()),
+                seed=seed,
+                background=(background_list[seed % len(background_list)]
+                            if background_list else None),
             ))
             index += 1
 
     return ReelPlan(
-        jobs=jobs, broll=broll_list, store=store_p, outro=outro_p, bgm=bgm_p,
-        settings=cfg, out_dir=out_root, skipped=skipped, incomplete=incomplete,
+        jobs=jobs, broll=broll_list, backgrounds=background_list, store=store_p,
+        outro=outro_p, bgm=bgm_p, settings=cfg, out_dir=out_root,
+        skipped=skipped, incomplete=incomplete,
     )
 
 
@@ -333,6 +349,7 @@ def run_reel_batch_plan(
                     store=plan.store,
                     outro=plan.outro,
                     bgm=plan.bgm,
+                    background=job.background,
                     settings=plan.settings,
                     seed=job.seed,
                     pauses=pauses,
@@ -409,6 +426,7 @@ def run_reel_batch(
     store: str | Path | None = None,
     outro: str | Path | None = None,
     bgm: str | Path | None = None,
+    backgrounds: str | Path | Sequence[str | Path] | None = None,
     settings: dict[str, Any] | None = None,
     overwrite: bool = False,
     max_workers: int | None = None,
@@ -422,7 +440,8 @@ def run_reel_batch(
     """plan + run in one call — the entry point callers should use."""
     plan = plan_reel_batch(
         presenters=presenters, voices=voices, out_dir=out_dir, broll=broll,
-        store=store, outro=outro, bgm=bgm, settings=settings, overwrite=overwrite,
+        store=store, outro=outro, bgm=bgm, backgrounds=backgrounds,
+        settings=settings, overwrite=overwrite,
     )
     return run_reel_batch_plan(
         plan, max_workers=max_workers, ffmpeg=ffmpeg, ffprobe=ffprobe,

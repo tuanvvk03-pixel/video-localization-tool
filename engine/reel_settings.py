@@ -27,6 +27,17 @@ from __future__ import annotations
 
 from typing import Any
 
+from engine.composite_settings import (
+    ALLOWED_ANCHORS,
+    DEFAULT_KEY_BLEND,
+    DEFAULT_KEY_CHOKE,
+    DEFAULT_KEY_FEATHER,
+    DEFAULT_KEY_SIMILARITY,
+    OVERLAY_KEY_MODES,
+    CompositeSettingsError,
+    resolve_key_colour,
+)
+
 # Frame. These ads are vertical; the reference masters are 720x1280 but the
 # source screen recordings are 1440x2560, so 1080x1920 is free quality.
 DEFAULT_OUTPUT_WIDTH = 1080
@@ -116,6 +127,25 @@ DEFAULT_OUTRO_FADE_OUT_SEC = 0.4
 # platforms normalize against. outro_gain_db is then a manual trim on top.
 DEFAULT_OUTRO_MATCH_LOUDNESS = True
 MAX_LOUDNESS_MATCH_DB = 12.0
+
+# Presenter over a background video (optional).
+#
+# The reel normally shows the presenter clip full frame. Given a background
+# video, the presenter shots instead become the *composite* look: the background
+# fills the frame and the presenter is keyed onto it, exactly as the batch
+# composite generator does - same anchors, same key, same edge cleanup, because
+# the same clips feed both. Measured on the real assets, every AI clip is a
+# person on RGB (0,0,0), so "auto" keys the black matte out of them.
+#
+# Cutaways and the outro are never composited: a screen recording keyed onto a
+# background would be nonsense, and the outro is a finished asset.
+DEFAULT_PRESENTER_ANCHOR = "bottom-left"
+DEFAULT_PRESENTER_SCALE = 0.45
+DEFAULT_PRESENTER_MARGIN_X = 0.0
+DEFAULT_PRESENTER_MARGIN_Y = 0.0
+DEFAULT_PRESENTER_KEY = "auto"
+
+ALLOWED_BACKGROUND_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 
 DEFAULT_GROUP_BY = "voice"
 ALLOWED_GROUP_BY = {"none", "voice", "presenter"}
@@ -254,6 +284,51 @@ def normalize_reel_settings(raw: Any) -> dict[str, Any]:
         data.get("broll_zoom"), lo=1.0, hi=MAX_BROLL_ZOOM,
         default=DEFAULT_BROLL_ZOOM, field="broll_zoom",
     )
+    out["presenter_anchor"] = str(
+        data.get("presenter_anchor") or DEFAULT_PRESENTER_ANCHOR
+    ).strip()
+    if out["presenter_anchor"] not in ALLOWED_ANCHORS:
+        raise ReelSettingsError(
+            "presenter_anchor must be one of: " + ", ".join(sorted(ALLOWED_ANCHORS)) + "."
+        )
+    out["presenter_scale"] = _num(
+        data.get("presenter_scale"), lo=0.05, hi=1.0,
+        default=DEFAULT_PRESENTER_SCALE, field="presenter_scale",
+    )
+    out["presenter_margin_x"] = _num(
+        data.get("presenter_margin_x"), lo=0.0, hi=0.5,
+        default=DEFAULT_PRESENTER_MARGIN_X, field="presenter_margin_x",
+    )
+    out["presenter_margin_y"] = _num(
+        data.get("presenter_margin_y"), lo=0.0, hi=0.5,
+        default=DEFAULT_PRESENTER_MARGIN_Y, field="presenter_margin_y",
+    )
+    key = str(data.get("presenter_key") or DEFAULT_PRESENTER_KEY).strip()
+    if key not in OVERLAY_KEY_MODES:
+        # Anything else has to be a colour literal, and resolve_key_colour is
+        # the one place that knows which spellings are accepted.
+        try:
+            resolve_key_colour(key)
+        except CompositeSettingsError as e:
+            raise ReelSettingsError(str(e)) from None
+    out["presenter_key"] = key
+    out["presenter_key_similarity"] = _num(
+        data.get("presenter_key_similarity"), lo=0.01, hi=1.0,
+        default=DEFAULT_KEY_SIMILARITY, field="presenter_key_similarity",
+    )
+    out["presenter_key_blend"] = _num(
+        data.get("presenter_key_blend"), lo=0.0, hi=1.0,
+        default=DEFAULT_KEY_BLEND, field="presenter_key_blend",
+    )
+    out["presenter_key_choke"] = _whole(
+        data.get("presenter_key_choke"), lo=0, hi=4,
+        default=DEFAULT_KEY_CHOKE, field="presenter_key_choke",
+    )
+    out["presenter_key_feather"] = _num(
+        data.get("presenter_key_feather"), lo=0.0, hi=4.0,
+        default=DEFAULT_KEY_FEATHER, field="presenter_key_feather",
+    )
+
     out["broll_scale"] = _num(
         data.get("broll_scale"), lo=MIN_BROLL_SCALE, hi=1.0,
         default=DEFAULT_BROLL_SCALE, field="broll_scale",

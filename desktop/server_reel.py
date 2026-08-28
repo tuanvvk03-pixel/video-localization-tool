@@ -36,6 +36,8 @@ from engine.reel_batch import (
     run_reel_batch_plan,
 )
 from engine.reel_settings import (
+    ALLOWED_ANCHORS,
+    ALLOWED_BACKGROUND_EXTS,
     ALLOWED_BGM_EXTS,
     ALLOWED_BROLL_EXTS,
     ALLOWED_GROUP_BY,
@@ -75,12 +77,14 @@ def handle_reel_defaults(_body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         "transitions": sorted(ALLOWED_TRANSITIONS),
         "auto_transitions": list(AUTO_TRANSITIONS),
         "group_by": sorted(ALLOWED_GROUP_BY),
+        "anchors": sorted(ALLOWED_ANCHORS),
         "encoders": sorted(ALLOWED_VIDEO_ENCODERS),
         "accepts": {
             "presenter": sorted(ALLOWED_PRESENTER_EXTS),
             "broll": sorted(ALLOWED_BROLL_EXTS),
             "store": sorted(ALLOWED_BROLL_EXTS),
             "outro": sorted(ALLOWED_OUTRO_EXTS),
+            "background": sorted(ALLOWED_BACKGROUND_EXTS),
             "voice": sorted(ALLOWED_VOICE_EXTS),
             "bgm": sorted(ALLOWED_BGM_EXTS),
         },
@@ -100,6 +104,7 @@ def _build_plan(body: dict[str, Any]):
             store=str(body.get("store") or "") or None,
             outro=str(body.get("outro") or "") or None,
             bgm=str(body.get("bgm") or "") or None,
+            backgrounds=_as_list(body.get("backgrounds")) or None,
             out_dir=str(body["out_dir"]),
             settings=body.get("settings") if isinstance(body.get("settings"), dict) else {},
             overwrite=bool(body.get("overwrite")),
@@ -122,6 +127,7 @@ def handle_reel_plan(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         "has_outro": plan.outro is not None,
         "has_store": plan.store is not None,
         "broll_count": len(plan.broll),
+        "background_count": len(plan.backgrounds),
         "outputs": [
             {"name": j.out_path.name,
              "folder": (j.out_path.parent.name
@@ -164,6 +170,7 @@ def handle_reel_preview(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         prepared = prepare_reel(
             presenter=job.presenter, voice=job.voice, broll=list(plan.broll),
             store=plan.store, outro=plan.outro, bgm=plan.bgm,
+            background=job.background,
             settings=plan.settings, seed=job.seed, ffmpeg=ffmpeg, ffprobe=ffprobe,
         )
     except ReelComposeError as e:

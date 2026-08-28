@@ -209,6 +209,42 @@ shift of only 0.2-0.9s to get there. When no offset can hide every seam — a cl
 that wraps more often than the cutaways can cover — the plan says so in its
 notes rather than shipping it quietly.
 
+## Presenter over a background video
+
+By default a presenter shot fills the frame with the clip as it is. Given a
+background video, those shots become the *composite* look instead: the background
+fills the frame and the presenter is keyed onto it at an anchor — the same
+arrangement [16 — batch composite](16_batch_composite.md) produces, and
+deliberately the same code path for the key, because the same clips feed both
+tools. A key tuned in one has to mean the same thing in the other.
+
+Measured on the real assets: every one of the AI presenter clips sampled sits on
+RGB (0,0,0), so `presenter_key: "auto"` keys that black matte out of them with no
+configuration at all. Clips that carry real alpha are used as-is, and a WebM/VP9
+cut-out is decoded with `libvpx-vp9` because ffmpeg's native decoder silently
+drops the alpha plane.
+
+**Only presenter shots are composited.** A screen recording keyed onto a
+background would be nonsense, and the outro is a finished asset.
+
+Backgrounds are a **pool, not a third axis**. Crossing them in would turn a
+255-video run into 765; instead each output picks one from its own seed, which
+varies the batch without changing its size — and re-rendering one video picks the
+same background again.
+
+The background runs on body time like the presenter does, so it does not restart
+every time the picture returns from a cutaway.
+
+`presenter_anchor`, `presenter_scale`, `presenter_margin_x/y` place the presenter;
+`presenter_key`, `presenter_key_similarity`, `presenter_key_blend`,
+`presenter_key_choke` and `presenter_key_feather` are the composite generator's
+key controls under their reel names. The reasoning behind those defaults — why
+the key is tight and the rim is removed spatially rather than chromatically —
+lives in `composite_settings` and is not repeated here.
+
+Audio is untouched by this: the narration is still the clock, and the background
+video's own audio is not mixed in.
+
 ## Everything except a starting point is optional
 
 | Left out | What happens |
@@ -286,10 +322,12 @@ that snaps back to the top mid-shot reads as a glitch, a 2% slowdown does not.
 Past `MAX_BROLL_STRETCH` (1.5x) it would look like slow motion, so looping is
 then the lesser evil and the plan says so.
 
-**Several screen recordings beat one.** Cutaways rotate through the pool. With a
-single 5s recording and three ~3s cutaways there is not enough distinct footage:
-the planner takes the clip's tail when a shot will not fit rather than restarting
-at zero every time, but that is damage control, not a substitute.
+**Several screen recordings beat one.** Cutaways rotate through the pool in
+order, so two recordings give the first cutaway one and the second the other,
+then back to the first. With a single 5s recording and three ~3s cutaways there
+is not enough distinct footage: the planner takes the clip's tail when a shot
+will not fit rather than restarting at zero every time, but that is damage
+control, not a substitute.
 
 ## CLI
 
@@ -319,7 +357,7 @@ file is deleted first.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/reel/defaults` | Settings schema, transitions, accepted extensions |
+| `POST /api/reel/defaults` | Settings schema, transitions, anchors, accepted extensions |
 | `POST /api/reel/plan` | Dry run — how many videos, under what names |
 | `POST /api/reel/preview` | The actual cut schedule for one of them |
 | `POST /api/reel/start` | Queue the batch; returns a job id |

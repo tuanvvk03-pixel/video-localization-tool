@@ -999,5 +999,16 @@
   "reel.brollScale.full": "Đoạn quay app phủ kín khung hình.",
   "reel.ramp": "Chậm dần về cuối",
   "reel.ramp.hint": "Cú người nói càng về sau càng dài, để cú cuối trước màn tải app là cảnh dài nhất — giống video mẫu. Để 0 thì các cảnh đều nhau.",
-  "reel.transition.varied": "Mỗi cú một kiểu (động hơn)"
+  "reel.transition.varied": "Mỗi cú một kiểu (động hơn)",
+  "reel.background": "Video nền (ghép AI lên nền)",
+  "reel.background.hint": "Để trống thì clip người nói chiếm trọn khung. Có nền thì người nói được tách nền và đặt lên nền — mỗi video tự bốc một nền trong thư mục.",
+  "reel.overlay.anchor": "Vị trí người AI",
+  "reel.overlay.scale": "Cỡ người AI",
+  "reel.overlay.key": "Tách nền",
+  "reel.overlay.hint": "Chỉ áp cho cảnh người nói. Đoạn quay app và outro giữ nguyên.",
+  "reel.key.auto": "Tự động (dùng alpha, không có thì tách đen)",
+  "reel.key.black": "Tách nền đen",
+  "reel.key.green": "Tách nền xanh lá",
+  "reel.key.none": "Không tách",
+  "reel.key.edge": "Làm sạch viền"
 }

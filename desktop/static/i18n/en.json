@@ -999,5 +999,16 @@
   "reel.brollScale.full": "The recording fills the frame edge to edge.",
   "reel.ramp": "Slow down towards the end",
   "reel.ramp.hint": "Later presenter shots run longer, so the beat before the store is the longest in the ad - as the reference does. 0 spaces every shot evenly.",
-  "reel.transition.varied": "A different one per cut (busier)"
+  "reel.transition.varied": "A different one per cut (busier)",
+  "reel.background": "Background video (composite mode)",
+  "reel.background.hint": "Leave empty and the presenter clip fills the frame. Given one, the presenter is keyed onto it instead - each video picks a background from the folder.",
+  "reel.overlay.anchor": "Presenter position",
+  "reel.overlay.scale": "Presenter size",
+  "reel.overlay.key": "Background removal",
+  "reel.overlay.hint": "Presenter shots only. Screen recordings and the outro are untouched.",
+  "reel.key.auto": "Auto (use alpha, else key black)",
+  "reel.key.black": "Key out black",
+  "reel.key.green": "Key out green",
+  "reel.key.none": "No key",
+  "reel.key.edge": "Edge cleanup"
 }

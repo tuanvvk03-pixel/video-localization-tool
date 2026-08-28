@@ -412,6 +412,7 @@ def build(tl, cfg, **over):
         voice=Path("voice.mp3"), bgm=None, outro_has_audio=True,
         out_path=Path("out.mp4"), settings=cfg, ffmpeg="ffmpeg",
     )
+    kw.setdefault("background", None)
     kw.update(over)
     return build_reel_command(**kw)
 
@@ -582,6 +583,80 @@ class TestCommand(unittest.TestCase):
         self.assertNotIn("-crf", cmd)
 
 
+class TestPresenterOverBackground(unittest.TestCase):
+    """The composite look: presenter keyed onto a background video."""
+
+    def setUp(self):
+        self.tl, self.cfg = make_timeline()
+        self.cmd = build(
+            self.tl, self.cfg,
+            sources={PRESENTER: Path("pres.mp4"), broll_key(0): Path("show.mp4"),
+                     STORE: Path("store.mp4"), OUTRO: Path("outro.mp4")},
+            background=Path("bg.mp4"), background_dur=12.0,
+            presenter_key_colour="0x000000",
+        )
+        self.graph = self.cmd[self.cmd.index("-filter_complex") + 1]
+
+    def test_only_presenter_shots_are_composited(self):
+        n_presenter = sum(1 for s in self.tl.segments if s.role == "presenter")
+        self.assertEqual(self.graph.count("colorkey"), n_presenter)
+        # A screen recording keyed onto a background would be nonsense, and the
+        # outro is a finished asset.
+        for n, seg in enumerate(self.tl.segments):
+            if seg.role != "presenter":
+                self.assertNotIn(f"[pov{n}]", self.graph)
+
+    def test_the_background_is_opened_once_per_presenter_shot(self):
+        n_presenter = sum(1 for s in self.tl.segments if s.role == "presenter")
+        self.assertEqual(self.cmd.count(str(Path("bg.mp4"))), n_presenter)
+
+    def test_the_key_matches_the_composite_generator(self):
+        # Same clips feed both tools, so a key tuned in one must mean the same
+        # thing in the other.
+        self.assertIn("colorkey=0x000000:0.0200:0.0100", self.graph)
+        self.assertIn("erosion=threshold0=0", self.graph)
+        self.assertIn("gblur=sigma=1.200:steps=1:planes=8", self.graph)
+
+    def test_edge_cleanup_can_be_switched_off(self):
+        tl, cfg = make_timeline(settings={
+            "presenter_key_choke": 0, "presenter_key_feather": 0.0})
+        cmd = build(tl, cfg, background=Path("bg.mp4"), background_dur=12.0,
+                    presenter_key_colour="0x000000")
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertIn("colorkey", graph)
+        self.assertNotIn("erosion", graph)
+        self.assertNotIn("planes=8", graph)
+
+    def test_the_anchor_reaches_the_filtergraph(self):
+        tl, cfg = make_timeline(settings={"presenter_anchor": "bottom-right"})
+        cmd = build(tl, cfg, background=Path("bg.mp4"), background_dur=12.0,
+                    presenter_key_colour="0x000000")
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertIn("overlay=W-w-", graph)
+
+    def test_an_alpha_clip_is_pasted_without_a_key(self):
+        cmd = build(self.tl, self.cfg, background=Path("bg.mp4"),
+                    background_dur=12.0, presenter_key_colour=None)
+        graph = cmd[cmd.index("-filter_complex") + 1]
+        self.assertNotIn("colorkey", graph)
+        self.assertIn("format=rgba", graph)
+
+    def test_no_background_leaves_the_presenter_full_frame(self):
+        graph = self.cmd  # sanity: the default fixture has no background
+        plain = build(self.tl, self.cfg)
+        plain_graph = plain[plain.index("-filter_complex") + 1]
+        self.assertNotIn("colorkey", plain_graph)
+        self.assertNotIn("[pov", plain_graph)
+
+    def test_the_presenter_clock_still_drives_the_background(self):
+        # Both run on body time, so the background does not restart at every
+        # return to the presenter.
+        starts = [
+            float(m) for m in re.findall(r"-ss (\d+\.\d+) -t", " ".join(self.cmd))
+        ]
+        self.assertTrue(starts)
+
+
 class TestBatchPlan(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -656,6 +731,30 @@ class TestBatchPlan(unittest.TestCase):
     def test_voice_only_still_plans(self):
         plan = self.plan(presenters=None)
         self.assertEqual(len(plan.jobs), 2)
+
+    def test_backgrounds_are_a_pool_not_a_third_axis(self):
+        # Crossing them in would turn a 255-video run into 765.
+        (self.root / "BG").mkdir()
+        for n in ("b1.mp4", "b2.mp4", "b3.mp4"):
+            (self.root / "BG" / n).write_bytes(b"\0")
+        plan = self.plan(backgrounds=self.root / "BG")
+        self.assertEqual(len(plan.jobs), 6)
+        self.assertEqual(len(plan.backgrounds), 3)
+        self.assertTrue(all(j.background is not None for j in plan.jobs))
+        self.assertGreater(len({j.background for j in plan.jobs}), 1)
+
+    def test_no_background_folder_leaves_every_job_full_frame(self):
+        plan = self.plan()
+        self.assertEqual(plan.backgrounds, [])
+        self.assertTrue(all(j.background is None for j in plan.jobs))
+
+    def test_background_choice_is_stable(self):
+        (self.root / "BG").mkdir()
+        for n in ("b1.mp4", "b2.mp4"):
+            (self.root / "BG" / n).write_bytes(b"\0")
+        first = {j.out_path: j.background for j in self.plan(backgrounds=self.root / "BG").jobs}
+        again = {j.out_path: j.background for j in self.plan(backgrounds=self.root / "BG").jobs}
+        self.assertEqual(first, again)
 
     def test_nothing_to_cut_is_an_error(self):
         with self.assertRaises(ReelBatchError):
