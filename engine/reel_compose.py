@@ -607,10 +607,12 @@ def prepare_reel(
         # catch, and impossible to spot in a progress log.
         if presenter_key_colour == "0x000000" and not looks_like_a_cutout(ffmpeg, pres):
             warnings.append(
-                f"{pres.name} does not look background-removed (its corners are "
-                "not black), so keying it onto the background will paste a "
-                "rectangle. The presenter folder should hold the cut-out "
-                "version; the untouched take goes in presenter_originals."
+                f"The top of {pres.name} is not black. Either it is not the "
+                "cut-out version - in which case keying it onto the background "
+                "pastes a rectangle, and the presenter folder should hold the "
+                "cut-out while the untouched take goes in presenter_originals - "
+                "or the subject fills the frame so completely that almost none "
+                "of the background will show."
             )
         if presenter_key_colour is None and not carries_alpha and mode == "none":
             warnings.append(

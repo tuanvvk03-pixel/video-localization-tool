@@ -247,10 +247,20 @@ presenter pool holds the **cut-out** version — that is what gets keyed onto th
 background — and `presenter_originals` holds the untouched take. Swap them and
 colorkey finds no matte, so the presenter pastes over the background as an opaque
 rectangle: a broken video that still renders and still reports success.
-`looks_like_a_cutout` samples the frame's four corners and warns when a clip
-about to be keyed onto black is not black at its edges. Three of four corners,
-not all: on a real cut-out the subject reached into one and it measured
-(107,83,84) while the other three were exactly (0,0,0).
+`looks_like_a_cutout` samples the **top edge** and warns when a clip about to be
+keyed onto black is not black there.
+
+Only the top edge, and that is the whole trick. These are vertical portraits, so
+the subject fills the lower half from side to side. Measured across 27 real
+cut-outs, the bottom corners were black in only 12 and 13 of them, while
+top-left was black in 27, top-right in 26 and top-centre in 25 — and across the
+27 untouched takes of the same shoots, not one of those three points was black.
+Two of three separates them cleanly. The four-corner rule this replaced was
+generalised from a single clip and rejected 11 of the 27 genuine cut-outs.
+
+The one remaining false alarm is a tight close-up whose subject fills the frame
+edge to edge, which is worth hearing about anyway: composited, almost none of the
+background will show.
 
 The two versions must therefore be the *same length*. `prepare_reel` compares
 them and warns when they differ by more than 0.25s, because a mismatch shows up

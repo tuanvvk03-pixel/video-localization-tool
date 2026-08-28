@@ -704,37 +704,56 @@ class TestCutoutProbe(unittest.TestCase):
     opaque rectangle - a broken video that renders and reports success.
     """
 
-    def test_three_black_corners_are_enough(self):
-        # A subject can reach into one corner: on a real cut-out the
-        # bottom-right measured (107,83,84) while the rest were exactly black.
+    @staticmethod
+    def _probe(pixels):
+        """Run looks_like_a_cutout against canned sample points."""
         import unittest.mock as mock
+        it = iter(pixels)
 
-        def fake(pixels):
-            it = iter(pixels)
+        def run(*_a, **_k):
+            return mock.Mock(stdout=bytes(next(it)))
 
-            def run(*_a, **_k):
-                return mock.Mock(stdout=bytes(next(it)))
-            return run
+        with mock.patch("engine.reel_timeline.subprocess.run", side_effect=run):
+            return looks_like_a_cutout("ffmpeg", "x.mp4")
 
-        with mock.patch("engine.reel_timeline.subprocess.run",
-                        side_effect=fake([(0, 0, 0), (0, 0, 0), (0, 0, 0), (107, 83, 84)])):
-            self.assertTrue(looks_like_a_cutout("ffmpeg", "x.mp4"))
+    def test_a_black_top_edge_is_a_cutout(self):
+        self.assertTrue(self._probe([(0, 0, 0)] * 3))
+
+    def test_two_of_three_is_enough(self):
+        # Hair reaching into one of the top points is normal and must not
+        # disqualify the clip: across 27 real cut-outs, top-left was black in
+        # all 27 but top-centre in only 25.
+        self.assertTrue(self._probe([(0, 0, 0), (0, 0, 0), (130, 93, 70)]))
+
+    def test_one_of_three_is_not_enough(self):
+        # The dangerous direction is a *missed* mistake, so the loose rule that
+        # would have accepted this is deliberately not used.
+        self.assertFalse(self._probe([(0, 0, 0), (198, 182, 151), (130, 93, 70)]))
 
     def test_a_real_scene_is_not_mistaken_for_a_cutout(self):
+        # Measured on an untouched take from the same shoot.
+        self.assertFalse(
+            self._probe([(42, 42, 42), (116, 155, 174), (86, 101, 113)])
+        )
+
+    def test_the_bottom_of_the_frame_is_never_consulted(self):
+        """The subject fills it, so it says nothing about the matte.
+
+        Across 27 real cut-outs the bottom corners were black in only 12 and 13.
+        The four-corner rule this replaced rejected 11 genuine cut-outs.
+        """
         import unittest.mock as mock
+        calls = []
 
-        def fake(pixels):
-            it = iter(pixels)
+        def run(cmd, *_a, **_k):
+            calls.append(" ".join(cmd))
+            return mock.Mock(stdout=bytes((0, 0, 0)))
 
-            def run(*_a, **_k):
-                return mock.Mock(stdout=bytes(next(it)))
-            return run
-
-        # Measured on the untouched take: only one corner is anywhere near dark.
-        with mock.patch("engine.reel_timeline.subprocess.run",
-                        side_effect=fake([(42, 42, 42), (116, 155, 174),
-                                          (86, 101, 113), (108, 83, 84)])):
-            self.assertFalse(looks_like_a_cutout("ffmpeg", "x.mp4"))
+        with mock.patch("engine.reel_timeline.subprocess.run", side_effect=run):
+            looks_like_a_cutout("ffmpeg", "x.mp4")
+        self.assertEqual(len(calls), 3)
+        for c in calls:
+            self.assertNotIn("ih-", c)
 
 
 class TestBatchPlan(unittest.TestCase):
