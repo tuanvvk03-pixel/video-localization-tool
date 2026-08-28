@@ -143,6 +143,49 @@ The same arithmetic is why the store shot and the outro are capped at
 render ended with the install completing and then jumping back to the *Install*
 button for the last quarter second.
 
+## When the narration outlasts the footage
+
+The common case, not the exception: 31 of the 51 presenter clips measured are
+12.4s against narrations of 17.7-26.9s. Three things carry the difference, and
+only the third needed building.
+
+**The cutaways do most of the work.** Because the presenter is only on screen in
+pieces, a 12.4s clip covers a 26.9s narration with room to spare — measured, it
+accumulates 11.3s of screen time out of the 12.4s available. The planner adds
+cutaways as the narration grows (7, 9 and 11 shots for the five real narration
+lengths), so the presenter's share stays roughly flat.
+
+**Screen recordings repeat, and only more recordings fix that.** A single 5.0s
+recording has to fill 9.2s (Arabic) to 12.9s (bengali) of cutaway. Each shot
+takes a different offset so the framing differs, but it is the same footage two
+or three times. Adding recordings to the pool is the real answer; the planner
+rotates through them.
+
+**The presenter clip's loop seam is hidden behind a cutaway.** A short clip wraps
+back to its first frame at every multiple of its own length, and left alone that
+seam lands *inside* a presenter shot — the person visibly jumps back
+mid-sentence. It happened in all three of the first cases examined.
+
+The fix is not to move the cut but to slide where the clip *starts*, which
+offsets every seam together at no cost to the rhythm: pause-snapping is
+untouched, and a talking-head loop has no privileged first frame. Nudging cuts
+was tried first and could not rescue the last presenter shot before the store
+capture, whose end is a fixed boundary; it left seams exposed for up to 1.07s.
+
+Measured over 440 combinations (presenter clips of 6-49s against all five real
+narrations, eight seeds each):
+
+| | exposed shots | total exposed |
+|---|---|---|
+| before | 64 | up to 1.07s each |
+| moving cuts | 64 | up to 1.07s each |
+| **sliding the clip's start** | **16** | 5.7s, all at a 8s clip |
+
+Every real clip length is clean, and 81 of 144 realistic combinations need a
+shift of only 0.2-0.9s to get there. When no offset can hide every seam — a clip
+that wraps more often than the cutaways can cover — the plan says so in its
+notes rather than shipping it quietly.
+
 ## Everything except a starting point is optional
 
 | Left out | What happens |

@@ -263,6 +263,70 @@ def _enforce_min(bounds: list[float], mins: Sequence[float],
     return out
 
 
+def _presenter_origin(
+    edges: Sequence[float], roles: Sequence[str], clip_dur: float, D: float,
+    span: float, notes: list[str],
+) -> float:
+    """Where in the presenter clip to start, so its loop seam hides in a cutaway.
+
+    A presenter clip shorter than the narration wraps back to its start at every
+    multiple of its own length - measured on the real assets, 31 of 51 clips are
+    12.4s against narrations of 17.7-26.9s. Landing that seam inside a presenter
+    shot shows as the person jumping back mid-sentence.
+
+    Sliding the clip's start offsets every seam together, which costs nothing:
+    the cut rhythm is untouched, pause-snapping is untouched, and a talking-head
+    loop has no privileged first frame. Nudging the cuts instead was tried first
+    and could not fix the last presenter shot before the store capture, whose end
+    is a fixed boundary - it left seams exposed for up to 1.07s.
+
+    Returns 0.0 when the clip never wraps, or when no offset hides every seam
+    (which is then reported rather than shipped silently).
+    """
+    if clip_dur <= 0.05 or clip_dur >= span:
+        return 0.0
+
+    def exposed(origin: float) -> float:
+        """Seconds of seam visible inside a presenter shot at this offset."""
+        total = 0.0
+        for i, role in enumerate(roles):
+            if role != "presenter":
+                continue
+            lo, hi = edges[i] - D, edges[i + 1]
+            k = 1
+            while True:
+                seam = k * clip_dur - origin
+                if seam >= hi:
+                    break
+                if seam > lo:
+                    total += min(hi - seam, seam - lo)
+                k += 1
+                if k > 64:  # pathological clip_dur; stop rather than spin
+                    break
+        return total
+
+    best, best_cost = 0.0, exposed(0.0)
+    if best_cost <= 1e-9:
+        return 0.0
+    # 0.1s steps: finer than the eye can place a cut, coarse enough to stay cheap.
+    step = 0.1
+    n = int(clip_dur / step)
+    for i in range(1, n + 1):
+        origin = i * step
+        cost = exposed(origin)
+        if cost < best_cost - 1e-9:
+            best, best_cost = origin, cost
+            if best_cost <= 1e-9:
+                break
+    if best_cost > 1e-9:
+        notes.append(
+            f"The presenter clip ({clip_dur:.1f}s) loops more often than the "
+            "cutaways can cover; a longer clip would avoid a visible jump."
+        )
+    return best
+
+
+
 def plan_timeline(
     *,
     body_sec: float,
@@ -361,6 +425,12 @@ def plan_timeline(
     # their own cursor so consecutive cutaways continue the scroll instead of
     # restarting it, wrapping around when the recording runs short.
     edges = [0.0, *bounds, span]
+    # A short presenter clip wraps; slide its start so that seam falls while the
+    # app is on screen. Costs nothing - the cut rhythm is already settled here.
+    origin = (
+        _presenter_origin(edges, roles, float(presenter_dur), D, span, notes)
+        if have_presenter and presenter_dur else 0.0
+    )
     cursors: dict[str, float] = {}
     segments: list[Segment] = []
     broll_at = 0
@@ -394,7 +464,7 @@ def plan_timeline(
             # narration has got to. This is the whole point: coming back to the
             # presenter must find them further along, not repeating themselves.
             _add("presenter", PRESENTER, start, visible,
-                 start if first else start - D, snapped)
+                 (start if first else start - D) + origin, snapped)
         else:
             key, clip_dur = broll[broll_at % len(broll)]
             broll_at += 1

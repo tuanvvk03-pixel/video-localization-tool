@@ -120,14 +120,57 @@ class TestTimelineShape(unittest.TestCase):
 class TestPresenterClock(unittest.TestCase):
     """The point of the whole design: the presenter never rewinds."""
 
-    def test_presenter_source_time_equals_body_time(self):
+    def test_presenter_source_time_tracks_body_time(self):
+        """Source time advances exactly as fast as output time.
+
+        Not equality: a short clip's start is slid so its loop seam hides in a
+        cutaway (see _presenter_origin), which offsets every shot by the same
+        constant. What must never drift is the *rate*.
+        """
         tl, cfg = make_timeline()
         D = cfg["transition_sec"]
+        offsets = []
         for seg in tl.segments:
             if seg.role != "presenter":
                 continue
-            expected = seg.start if seg.material == seg.visible else seg.start - D
-            self.assertAlmostEqual(seg.source_start, max(0.0, expected), places=6)
+            body_time = seg.start if seg.material == seg.visible else seg.start - D
+            offsets.append(seg.source_start - body_time)
+        self.assertGreater(len(offsets), 1)
+        for o in offsets[1:]:
+            self.assertAlmostEqual(o, offsets[0], places=6)
+
+    def test_presenter_loop_seam_is_hidden_by_a_cutaway(self):
+        """A clip shorter than the narration must not jump back on camera.
+
+        Measured across presenter lengths of 10-49s against all five real
+        narration lengths, the seam was exposed for up to 1.07s before the start
+        offset was introduced.
+        """
+        for clip in (10.0, 12.4, 15.0, 17.2, 20.0):
+            for seed in range(6):
+                tl, _ = make_timeline(presenter_dur=clip, seed=seed)
+                for seg in tl.segments:
+                    if seg.role != "presenter":
+                        continue
+                    for k in range(1, 12):
+                        seam = k * clip
+                        self.assertFalse(
+                            seg.source_start < seam < seg.source_end - 1e-9,
+                            f"clip {clip}s seed {seed}: loop at {seam}s shows "
+                            f"inside a presenter shot ({seg.source_start:.2f}"
+                            f"-{seg.source_end:.2f})",
+                        )
+
+    def test_a_clip_too_short_to_hide_is_reported(self):
+        # 3s against a 23.8s narration wraps far more often than the cutaways
+        # can cover. That has to be said, not shipped quietly.
+        tl, _ = make_timeline(presenter_dur=3.0)
+        self.assertTrue(any("loops more often" in n for n in tl.notes), tl.notes)
+
+    def test_a_clip_longer_than_the_narration_starts_at_zero(self):
+        tl, _ = make_timeline(presenter_dur=60.0)
+        first = next(s for s in tl.segments if s.role == "presenter")
+        self.assertAlmostEqual(first.source_start, 0.0, places=6)
 
     def test_presenter_offsets_only_move_forward(self):
         tl, _ = make_timeline()
