@@ -2,34 +2,34 @@
    Extracted from UI/Ui_desktop.html so component styles can reference
    them by custom-property name (no duplication of hex values). */
 :root {
-  --brand-1: #593E67;
-  --brand-2: #84495F;
-  --brand-3: #B85B56;
-  --brand-4: #DE741C;
-  --brand-5: #FEA837;
+  --brand-1: #2DD4BF;
+  --brand-2: #60A5FA;
+  --brand-3: #FB7185;
+  --brand-4: #14B8A6;
+  --brand-5: #FBBF24;
 
-  --bg-0: #0F1115;
-  --bg-1: #171A21;
-  --bg-2: #1D212A;
-  --bg-3: #232833;
-  --line: #2B3240;
-  --line-soft: #232A36;
+  --bg-0: #101114;
+  --bg-1: #17191D;
+  --bg-2: #202329;
+  --bg-3: #282C33;
+  --line: #343941;
+  --line-soft: #2A2F36;
 
-  --text-1: #F4F1ED;
-  --text-2: #C7C0B9;
-  --text-3: #8B92A1;
+  --text-1: #F5F7FA;
+  --text-2: #CBD3DD;
+  --text-3: #8F9AA8;
 
-  --success: #FEA837;
-  --warning: #B85B56;
-  --running: #DE741C;
-  --queued: #84495F;
-  --active: #593E67;
-  --danger: #B85B56;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --running: #38BDF8;
+  --queued: #8F9AA8;
+  --active: #14B8A6;
+  --danger: #FB7185;
 
-  --shadow-lg: 0 20px 50px rgba(0, 0, 0, .35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, .22);
-  --radius-xl: 22px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --radius-sm: 10px;
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, .34);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, .22);
+  --radius-xl: 12px;
+  --radius-lg: 8px;
+  --radius-md: 8px;
+  --radius-sm: 6px;
 }
