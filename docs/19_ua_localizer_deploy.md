@@ -153,18 +153,14 @@ Cách chạy: mỗi lần có người mở tool, tool gọi `GET <UALOC_ADC_API
 - Tool dùng lại câu trả lời trong 60 giây.
 - Khi ADC không trả lời được (chưa deploy `/api/toi`, Cloud Run lỗi), tool tạm dùng danh sách người dùng của chính nó.
 
-Phần bên repo ADC (`D:\phan tichdc-cloud-pipeline`, sửa ngày 2026-12-04, **chưa commit**):
+Phần bên ADC **đã deploy ngày 2026-12-04**:
 
-- `web/main.py`: route `/api/toi`.
-- `web/templates/base.html`: nhóm menu "Công cụ" → **Chuyển ngữ video**, hiện cho mọi vai trò.
-- `tests/test_api_toi.py`.
+- route `/api/toi`;
+- nhóm menu "Công cụ" → **Chuyển ngữ video**, hiện cho mọi vai trò.
 
-Deploy ADC: lệnh nằm ở CHANGELOG của repo ADC, mục 2026-12-04. Repo này công khai nên không ghi tên project GCP ở đây.
+Chi tiết và cách quay lại bản cũ nằm ở CHANGELOG của repo ADC, mục 2026-12-04. Repo này công khai nên không ghi tên project GCP ở đây.
 
-- Lần build đó lấy **toàn bộ thư mục `web/` đang có trên máy**, kể cả các thay đổi chưa commit khác.
-- Dùng `gcloud run services update --image` như lần deploy 02/12, để giữ nguyên biến môi trường và số instance.
-
-Deploy ADC trước hay sau khi thêm `UALOC_ADC_API` vào `.env` đều được.
+Thêm `UALOC_ADC_API` vào `.env` lúc nào cũng được: trước đó tool dùng danh sách riêng của nó.
 
 ## 5. Cho server tự chạy cùng Windows
 
