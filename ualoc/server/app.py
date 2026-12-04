@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import time
 import unicodedata
 import uuid
@@ -284,7 +285,15 @@ def create_app(settings: Settings | None = None, *, engine: tts.TTSEngine | None
                     out.write(chunk)
             try:
                 info = media.probe(target)
-            except Exception:
+            except Exception as exc:
+                try:
+                    media.ffprobe()
+                except media.MediaError as missing:
+                    # The server's fault, not the file's: say so, so nobody re-exports a good video.
+                    print(f"error: {missing}", file=sys.stderr, flush=True)
+                    raise BadInput("Máy chủ chưa tìm thấy ffprobe nên chưa đọc được video nào. "
+                                   "Báo quản trị viên kiểm tra FFPROBE_BIN trong ualoc\\.env.")
+                print(f"probe failed for {name}: {redact(str(exc))[:300]}", file=sys.stderr, flush=True)
                 raise BadInput("Không đọc được file này như một video.")
             if not info.has_audio:
                 raise BadInput("Video không có tiếng: không có lời thoại để chuyển ngữ.")

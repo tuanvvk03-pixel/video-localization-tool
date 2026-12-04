@@ -215,7 +215,11 @@ def test_upload_validation(env, tmp_path):
     assert upload(client, "ua1@x.com", txt, ["es-MX-DaliaNeural"]).status_code == 400
     fake = tmp_path / "fake.mp4"
     fake.write_bytes(b"not a video")
-    assert "video" in upload(client, "ua1@x.com", fake, ["es-MX-DaliaNeural"]).json()["error"]
+    assert "Không đọc được file" in upload(client, "ua1@x.com", fake, ["es-MX-DaliaNeural"]).json()["error"]
+    with pytest.MonkeyPatch.context() as mp:      # a missing ffprobe is the server's fault, not the video's
+        mp.setenv("FFPROBE_BIN", str(tmp_path / "nowhere" / "ffprobe.exe"))
+        err = upload(client, "ua1@x.com", video, ["es-MX-DaliaNeural"]).json()["error"]
+        assert "ffprobe" in err and "Không đọc được file" not in err
     mute = make_video(tmp_path / "mute.mp4", with_audio=False)
     assert "tiếng" in upload(client, "ua1@x.com", mute, ["es-MX-DaliaNeural"]).json()["error"]
     assert db.jobs() == []

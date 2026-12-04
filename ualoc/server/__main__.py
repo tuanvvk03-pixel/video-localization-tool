@@ -19,9 +19,17 @@ def main() -> int:
 
     import uvicorn
 
+    from ..core import media
     from .app import create_app
     from .settings import SettingsError, load
 
+    try:     # fail at start, not on the first upload
+        media.ffmpeg()
+        media.ffprobe()
+    except media.MediaError as exc:
+        print(f"error: {exc}\n  Fix FFMPEG_BIN / FFPROBE_BIN in ualoc\\.env (full path to ffmpeg.exe / ffprobe.exe).",
+              file=sys.stderr)
+        return 2
     settings = load()
     try:
         app = create_app(settings)
