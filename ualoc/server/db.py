@@ -175,6 +175,24 @@ class DB:
                           "VALUES (?, ?, ?, 1, ?, ?)", (email, name, role, now, now))
         return not exists
 
+    def sync_user(self, email: str, name: str, role: str) -> str:
+        """Mirror someone from the ADC user list: add them (active) or refresh name and
+        role. `active` is left alone, so a block set in this tool stays. Returns what
+        changed ("" when nothing did)."""
+        now = time.time()
+        email = email.strip().lower()
+        with self.conn() as c:
+            row = c.execute("SELECT name, role FROM users WHERE email = ?", (email,)).fetchone()
+            if row is None:
+                c.execute("INSERT INTO users (email, name, role, active, created_at, updated_at) "
+                          "VALUES (?, ?, ?, 1, ?, ?)", (email, name, role, now, now))
+                return f"new: {name} {role}"
+            if (row["name"], row["role"]) == (name, role):
+                return ""
+            c.execute("UPDATE users SET name = ?, role = ?, updated_at = ? WHERE email = ?",
+                      (name, role, now, email))
+            return f"{row['name']} {row['role']} -> {name} {role}"
+
     def set_active(self, email: str, active: bool) -> None:
         with self.conn() as c:
             c.execute("UPDATE users SET active = ?, updated_at = ? WHERE email = ?",

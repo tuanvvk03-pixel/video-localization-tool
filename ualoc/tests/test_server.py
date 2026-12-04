@@ -9,6 +9,7 @@ import time
 import zipfile
 from pathlib import Path
 
+import httpx
 import jwt
 import numpy as np
 import pytest
@@ -19,7 +20,7 @@ from ualoc.core import audio, media
 from ualoc.core.tts import Voice
 from ualoc.server import worker as worker_mod
 from ualoc.server.app import create_app, parse_glossary, safe_file_name
-from ualoc.server.auth import Verifier
+from ualoc.server.auth import AdcUnavailable, Verifier
 from ualoc.server.settings import Settings, SettingsError
 
 TEAM = "team.cloudflareaccess.com"
@@ -667,3 +668,111 @@ def test_old_database_is_upgraded(tmp_path):
     assert db.job_usage("j1") == {"tts_chars": 900, "renders": 1, "llm_calls": 2, "llm_in": 1500, "llm_out": 300}
     DB(path)                                                              # opening again adds nothing twice
     assert db.tts_chars_since(0) == 900
+
+
+# ------------------------------------------------ user list shared with ADC
+class FakeADC:
+    """ADC's /api/toi: who holds this JWT, by its own user list."""
+
+    def __init__(self, users=None):
+        self.users = dict(users or {})      # email -> (vai_tro, ten); missing = refused
+        self.down = False
+        self.calls = 0
+
+    def __call__(self, token):
+        self.calls += 1
+        if self.down:
+            raise AdcUnavailable("HTTP 404")
+        email = jwt.decode(token, options={"verify_signature": False})["email"]
+        if email not in self.users:
+            return None
+        role, name = self.users[email]
+        return {"email": email, "ten": name, "vai_tro": role}
+
+
+def shared_env(tmp_path, adc, ttl=0.0):
+    settings = Settings(data_dir=tmp_path / "d", cf_team_domain=TEAM, cf_access_aud=AUD, dev_email="",
+                        bootstrap_admins=("boss@x.com",), retention_days=30, max_upload_mb=5, min_free_gb=0,
+                        tts_engine="fake", host="127.0.0.1", port=8090, parent_url="/", parent_name="ADC Report",
+                        adc_api="https://adc.example")
+    verifier = Verifier(settings, signing_key=lambda t: KEY.public_key(), adc_lookup=adc, adc_ttl=ttl)
+    app = create_app(settings, engine=FakeEngine(), llm_factory=FakeLLM, verifier=verifier, start_worker=False)
+    return TestClient(app), app.state.db
+
+
+def test_users_come_from_the_adc_list(tmp_path):
+    adc = FakeADC({"af@x.com": ("UA", "AF"), "huy@x.com": ("ADMIN", "Huy"), "boss@x.com": ("UA", "Tuan")})
+    client, db = shared_env(tmp_path, adc)
+    db.save_user("old@x.com", "Old", "UA")                # only in the tool's own list
+    # In ADC: in, with ADC's name and role, without being added here.
+    r = client.get("/", headers=as_user("af@x.com"))
+    assert r.status_code == 200 and "AF" in r.text and db.user("af@x.com")["role"] == "UA"
+    assert client.get("/admin/users", headers=as_user("af@x.com")).status_code == 403
+    assert client.get("/admin/users", headers=as_user("huy@x.com")).status_code == 200
+    assert client.get("/admin/users", headers=as_user("boss@x.com")).status_code == 200   # UALOC_ADMINS stays admin
+    # Not in ADC: out, even though the tool's own list has them.
+    r = client.get("/", headers=as_user("old@x.com"))
+    assert r.status_code == 403 and "ADC Report" in r.text
+    # Role changes and switching someone off in ADC carry over.
+    adc.users["af@x.com"] = ("ADMIN", "AF")
+    assert client.get("/admin/users", headers=as_user("af@x.com")).status_code == 200
+    del adc.users["af@x.com"]
+    assert client.get("/", headers=as_user("af@x.com")).status_code == 403
+    adc.users["af@x.com"] = ("UA", "AF")
+    # The Users page points to ADC; blocking here only blocks this tool.
+    page = client.get("/admin/users", headers=as_user("huy@x.com")).text
+    assert "Dùng chung danh sách người dùng" in page and 'value="save"' not in page
+    admin_post = {**as_user("huy@x.com"), **ORIGIN}
+    r = client.post("/admin/users", data={"action": "lock", "email": "af@x.com"}, headers=admin_post)
+    assert r.status_code == 200 and "vẫn vào ADC Report" in r.text
+    r = client.get("/", headers=as_user("af@x.com"))
+    assert r.status_code == 403 and "bị chặn" in r.text
+    r = client.post("/admin/users", data={"action": "save", "email": "new@x.com", "name": "N", "role": "UA"},
+                    headers=admin_post)
+    assert r.status_code == 400 and db.user("new@x.com") is None
+    assert any(a["action"] == "user_from_adc" for a in db.audit(50))
+
+
+def test_own_list_is_used_while_adc_cannot_answer(tmp_path):
+    adc = FakeADC()
+    adc.down = True                                        # e.g. ADC's /api/toi not deployed yet
+    client, db = shared_env(tmp_path, adc, ttl=60)
+    db.save_user("ua1@x.com", "Minh", "UA")
+    assert client.get("/", headers=as_user("ua1@x.com")).status_code == 200
+    assert client.get("/", headers=as_user("nobody@x.com")).status_code == 403
+    # An answer is reused for a minute: a job page polls every 4 seconds.
+    adc.down, adc.users = False, {"ua2@x.com": ("UA", "Lan")}
+    before = adc.calls
+    for _ in range(3):
+        assert client.get("/", headers=as_user("ua2@x.com")).status_code == 200
+    assert adc.calls == before + 1
+
+
+def test_asking_adc(tmp_path, monkeypatch):
+    settings = Settings(data_dir=tmp_path, cf_team_domain=TEAM, cf_access_aud=AUD, dev_email="",
+                        bootstrap_admins=(), retention_days=30, max_upload_mb=5, min_free_gb=0,
+                        tts_engine="fake", host="127.0.0.1", port=8090, adc_api="https://adc.example")
+    verifier = Verifier(settings)
+    replies, seen = [], []
+
+    def fake_get(url, headers, **kw):
+        seen.append((url, headers["Cf-Access-Jwt-Assertion"]))
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return httpx.Response(reply[0], json=reply[1], request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    replies.append((200, {"email": "a@x.com", "ten": "A", "vai_tro": "UA"}))
+    assert verifier._ask_adc("tok")["ten"] == "A"
+    assert seen[-1] == ("https://adc.example/api/toi", "tok")
+    replies.append((403, {"error": "no"}))
+    assert verifier._ask_adc("tok") is None
+    for reply in ((404, {"detail": "Not Found"}), (500, {}), httpx.ConnectError("down")):
+        replies.append(reply)
+        with pytest.raises(AdcUnavailable):
+            verifier._ask_adc("tok")
+    with pytest.raises(SettingsError):
+        Settings(data_dir=tmp_path, cf_team_domain=TEAM, cf_access_aud=AUD, dev_email="", bootstrap_admins=(),
+                 retention_days=30, max_upload_mb=5, min_free_gb=0, tts_engine="fake", host="127.0.0.1",
+                 port=8090, adc_api="http://adc.example").check()

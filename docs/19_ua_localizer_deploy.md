@@ -57,6 +57,7 @@ Thời gian: khoảng 1 giờ. Cần quyền Administrator trên PC, quyền s�
    UALOC_BASE_PATH=/chuyen-ngu
    UALOC_PARENT_URL=/
    UALOC_PARENT_NAME=ADC Report
+   UALOC_ADC_API=https://<URL run.app của ADC>
    UALOC_ADMINS=email-cua-anh@gmail.com
    UALOC_DATA_DIR=D:\ualoc_data
    UALOC_ASR_DEVICE=cpu
@@ -66,6 +67,7 @@ Thời gian: khoảng 1 giờ. Cần quyền Administrator trên PC, quyền s�
 
    - `CF_ACCESS_AUD`: **AUD của app Access `adc.manusora.com`**, đúng giá trị `CF_ACCESS_AUD` mà Cloud Run của ADC đang dùng. Lấy ở Zero Trust → Access → Applications → app ADC → Overview → *Application Audience (AUD) Tag*.
    - `UALOC_PARENT_URL`: thêm lối "← ADC Report" ở thanh bên của tool.
+   - `UALOC_ADC_API`: URL Cloud Run của ADC, tức giá trị `ORIGIN` trong file `web/cloudflare_worker.js` của repo ADC, thêm `https://` ở đầu. Có dòng này thì tool dùng chung danh sách người dùng với ADC (mục 4.4). Repo này công khai nên URL đó không được ghi vào đây.
    - `UALOC_DATA_DIR`: đặt trên ổ còn trống nhiều nhất. Mỗi video ra nặng gần bằng video gốc, và một job 5 ngôn ngữ chiếm khoảng 200 MB.
    - `UALOC_ASR_DEVICE=cpu`: CPU 28 nhân chép lời đủ nhanh. Card GTX 1070 Ti cần thêm bộ CUDA 12 mới dùng được, không đáng công cài.
    - **Không** đặt `DEV_EMAIL` trong file này: biến đó bỏ qua bước đăng nhập.
@@ -136,15 +138,33 @@ Ghi chú kỹ thuật:
 - **Giới hạn của Cloudflare gói miễn phí:** mỗi lần tải lên tối đa 100 MB (tool đặt 95 MB) và Worker 100.000 request mỗi ngày, chung cho cả ADC.
   - Trang job chỉ hỏi trạng thái 4 giây một lần trong lúc job đang chạy, nên tool dùng chỉ vài nghìn request mỗi ngày.
 
-### 4.4 Thêm mục menu bên ADC (tuỳ chọn)
+### 4.4 Dùng chung người dùng và menu với ADC
 
-Trong `web/templates/base.html` của ADC, ở nhóm "Số liệu" hoặc một nhóm mới, thêm:
+Chốt 2026-12-04: tool không giữ danh sách người dùng riêng nữa.
 
-```html
-<a href="/chuyen-ngu/">Chuyển ngữ video</a>
-```
+- Ai đang dùng ADC (có trong ADC → **Người dùng**, trạng thái đang dùng) thì mở được tool.
+- Quản trị viên ADC cũng là quản trị viên tool. Email trong `UALOC_ADMINS` luôn là quản trị viên, để không ai tự khoá mình ra ngoài.
+- Tắt hoặc xoá một người ở ADC thì người đó mất quyền ở cả hai, chậm nhất khoảng 2 phút.
+- Trang **Người dùng** của tool chỉ còn: thống kê chi phí, nhật ký, và nút **Chặn** để chặn riêng tool mà vẫn để họ dùng ADC.
 
-Mục này chỉ để tiện bấm. Ai không có trong danh sách người dùng của tool thì bấm vào sẽ thấy trang "chưa được cấp quyền".
+Cách chạy: mỗi lần có người mở tool, tool gọi `GET <UALOC_ADC_API>/api/toi` kèm JWT Cloudflare Access của chính người đó.
+
+- ADC trả lời người đó là ai và vai trò gì, tra theo bảng `core.dim_user`.
+- Tool dùng lại câu trả lời trong 60 giây.
+- Khi ADC không trả lời được (chưa deploy `/api/toi`, Cloud Run lỗi), tool tạm dùng danh sách người dùng của chính nó.
+
+Phần bên repo ADC (`D:\phan tichdc-cloud-pipeline`, sửa ngày 2026-12-04, **chưa commit**):
+
+- `web/main.py`: route `/api/toi`.
+- `web/templates/base.html`: nhóm menu "Công cụ" → **Chuyển ngữ video**, hiện cho mọi vai trò.
+- `tests/test_api_toi.py`.
+
+Deploy ADC: lệnh nằm ở CHANGELOG của repo ADC, mục 2026-12-04. Repo này công khai nên không ghi tên project GCP ở đây.
+
+- Lần build đó lấy **toàn bộ thư mục `web/` đang có trên máy**, kể cả các thay đổi chưa commit khác.
+- Dùng `gcloud run services update --image` như lần deploy 02/12, để giữ nguyên biến môi trường và số instance.
+
+Deploy ADC trước hay sau khi thêm `UALOC_ADC_API` vào `.env` đều được.
 
 ## 5. Cho server tự chạy cùng Windows
 
@@ -168,14 +188,14 @@ Chạy xong, script in ra `UA Localizer is running`.
 1. Từ điện thoại (tắt Wi-Fi văn phòng) hoặc máy khác, mở https://adc.manusora.com/chuyen-ngu/.
    - Đúng: nếu đã đăng nhập ADC thì vào thẳng tool với tên anh và vai trò **Quản trị**; thanh bên có "← ADC Report".
 2. Mở https://ualoc-origin.manusora.com/chuyen-ngu/ trực tiếp: phải ra trang **"Chưa vào được"**, vì request không có JWT.
-3. Vào **Người dùng** và thêm từng UA (email + tên).
-   - Cửa Cloudflare đã dùng chung policy của ADC, nên ai vào được ADC cũng tới được trang này.
-   - Chỉ người có tên trong danh sách của tool mới dùng được tool.
+3. Không cần thêm UA vào tool: ai dùng được ADC thì mở được tool (mục 4.4).
+   - Chưa đặt `UALOC_ADC_API` hoặc ADC chưa deploy `/api/toi`: tool tạm dùng danh sách riêng, nên vào **Người dùng** thêm từng UA (email + tên).
 
 ## 7. Khi một UA nghỉ việc
 
-1. Trong tool: **Người dùng** → **Khoá**. Có hiệu lực ngay từ lần bấm kế tiếp của họ, kể cả với link tải đã lấy từ trước.
-2. Trong Cloudflare: gỡ email khỏi policy của ADC. Họ bị chặn ở cả ADC lẫn tool.
+1. Trong ADC: **Người dùng** → tắt hoặc xoá người đó. Họ mất quyền ở cả ADC lẫn tool, chậm nhất khoảng 2 phút, kể cả với link tải đã lấy từ trước.
+2. Trong Cloudflare: gỡ email khỏi policy của ADC, để họ không qua được cả cửa đăng nhập.
+3. Chỉ muốn cấm dùng tool mà vẫn cho dùng ADC: trong tool, **Người dùng** → **Chặn**.
 
 Các video người đó đã làm vẫn còn, quản trị viên xem được.
 

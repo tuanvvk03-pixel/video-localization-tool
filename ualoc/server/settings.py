@@ -30,6 +30,9 @@ class Settings:
     base_path: str = ""     # e.g. /chuyen-ngu when served under the ADC web's domain
     parent_url: str = ""    # sidebar link back to the parent site, e.g. "/"
     parent_name: str = ""   # e.g. "ADC Report"
+    # The ADC web's own URL (Cloud Run): when set, who may use the tool and who is an
+    # admin come from the ADC user list (GET {adc_api}/api/toi); see auth.Verifier.
+    adc_api: str = ""
 
     @property
     def db_path(self) -> Path:
@@ -48,6 +51,8 @@ class Settings:
             )
         if self.dev_email and self.host not in ("127.0.0.1", "localhost"):
             raise SettingsError("DEV_EMAIL bypasses login: only allowed when UALOC_HOST is 127.0.0.1")
+        if self.adc_api and not self.adc_api.startswith("https://"):
+            raise SettingsError("UALOC_ADC_API must be the https:// URL of the ADC web")
 
 
 def load() -> Settings:
@@ -71,6 +76,7 @@ def load() -> Settings:
         base_path=normalize_base_path(os.environ.get("UALOC_BASE_PATH") or ""),
         parent_url=(os.environ.get("UALOC_PARENT_URL") or "").strip(),
         parent_name=(os.environ.get("UALOC_PARENT_NAME") or "ADC Report").strip(),
+        adc_api=(os.environ.get("UALOC_ADC_API") or "").strip().rstrip("/"),
     )
 
 

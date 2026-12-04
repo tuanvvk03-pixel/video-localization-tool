@@ -55,6 +55,22 @@
 <p class="note">Tháng này chưa có ai chạy job.</p>
 {% endif %}
 
+{% if shared_users %}
+{% set adc_users = (settings.parent_url.rstrip('/') ~ '/nguoi-dung') if settings.parent_url else '' %}
+<div class="canh-bao-khoi">
+  <div class="dong-canh-bao">
+    <span class="cham xanh"></span>
+    <span><b>Dùng chung danh sách người dùng với {{ settings.parent_name }}.</b>
+      Ai đang dùng {{ settings.parent_name }} thì mở được công cụ này, không cần thêm lần nữa;
+      quản trị viên bên đó cũng là quản trị viên ở đây.</span>
+  </div>
+  <p class="note" style="margin:0 0 0 18px">
+    Thêm người, đổi vai trò, hay khoá hẳn khi một UA nghỉ việc: làm ở
+    {% if adc_users %}<a href="{{ adc_users }}">{{ settings.parent_name }} → Người dùng</a>{% else %}{{ settings.parent_name }} → Người dùng{% endif %},
+    có hiệu lực ở cả hai trong khoảng 1–3 phút. Nút <b>Chặn</b> ở bảng dưới chỉ chặn riêng công cụ chuyển ngữ.
+  </p>
+</div>
+{% else %}
 <h2>Thêm hoặc sửa người dùng</h2>
 <form method="post" class="the-form">
   <input type="hidden" name="action" value="save">
@@ -73,8 +89,9 @@
   <p class="note">Email đã có thì lệnh này sửa tên và vai trò. Khi một UA nghỉ việc, bấm <b>Khoá</b> ở bảng dưới:
     họ mất quyền ngay ở lần bấm tiếp theo, các video họ đã làm vẫn còn để quản trị viên xem.</p>
 </form>
+{% endif %}
 
-<h2>Danh sách ({{ users | length }})</h2>
+<h2>{% if shared_users %}Đã mở công cụ{% else %}Danh sách{% endif %} ({{ users | length }})</h2>
 <div class="scroll">
 <table class="bang-gon">
   <thead><tr><th>Email</th><th>Tên</th><th>Vai trò</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr></thead>
@@ -84,17 +101,22 @@
       <td>{{ u.email }}{% if u.email == user.email %} <span class="sub">bạn</span>{% endif %}</td>
       <td><b>{{ u.name }}</b></td>
       <td>{% if u.role == 'ADMIN' %}<span class="tt tt-chay">Quản trị</span>{% else %}<span class="tt tt-tat">Nhân viên</span>{% endif %}</td>
-      <td>{% if u.active %}<span class="chip ok"><i></i>đang dùng</span>{% else %}<span class="chip cu"><i></i>đã khoá</span>{% endif %}</td>
+      <td>{% if u.active %}<span class="chip ok"><i></i>đang dùng</span>{% else %}<span class="chip cu"><i></i>{% if shared_users %}bị chặn{% else %}đã khoá{% endif %}</span>{% endif %}</td>
       <td class="nowrap">{{ u.updated_at | ts }}</td>
       <td class="nowrap">
         {% if u.email != user.email %}
         <form method="post" class="nut-dong">
           <input type="hidden" name="email" value="{{ u.email }}">
           {% if u.active %}
+          {% if shared_users %}
+          <button type="submit" name="action" value="lock" class="nut-go-nho"
+                  onclick="return confirm('Chặn người này dùng công cụ chuyển ngữ? Họ vẫn dùng {{ settings.parent_name }} bình thường.')">Chặn</button>
+          {% else %}
           <button type="submit" name="action" value="lock" class="nut-go-nho"
                   onclick="return confirm('Khoá người dùng này? Họ sẽ không vào được công cụ nữa.')">Khoá</button>
+          {% endif %}
           {% else %}
-          <button type="submit" name="action" value="unlock" class="nut-nho">Mở khoá</button>
+          <button type="submit" name="action" value="unlock" class="nut-nho">{% if shared_users %}Bỏ chặn{% else %}Mở khoá{% endif %}</button>
           {% endif %}
         </form>
         {% endif %}

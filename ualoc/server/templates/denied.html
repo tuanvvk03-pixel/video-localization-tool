@@ -20,7 +20,10 @@
     <h1>Chưa vào được</h1>
     <p class="note">{{ reason }}</p>
     <p class="note">Nếu bạn vừa được cấp quyền, hãy đăng xuất rồi đăng nhập lại bằng đúng email đã đăng ký.</p>
-    <div class="hang-nut"><a class="nut-phu" href="/cdn-cgi/access/logout">Đăng xuất</a></div>
+    <div class="hang-nut">
+      {% if settings and settings.parent_url %}<a class="nut-phu" href="{{ settings.parent_url }}">← {{ settings.parent_name }}</a>{% endif %}
+      <a class="nut-phu" href="/cdn-cgi/access/logout">Đăng xuất</a>
+    </div>
   </div>
 </div>
 </body>

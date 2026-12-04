@@ -181,7 +181,8 @@ def create_app(settings: Settings | None = None, *, engine: tts.TTSEngine | None
 
     def render(request: Request, name: str, user: User | None, status_code: int = 200, **ctx) -> HTMLResponse:
         return templates.TemplateResponse(
-            request, name, {"user": user, "static_ver": static_ver, "settings": settings, **ctx},
+            request, name, {"user": user, "static_ver": static_ver, "settings": settings,
+                            "shared_users": verifier.shares_adc_users, **ctx},
             status_code=status_code,
         )
 
@@ -618,6 +619,10 @@ def create_app(settings: Settings | None = None, *, engine: tts.TTSEngine | None
             return users_page(request, user, error="Email không hợp lệ.", status_code=400)
         target = db.user(email)
         if action == "save":
+            if verifier.shares_adc_users:
+                return users_page(request, user, status_code=400, error=(
+                    f"Danh sách người dùng dùng chung với {settings.parent_name}: "
+                    f"thêm người hoặc đổi vai trò ở {settings.parent_name} → Người dùng."))
             name = name.strip()[:60]
             role = role if role in ("UA", "ADMIN") else "UA"
             if not name:
@@ -639,6 +644,9 @@ def create_app(settings: Settings | None = None, *, engine: tts.TTSEngine | None
                 return users_page(request, user, error="Không khoá quản trị viên cuối cùng.", status_code=400)
             db.set_active(email, False)
             db.log(user.email, "user_lock", email)
+            if verifier.shares_adc_users:
+                return users_page(request, user, notice=f"Đã chặn {email} dùng công cụ chuyển ngữ. "
+                                                         f"Họ vẫn vào {settings.parent_name} bình thường.")
             return users_page(request, user, notice=f"Đã khoá {email}: từ giờ họ không vào được công cụ.")
         if action == "unlock":
             db.set_active(email, True)
