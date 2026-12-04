@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}UA Localizer{% endblock %}</title>
+  <script>
+  // Đặt giao diện trước khi vẽ trang để không nháy. Mặc định sáng, như ADC web.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("ualoc-giao-dien"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t === "toi" ? "toi" : "sang");
+  })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ base }}/static/style.css?v={{ static_ver }}">
+</head>
+<body data-base="{{ base }}">
+<div id="thanh-tai" aria-hidden="true"></div>
+<div class="bo-cuc">
+  <aside class="thanh-ben">
+    <a class="brand" href="{{ base }}/"><span class="logo">L</span>UA Localizer</a>
+    <nav>
+      {# Chạy chung tên miền với ADC web: một lối quay về trang báo cáo. #}
+      {% if settings.parent_url %}
+      <a href="{{ settings.parent_url }}">← {{ settings.parent_name }}</a>
+      {% endif %}
+      <div class="nhom-nav">Video</div>
+      <a href="{{ base }}/" class="{{ 'on' if page in ('home', 'job') }}">Chuyển ngữ video</a>
+      {% if user.is_admin %}
+      <div class="nhom-nav">Quản trị</div>
+      <a href="{{ base }}/admin/users" class="{{ 'on' if page == 'users' }}">Người dùng</a>
+      {% endif %}
+    </nav>
+    <div class="who">
+      <span class="avatar">{{ (user.name or '?')[:1] | upper }}</span>
+      <span><b>{{ user.name }}</b><em>{{ 'Quản trị' if user.is_admin else 'Nhân viên' }}</em></span>
+    </div>
+    <div class="tac-vu">
+      <button type="button" class="nut-giao-dien" id="doi-giao-dien" title="Đổi giao diện sáng / tối"><span class="bieu-tuong">☾</span><span class="chu-nut">Giao diện tối</span></button>
+      {# Đường đăng xuất của Cloudflare Access: Cloudflare tự trả lời, xoá phiên ở mọi app. #}
+      <a class="nut-dang-xuat" href="/cdn-cgi/access/logout" title="Đăng xuất"><svg class="bieu-tuong" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="chu-nut">Đăng xuất</span></a>
+    </div>
+  </aside>
+  <div class="khung">
+    <main>
+    {% block body %}{% endblock %}
+    </main>
+    <footer>UA Localizer · giọng đọc Azure · mọi thời gian theo giờ máy chủ</footer>
+  </div>
+</div>
+<script src="{{ base }}/static/app.js?v={{ static_ver }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

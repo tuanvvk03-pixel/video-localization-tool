@@ -10,6 +10,12 @@
 /Presets/
 # Downloaded source videos (multi-GB; never tracked)
 /yt/
+# UA Localizer sample ads and their dubbed outputs + caches (user media)
+/UA Video Demo/
+**/localized/
+# UA Localizer web server data (jobs, database) and logs
+/ualoc_data/
+/ualoc_logs/
 
 # Frontend toolchain (built output desktop/static/next/*.js IS committed so the
 # Python server serves it without a build; node_modules/cache/sourcemaps not).
@@ -36,6 +42,9 @@ Thumbs.db
 
 .env
 app_settings.json
+# API keys kept in loose text files (e.g. "key openAI.txt") - never tracked
+/key*.txt
+*.key.txt
 
 workspace/
 

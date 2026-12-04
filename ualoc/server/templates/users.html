@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Người dùng · UA Localizer{% endblock %}
+{% block body %}
+<h1>Người dùng</h1>
+
+{% if notice %}<p class="bao-xanh">{{ notice }}</p>{% endif %}
+{% if error %}<p class="canh-bao-do">{{ error }}</p>{% endif %}
+
+{% if added %}
+<div class="canh-bao-khoi">
+  <div class="dong-canh-bao">
+    <span class="cham vang"></span>
+    <span><b>Còn một bước ở Cloudflare</b>: {{ added }} đã có quyền trong công cụ, nhưng chỉ đăng nhập
+      được khi email này nằm trong chính sách Cloudflare Access của trang.</span>
+  </div>
+  <p class="note" style="margin:0 0 0 18px">
+    Zero Trust → Access → Applications → ứng dụng của trang này → Policies → Include → Emails →
+    thêm <code>{{ added }}</code>. Nếu trang dùng chung chính sách với ADC Report và email đã vào được ADC, bỏ qua bước này.
+  </p>
+</div>
+{% endif %}
+
+<div class="tong">
+  <div><span>Azure tháng này</span><b>{{ '{:,}'.format(tts_chars_month) }}</b>
+    <i class="sub">ký tự · gói miễn phí F0: 500.000/tháng</i></div>
+  <div><span>Đang dùng</span><b>{{ users | selectattr('active') | list | length }}</b><i class="sub">người</i></div>
+  <div><span>Ổ đĩa còn trống</span><b>{{ free_gb | round(1) }} GB</b>
+    <i class="sub">dưới {{ settings.min_free_gb | round | int }} GB thì tự xoá job cũ nhất; video giữ {{ settings.retention_days }} ngày</i></div>
+</div>
+
+<h2>Sử dụng tháng này</h2>
+{% if usage %}
+<div class="scroll">
+<table class="bang-gon">
+  <thead><tr><th>Người dùng</th><th class="r">Job tạo mới</th><th class="r">Bản ngôn ngữ đã làm</th>
+    <th class="r">Ký tự Azure</th><th class="r">Token GPT vào / ra</th><th class="r">Ước tính</th></tr></thead>
+  <tbody>
+  {% for u in usage %}
+    <tr>
+      <td><b>{{ u.name }}</b><span class="sub">{{ u.email }}</span></td>
+      <td class="r">{{ u.jobs }}</td>
+      <td class="r">{{ u.renders }}</td>
+      <td class="r">{{ '{:,}'.format(u.tts_chars) }}</td>
+      <td class="r nowrap">{{ '{:,}'.format(u.llm_in) }} / {{ '{:,}'.format(u.llm_out) }}</td>
+      <td class="r nowrap">≈ ${{ '%.2f' | format(u.usd) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">Ước tính theo giá trả phí: Azure ${{ prices[0] | round(2) }}/1 triệu ký tự (gói S0), GPT
+  ${{ prices[1] | round(2) }} / ${{ prices[2] | round(2) }} cho 1 triệu token vào / ra. Còn trong hạn mức miễn phí F0
+  thì phần Azure không mất tiền. "Bản ngôn ngữ đã làm" tính cả những lần làm lại sau khi sửa lời hoặc đổi giọng.</p>
+{% else %}
+<p class="note">Tháng này chưa có ai chạy job.</p>
+{% endif %}
+
+<h2>Thêm hoặc sửa người dùng</h2>
+<form method="post" class="the-form">
+  <input type="hidden" name="action" value="save">
+  <div class="luoi-nhap">
+    <label>Email đăng nhập
+      <input name="email" type="email" required autocomplete="off" placeholder="nhanvien@gmail.com"></label>
+    <label>Tên hiển thị
+      <input name="name" type="text" required maxlength="60" autocomplete="off" placeholder="Ví dụ: Minh"></label>
+    <label>Vai trò
+      <select name="role">
+        <option value="UA" selected>Nhân viên: tạo video, thấy video của mình</option>
+        <option value="ADMIN">Quản trị: thấy mọi video, quản lý người dùng</option>
+      </select></label>
+  </div>
+  <div class="hang-nut"><button type="submit" class="chinh-nut">Lưu</button></div>
+  <p class="note">Email đã có thì lệnh này sửa tên và vai trò. Khi một UA nghỉ việc, bấm <b>Khoá</b> ở bảng dưới:
+    họ mất quyền ngay ở lần bấm tiếp theo, các video họ đã làm vẫn còn để quản trị viên xem.</p>
+</form>
+
+<h2>Danh sách ({{ users | length }})</h2>
+<div class="scroll">
+<table class="bang-gon">
+  <thead><tr><th>Email</th><th>Tên</th><th>Vai trò</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.email }}{% if u.email == user.email %} <span class="sub">bạn</span>{% endif %}</td>
+      <td><b>{{ u.name }}</b></td>
+      <td>{% if u.role == 'ADMIN' %}<span class="tt tt-chay">Quản trị</span>{% else %}<span class="tt tt-tat">Nhân viên</span>{% endif %}</td>
+      <td>{% if u.active %}<span class="chip ok"><i></i>đang dùng</span>{% else %}<span class="chip cu"><i></i>đã khoá</span>{% endif %}</td>
+      <td class="nowrap">{{ u.updated_at | ts }}</td>
+      <td class="nowrap">
+        {% if u.email != user.email %}
+        <form method="post" class="nut-dong">
+          <input type="hidden" name="email" value="{{ u.email }}">
+          {% if u.active %}
+          <button type="submit" name="action" value="lock" class="nut-go-nho"
+                  onclick="return confirm('Khoá người dùng này? Họ sẽ không vào được công cụ nữa.')">Khoá</button>
+          {% else %}
+          <button type="submit" name="action" value="unlock" class="nut-nho">Mở khoá</button>
+          {% endif %}
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Nhật ký thao tác (100 dòng gần nhất)</h2>
+<div class="scroll">
+<table class="bang-gon">
+  <thead><tr><th>Lúc</th><th>Ai</th><th>Thao tác</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead>
+  <tbody>
+  {% for a in audit %}
+    <tr>
+      <td class="nowrap">{{ a.at | ts }}</td><td>{{ a.email }}</td><td><code>{{ a.action }}</code></td>
+      <td>{% if a.action.startswith('job_') or a.action in ('script_edit', 'download', 'download_zip') %}<a href="{{ base }}/jobs/{{ a.target }}">{{ a.target }}</a>{% else %}{{ a.target }}{% endif %}</td>
+      <td class="sub-cell">{{ a.detail }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

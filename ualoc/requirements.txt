@@ -1,0 +1,25 @@
+# UA Localizer - Python 3.11
+faster-whisper>=1.2
+openai>=1.99
+httpx>=0.27
+numpy>=1.26
+soundfile>=0.12
+
+# Web server (python -m ualoc.server)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+jinja2>=3.1
+python-multipart>=0.0.18
+PyJWT[crypto]>=2.9
+
+# Tests
+pytest>=8
+
+# --- Optional -----------------------------------------------------------------
+# Keeping music/SFX under the new voice (--original-audio keep-bed). Not needed
+# while the original audio is muted, which is the default. CPU torch first:
+#   pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+#   pip install "demucs>=4.0"
+#
+# Dev only, never for ads that run (unofficial access to the same voices):
+#   pip install "edge-tts>=6.1"

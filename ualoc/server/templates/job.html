@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% from "_picker.html" import voice_picker %}
+{% set dang_chay = job.status in ('queued', 'running') %}
+{% block title %}{% if dang_chay %}[{{ n_done }}/{{ job.langs | length }}] {% endif %}{{ job.source_name }} · UA Localizer{% endblock %}
+{% block body %}
+<div id="job" data-id="{{ job.id }}" data-dang-chay="{{ 1 if dang_chay else 0 }}"
+     data-ky-hieu="{{ job.status }}|{{ job.cancel }}|{% for l in job.langs %}{{ l.voice }}:{{ l.status }},{% endfor %}">
+
+<a class="quay-lai" href="{{ base }}/">← Chuyển ngữ video</a>
+<div class="head">
+  <div>
+    <h1>{{ job.source_name }}</h1>
+    <p class="sub">
+      {{ owner_name }} · tạo lúc {{ job.created_at | ts }} · {{ job.langs | length }} ngôn ngữ
+      {%- if job.source_lang %} · tiếng gốc: <b>{{ job.source_lang }}</b>, {{ job.lines }} câu{% endif %}
+      {%- if job.duration_s %} · {{ job.duration_s | round(1) }} giây{% endif %}
+    </p>
+  </div>
+  <div class="hang-nut">
+    <span class="tt tt-{{ STATUS_CLASS[job.status] }}">{{ STATUS_VI[job.status] }}</span>
+    {% if dang_chay and not job.cancel %}
+    <form method="post" action="{{ base }}/jobs/{{ job.id }}/cancel" onsubmit="return confirm('Dừng job này?')">
+      <button type="submit" class="nut-do">Dừng</button>
+    </form>
+    {% endif %}
+    {% if job.status in ('partial', 'failed', 'cancelled') %}
+    <form method="post" action="{{ base }}/jobs/{{ job.id }}/retry">
+      <button type="submit" class="nut-phu">Chạy lại phần chưa xong</button>
+    </form>
+    {% endif %}
+    {% if can_zip %}<a class="chinh-nut" href="{{ base }}/jobs/{{ job.id }}/all.zip">Tải tất cả (.zip)</a>{% endif %}
+  </div>
+</div>
+
+{% if error %}<p class="canh-bao-do">{{ error }}</p>{% endif %}
+{% if job.status == 'queued' %}
+  <p class="bao-xanh">Đang chờ{% if ahead %} {{ ahead }} job phía trước{% endif %}. Trang tự cập nhật, bạn có thể đóng trang và quay lại sau.</p>
+{% elif job.status == 'running' %}
+  {% if job.cancel %}
+  <p class="canh-bao-do">Đang dừng: những ngôn ngữ đang làm dở sẽ làm nốt, các ngôn ngữ còn lại bị bỏ.</p>
+  {% else %}
+  <p class="bao-xanh">Đang chạy. Mỗi ngôn ngữ mất khoảng 1–3 phút. Trang tự cập nhật, bạn có thể đóng trang và quay lại sau.</p>
+  {% endif %}
+{% elif job.status == 'purged' %}
+  <p class="canh-bao-do">File của job này đã được xoá (tự xoá sau {{ settings.retention_days }} ngày, hoặc đã bị xoá tay).</p>
+{% endif %}
+{% if job.error %}<p class="canh-bao-do">{{ job.error }}</p>{% endif %}
+
+<div class="ds-ngon-ngu">
+{% for l in job.langs %}
+  <section class="the-nn trang-thai-{{ l.status }}">
+    <div class="dau-nn">
+      <div class="ten-nn">
+        <b>{{ l.language }}</b>
+        <span class="sub">{{ vi_name(l.locale) }}{{ ' · ' if vi_name(l.locale) }}{{ l.locale }} · giọng {{ voice_label(l.voice, l.locale) }}</span>
+      </div>
+      <span class="tt tt-{{ STATUS_CLASS[l.status] }}">
+        {%- if l.status == 'running' %}<i class="xoay"></i>{% endif %}{{ STATUS_VI[l.status] }}</span>
+      {% if l.script %}<span class="chip" title="Đọc đúng lời đã sửa, máy không viết lại"><i></i>Lời đã sửa tay</span>{% endif %}
+      {% if l.status == 'done' %}
+        {% if l.quality.level == 'ok' %}
+        <span class="chip ok" title="Mọi câu vừa khẩu hình, tốc độ nói tự nhiên"><i></i>Ổn</span>
+        {% elif l.quality.level == 'cho' %}
+        <span class="chip cho" title="{{ l.quality.notes | join('; ') }}"><i></i>Nên nghe lại: {{ l.quality.notes | join('; ') }}</span>
+        {% endif %}
+      {% endif %}
+      {% if l.status == 'done' and job.status != 'purged' %}
+      <a class="nut-nho" href="{{ base }}/jobs/{{ job.id }}/files/{{ l.voice }}">Tải về</a>
+      {% endif %}
+    </div>
+
+    {% if l.status == 'failed' and l.error %}
+      <p class="loi">{{ l.error }}</p>
+    {% endif %}
+
+    {% if (l.status == 'done' and job.status != 'purged') or l.lines %}
+    <div class="than-nn">
+      {% if l.status == 'done' and job.status != 'purged' %}
+      <video class="xem-thu" controls preload="metadata" playsinline
+             src="{{ base }}/jobs/{{ job.id }}/files/{{ l.voice }}?xem=1"></video>
+      {% endif %}
+      {% if l.lines %}
+      <details class="kich-ban" data-voice="{{ l.voice }}"
+               data-url="{{ base }}/api/jobs/{{ job.id }}/langs/{{ l.voice }}/script">
+        <summary>Lời thoại ({{ l.lines | length }} câu)</summary>
+        {% if editable %}
+        <div class="thanh-sua">
+          <button type="button" class="nut-nho nut-sua">Sửa lời</button>
+          <span class="note">Sửa câu nào chưa hay rồi bấm lưu: chỉ ngôn ngữ này được làm lại, và chỉ các câu đã sửa mới gọi lại Azure.</span>
+        </div>
+        {% endif %}
+        <table>
+          <thead><tr><th>#</th><th>Giây</th><th>Câu gốc</th><th>Lời mới</th><th class="r">Tốc độ</th></tr></thead>
+          <tbody>
+          {% for row in l.lines %}
+            <tr class="{{ 'dong-canh' if row.status == 'squeezed' or row.speed > 1.15 or row.fill < 0.7 }}">
+              <td>{{ row.id }}</td>
+              <td class="nowrap">{{ '%.1f' | format(row.start) }}</td>
+              <td class="sub-cell">{{ row.source }}</td>
+              <td class="o-loi">
+                <span class="loi-hien">{{ row.text }}</span>
+                {% if editable %}
+                <textarea class="o-sua" rows="2" hidden maxlength="{{ max_line_chars }}" data-id="{{ row.id }}"
+                          data-cap="{{ row.cap }}" aria-label="Lời mới câu {{ row.id }}">{{ row.text }}</textarea>
+                <span class="dem" hidden></span>
+                {% endif %}
+              </td>
+              <td class="r nowrap" title="{{ (row.fill * 100) | round | int }}% thời lượng câu">x{{ '%.2f' | format(row.speed) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% if editable %}
+        <div class="luu-sua" hidden>
+          <p class="note">Lời bạn sửa được đọc <b>đúng từng chữ</b>, máy không viết lại. Bộ đếm cho biết câu có vừa
+            khung thời gian không: <span class="mau-ok">xanh</span> là vừa; <span class="mau-vang">vàng</span> là hơi ngắn
+            (kết thúc sớm) hoặc hơi dài (đọc nhanh hơn); <span class="mau-do">đỏ</span> là quá dài, sẽ bị nén nhanh.</p>
+          <div class="hang-nut">
+            <button type="button" class="chinh-nut nut-luu">Lưu và làm lại {{ l.language }}</button>
+            <button type="button" class="nut-phu nut-huy">Huỷ</button>
+            <span class="loi loi-sua" hidden></span>
+          </div>
+        </div>
+        {% endif %}
+      </details>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+{% endfor %}
+</div>
+
+{% if editable %}
+<details class="them-nn" id="them-nn">
+  <summary>Thêm ngôn ngữ hoặc đổi giọng</summary>
+  <form method="post" action="{{ base }}/jobs/{{ job.id }}/langs" class="the-form">
+    {% set existing = {} %}
+    {% for l in job.langs %}{% set _ = existing.update({l.locale: l.voice}) %}{% endfor %}
+    {{ voice_picker(existing=existing) }}
+    <p class="note">Chọn ngôn ngữ mới để làm thêm video. Chọn giọng khác cho một ngôn ngữ đã có thì video của ngôn ngữ đó
+      được làm lại bằng giọng mới (giữ lời đã sửa tay, nếu có). Không cần tải video lên lại.</p>
+    <div class="hang-nut">
+      <button type="submit" class="chinh-nut" disabled>Chạy các ngôn ngữ đã chọn</button>
+      <span class="note tom-tat"></span>
+    </div>
+  </form>
+</details>
+{% endif %}
+
+{% if usage and user.is_admin %}
+<h2>Chi phí của job</h2>
+<div class="tong">
+  {% if job.summary %}<div><span>Lần chạy gần nhất</span><b>{{ job.summary.total_seconds | secs }}</b></div>{% endif %}
+  <div><span>Bản đã làm</span><b>{{ usage.renders }}</b><i class="sub">tính cả lần làm lại</i></div>
+  <div><span>Ký tự Azure</span><b>{{ '{:,}'.format(usage.tts_chars) }}</b></div>
+  <div><span>Lượt gọi {{ job.summary.llm_model if job.summary else 'GPT' }}</span><b>{{ usage.llm_calls }}</b></div>
+  <div><span>Token vào / ra</span><b>{{ '{:,}'.format(usage.llm_in) }} / {{ '{:,}'.format(usage.llm_out) }}</b></div>
+</div>
+{% endif %}
+
+{% if job.style_notes or job.glossary %}
+<h2>Văn phong đã dùng</h2>
+<div class="the-form">
+  {% if job.style_notes %}<p><b>Ghi chú:</b> {{ job.style_notes }}</p>{% endif %}
+  {% if job.glossary %}<p><b>Giữ nguyên:</b> {{ job.glossary | join(', ') }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if log_tail %}
+<details class="nhat-ky">
+  <summary>Nhật ký xử lý</summary>
+  <pre>{{ log_tail }}</pre>
+</details>
+{% endif %}
+
+{% if not dang_chay and job.status != 'purged' %}
+<form class="xoa-job" method="post" action="{{ base }}/jobs/{{ job.id }}/delete"
+      onsubmit="return confirm('Xoá video gốc và mọi video đã làm của job này? Không lấy lại được.')">
+  <button type="submit" class="nut-do">Xoá file của job</button>
+  <span class="note">File tự xoá sau {{ settings.retention_days }} ngày.</span>
+</form>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script>UALOC.trangJob();</script>{% endblock %}

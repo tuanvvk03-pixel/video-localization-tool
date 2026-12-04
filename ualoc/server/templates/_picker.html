@@ -1,0 +1,21 @@
+{#- Bộ chọn giọng dùng chung: trang tạo job và trang job (thêm ngôn ngữ / đổi giọng).
+    preselect: tên giọng chọn sẵn. existing: {locale: tên giọng} job đang có.
+    remember: hiện nút "Dùng lại bộ giọng lần trước". -#}
+{% macro voice_picker(preselect=[], existing={}, remember=False) %}
+<div class="bo-chon-giong" data-bo-chon data-chon='{{ preselect | tojson }}' data-co-san='{{ existing | tojson }}'
+     {%- if remember %} data-nho="1"{% endif %}>
+  <div class="da-chon"></div>
+  <div class="thanh-tim">
+    <input type="search" class="tim-giong" autocomplete="off" aria-label="Tìm ngôn ngữ"
+           placeholder="Tìm ngôn ngữ: Tây Ban Nha, Japanese, pt-BR…">
+    <div class="nhom-nut loc-gioi">
+      <button type="button" class="nut-loc on" data-gioi="">Tất cả</button>
+      <button type="button" class="nut-loc" data-gioi="Female">Nữ</button>
+      <button type="button" class="nut-loc" data-gioi="Male">Nam</button>
+    </div>
+    {% if remember %}<button type="button" class="nut-phu dung-lai" hidden>Dùng lại bộ giọng lần trước</button>{% endif %}
+  </div>
+  <div class="ds-giong"><p class="note">Đang tải danh sách giọng…</p></div>
+  <div class="o-an"></div>
+</div>
+{% endmacro %}

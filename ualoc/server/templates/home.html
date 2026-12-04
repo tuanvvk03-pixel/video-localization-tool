@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_picker.html" import voice_picker %}
+{% block title %}Chuyển ngữ video · UA Localizer{% endblock %}
+{% block body %}
+<div class="head"><h1>Chuyển ngữ video</h1></div>
+
+{% if created %}<p class="bao-xanh">Đã tạo {{ created }} job, mỗi video một job. Theo dõi tiến độ ở bảng
+  <a href="#jobs">Video đã làm</a> bên dưới.</p>{% endif %}
+<p class="canh-bao-do" id="loi-form" {{ '' if error else 'hidden' }}>{{ error }}</p>
+
+<form id="form-tao" method="post" action="{{ base }}/jobs" enctype="multipart/form-data" class="the-form"
+      data-max-mb="{{ max_upload_mb }}">
+  <div class="thanh-preset" id="thanh-preset" data-presets='{{ presets | tojson }}'>
+    <label for="chon-preset">Preset theo app</label>
+    <select id="chon-preset">
+      <option value="">— Chọn để điền sẵn giọng đọc và văn phong —</option>
+    </select>
+    <button type="button" class="nut-phu" id="luu-preset">Lưu thành preset…</button>
+    <button type="button" class="nut-go-nho" id="xoa-preset" hidden>Xoá preset</button>
+    <span class="note" id="ghi-preset"></span>
+  </div>
+
+  <div class="buoc"><span class="so">1</span>Video gốc</div>
+  <label class="vung-tha" id="vung-tha">
+    <input type="file" name="video" id="o-video" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime" multiple required>
+    <span class="goi-y" id="goi-y-video">Kéo thả một hoặc nhiều video vào đây, hoặc <u>bấm để chọn file</u></span>
+    <span class="ten-file" id="ten-file" hidden></span>
+  </label>
+  <p class="note">MP4 hoặc MOV, mỗi video tối đa {{ max_upload_mb }} MB và {{ max_seconds }} giây. Chọn nhiều video thì
+    mỗi video thành một job, cùng bộ giọng và văn phong.
+    <b>Toàn bộ tiếng của video gốc sẽ bị tắt</b> (lời, nhạc, hiệu ứng): video ra chỉ có giọng đọc mới, hình giữ nguyên.</p>
+
+  <div class="buoc"><span class="so">2</span>Ngôn ngữ và giọng đọc</div>
+  <div id="chon-giong">
+    {{ voice_picker(preselect=form.voices or [], remember=True) }}
+    <p class="note">Mỗi ngôn ngữ chọn một giọng; bấm ▶ để nghe thử. Mỗi giọng là một video đầu ra.</p>
+  </div>
+
+  <div class="buoc"><span class="so">3</span>Văn phong <span class="mo">(không bắt buộc)</span></div>
+  <div class="luoi-nhap">
+    <label>Ghi chú cho người viết lời
+      <textarea name="style_notes" id="o-van-phong" rows="3" maxlength="1000"
+        placeholder="Ví dụ: giọng trẻ trung, thân mật. Tiếng Việt xưng 'mình', gọi người xem là 'bạn'.">{{ form.style_notes or '' }}</textarea>
+    </label>
+    <label>Giữ nguyên các từ
+      <textarea name="glossary" id="o-giu-nguyen" rows="3"
+        placeholder="Tên app, tên thương hiệu… mỗi từ một dòng hoặc cách nhau bằng dấu phẩy">{{ form.glossary or '' }}</textarea>
+    </label>
+  </div>
+
+  <div class="hang-nut">
+    <button type="submit" class="chinh-nut" id="nut-tao">Bắt đầu chuyển ngữ</button>
+    <span class="note" id="tom-tat"></span>
+  </div>
+  <div class="tien-do" id="tien-do" hidden><div class="vach"><i></i></div><span></span></div>
+</form>
+
+<h2 id="jobs">Video đã làm</h2>
+{% if jobs %}
+<div class="scroll">
+<table class="bang-gon">
+  <thead><tr>
+    <th>Tạo lúc</th><th>Video</th>{% if user.is_admin %}<th>Người làm</th>{% endif %}
+    <th class="r">Ngôn ngữ</th><th>Trạng thái</th>
+  </tr></thead>
+  <tbody>
+  {% for j in jobs %}
+    <tr>
+      <td class="nowrap">{{ j.created_at | ts }}</td>
+      <td><a href="{{ base }}/jobs/{{ j.id }}"><b>{{ j.source_name }}</b></a></td>
+      {% if user.is_admin %}<td>{{ j.owner_name or j.owner_email }}</td>{% endif %}
+      <td class="r">{{ j.n_done }}/{{ j.n_langs }}</td>
+      <td><span class="tt tt-{{ STATUS_CLASS[j.status] }}">{{ STATUS_VI[j.status] }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="note">Chưa có video nào. Tải video đầu tiên lên ở trên.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>UALOC.trangTao();</script>{% endblock %}

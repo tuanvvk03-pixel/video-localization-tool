@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chưa vào được · UA Localizer</title>
+  <script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("ualoc-giao-dien"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t === "toi" ? "toi" : "sang");
+  })();
+  </script>
+  <link rel="stylesheet" href="{{ base }}/static/style.css?v={{ static_ver }}">
+</head>
+<body>
+<div class="o-giua">
+  <div class="the-form">
+    <div class="brand"><span class="logo">L</span>UA Localizer</div>
+    <h1>Chưa vào được</h1>
+    <p class="note">{{ reason }}</p>
+    <p class="note">Nếu bạn vừa được cấp quyền, hãy đăng xuất rồi đăng nhập lại bằng đúng email đã đăng ký.</p>
+    <div class="hang-nut"><a class="nut-phu" href="/cdn-cgi/access/logout">Đăng xuất</a></div>
+  </div>
+</div>
+</body>
+</html>
