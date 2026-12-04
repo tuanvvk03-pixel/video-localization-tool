@@ -36,6 +36,11 @@ class User:
         return self.role == "ADMIN"
 
 
+# Cloudflare adds these to every request it forwards, through a tunnel or a Worker.
+# A browser on the server PC itself never sends them.
+VIA_CLOUDFLARE = ("cf-ray", "cf-connecting-ip", "cdn-loop")
+
+
 class Verifier:
     def __init__(self, settings: Settings, signing_key: Callable[[str], object] | None = None):
         self.settings = settings
@@ -50,7 +55,9 @@ class Verifier:
         return self._jwks.get_signing_key_from_jwt(token).key
 
     def email(self, headers, cookies) -> str:
-        if self.settings.dev_email:
+        # DEV_EMAIL skips login only for a browser on this PC. Once the tunnel is up,
+        # a forgotten dev server must not let the Internet in as an admin.
+        if self.settings.dev_email and not any(headers.get(h) for h in VIA_CLOUDFLARE):
             return self.settings.dev_email
         token = (headers.get("Cf-Access-Jwt-Assertion") or cookies.get("CF_Authorization") or "").strip()
         if not token:

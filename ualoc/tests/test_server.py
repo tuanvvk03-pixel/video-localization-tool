@@ -112,6 +112,21 @@ def test_settings_refuse_open_door(tmp_path):
     Settings(cf_access_aud="", dev_email="me@x.com", host="127.0.0.1", **base).check()
 
 
+def test_dev_login_never_reaches_through_the_tunnel(tmp_path):
+    settings = Settings(data_dir=tmp_path / "d", cf_team_domain=TEAM, cf_access_aud=AUD, dev_email="boss@x.com",
+                        bootstrap_admins=("boss@x.com",), retention_days=30, max_upload_mb=5, min_free_gb=0,
+                        tts_engine="fake", host="127.0.0.1", port=8090)
+    app = create_app(settings, engine=FakeEngine(), llm_factory=FakeLLM,
+                     verifier=Verifier(settings, signing_key=lambda t: KEY.public_key()), start_worker=False)
+    client = TestClient(app)
+    assert client.get("/").status_code == 200                                   # browser on the PC itself
+    for header in ("CF-Ray", "CF-Connecting-IP", "CDN-Loop"):
+        assert client.get("/", headers={header: "x"}).status_code == 403          # came in through Cloudflare
+    via_tunnel = {"CF-Ray": "x", **as_user("ua1@x.com")}
+    app.state.db.save_user("ua1@x.com", "Minh", "UA")
+    assert "Minh" in client.get("/", headers=via_tunnel).text                   # real logins still work
+
+
 def test_safe_file_name_and_glossary():
     assert safe_file_name("Quảng cáo đẹp 01.MP4") == "Quang_cao_dep_01.mp4"
     assert safe_file_name("../../etc/passwd.mov") == "passwd.mov"
